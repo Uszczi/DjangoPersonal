@@ -24,6 +24,8 @@ def test_the_inbox_cannot_be_deleted(
     inbox = session.scalars(
         select(Project).where(Project.user_id == owner.id, Project.is_inbox)
     ).one()
+    # End the read: an open SQLite transaction holds the write lock the panel needs.
+    session.commit()
     sign_in(panel, 'boss')
 
     response = panel.delete(f'/admin/project/delete?pks={inbox.id}')

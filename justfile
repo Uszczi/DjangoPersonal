@@ -9,21 +9,22 @@ install:
     npm install
     cd backend && uv sync
 
-# Run the API (FastAPI) on port 8000 with auto-reload.
-backend:
+# Run the API (FastAPI) on port 8000 with auto-reload. Every server recipe
+# applies pending migrations first, so the database never lags the code.
+backend: migrate
     cd backend && uv run uvicorn --factory personal.entrypoints.http.app:create_served_app --reload --port 8000
 
 # Run the API on the LAN (0.0.0.0:8000) so a phone running the mobile app can
 # reach it; this machine's LAN address is added to ALLOWED_HOSTS.
-backend-lan:
+backend-lan: migrate
     cd backend && ALLOWED_HOSTS="localhost,127.0.0.1,$(ip -4 route get 1.1.1.1 | awk '{for (i = 1; i <= NF; i++) if ($i == "src") print $(i + 1)}')" uv run uvicorn --factory personal.entrypoints.http.app:create_served_app --reload --host 0.0.0.0 --port 8000
 
 # Run the MCP server (streamable HTTP) on port 8001.
-mcp:
+mcp: migrate
     cd backend && uv run python -m personal.entrypoints.mcp
 
 # Run the admin panel (sqladmin) on port 8002; open http://localhost:8002/admin/.
-admin:
+admin: migrate
     cd backend && uv run uvicorn --factory personal.entrypoints.admin.app:create_served_app --reload --port 8002
 
 # Create a staff account for the admin panel, or promote an existing one.
