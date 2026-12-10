@@ -4,6 +4,8 @@ from fastapi import APIRouter, Response, status
 
 from personal.core.counters import handlers
 from personal.core.counters.contracts import (
+    CounterEntryBulkDeleteRequest,
+    CounterEntryBulkRequest,
     CounterEntryRequest,
     CounterEntryResponse,
     CounterRequest,
@@ -92,6 +94,35 @@ def create_counter_entry(
 ) -> CounterEntryResponse:
     entry = handlers.CreateCounterEntry(entries, counters, user).execute(payload)
     return CounterEntryResponse.model_validate(entry)
+
+
+@router.post(
+    '/counter-entries/bulk/',
+    status_code=status.HTTP_201_CREATED,
+    operation_id='counter_entries_bulk_create',
+)
+def create_counter_entries(
+    payload: CounterEntryBulkRequest,
+    user: CurrentUser,
+    entries: CounterEntryRepositoryDep,
+    counters: CounterRepositoryDep,
+) -> list[CounterEntryResponse]:
+    """Add many entries to one Counter in one request; all are saved or none."""
+    created = handlers.CreateCounterEntries(entries, counters, user).execute(payload)
+    return [CounterEntryResponse.model_validate(entry) for entry in created]
+
+
+@router.post(
+    '/counter-entries/bulk-delete/',
+    status_code=status.HTTP_204_NO_CONTENT,
+    response_class=Response,
+    operation_id='counter_entries_bulk_destroy',
+)
+def delete_counter_entries(
+    payload: CounterEntryBulkDeleteRequest, user: CurrentUser, entries: CounterEntryRepositoryDep
+) -> None:
+    """Delete many entries in one request; all are deleted or none."""
+    handlers.DeleteCounterEntries(entries, user).execute(payload)
 
 
 @router.get('/counter-entries/{id}/', operation_id='counter_entries_retrieve')

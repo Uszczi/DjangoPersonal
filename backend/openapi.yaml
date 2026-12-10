@@ -1771,6 +1771,50 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/CounterEntryResponse'
+  /api/v1/counter-entries/bulk/:
+    post:
+      tags:
+      - personal
+      summary: Create Counter Entries
+      description: Add many entries to one Counter in one request; all are saved or
+        none.
+      operationId: counter_entries_bulk_create
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CounterEntryBulkRequest'
+        required: true
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/CounterEntryResponse'
+                type: array
+                title: Response Counter Entries Bulk Create
+      security:
+      - JWTAuth: []
+  /api/v1/counter-entries/bulk-delete/:
+    post:
+      tags:
+      - personal
+      summary: Delete Counter Entries
+      description: Delete many entries in one request; all are deleted or none.
+      operationId: counter_entries_bulk_destroy
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CounterEntryBulkDeleteRequest'
+        required: true
+      responses:
+        '204':
+          description: Successful Response
+      security:
+      - JWTAuth: []
   /api/v1/counter-entries/{id}/:
     get:
       tags:
@@ -2425,6 +2469,61 @@ components:
       - is_image
       - created_at
       title: CommentAttachmentResponse
+    CounterEntryBulkDeleteRequest:
+      properties:
+        ids:
+          items:
+            type: string
+            format: uuid
+          type: array
+          maxItems: 1000
+          minItems: 1
+          title: Ids
+      type: object
+      required:
+      - ids
+      title: CounterEntryBulkDeleteRequest
+    CounterEntryBulkItem:
+      properties:
+        value:
+          type: integer
+          maximum: 1000000000.0
+          minimum: -1000000000.0
+          title: Value
+          default: 1
+        occurred_at:
+          type: string
+          format: date-time
+          title: Occurred At
+        note:
+          type: string
+          maxLength: 1000
+          title: Note
+          default: ''
+      type: object
+      required:
+      - occurred_at
+      title: CounterEntryBulkItem
+      description: One entry of a bulk create; the Counter is named once, for all
+        of them.
+    CounterEntryBulkRequest:
+      properties:
+        counter:
+          type: string
+          format: uuid
+          title: Counter
+        entries:
+          items:
+            $ref: '#/components/schemas/CounterEntryBulkItem'
+          type: array
+          maxItems: 366
+          minItems: 1
+          title: Entries
+      type: object
+      required:
+      - counter
+      - entries
+      title: CounterEntryBulkRequest
     CounterEntryRequest:
       properties:
         counter:

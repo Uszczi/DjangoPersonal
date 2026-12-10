@@ -2,8 +2,10 @@ from personal.core.shared.errors import DomainError, NotFound
 
 from .counters import (
     CreateCounter,
+    CreateCounterEntries,
     CreateCounterEntry,
     DeleteCounter,
+    DeleteCounterEntries,
     DeleteCounterEntry,
     GetCounter,
     GetCounterEntry,
@@ -15,8 +17,10 @@ from .counters import (
 
 __all__ = [
     'CreateCounter',
+    'CreateCounterEntries',
     'CreateCounterEntry',
     'DeleteCounter',
+    'DeleteCounterEntries',
     'DeleteCounterEntry',
     'DomainError',
     'GetCounter',

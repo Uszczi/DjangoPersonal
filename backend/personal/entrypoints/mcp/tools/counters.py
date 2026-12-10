@@ -6,6 +6,8 @@ from uuid import UUID
 from personal import wiring
 from personal.core.counters import handlers as counter_handlers
 from personal.core.counters.contracts import (
+    CounterEntryBulkDeleteRequest,
+    CounterEntryBulkRequest,
     CounterEntryRequest,
     CounterRequest,
     PatchedCounterEntryRequest,
@@ -102,6 +104,21 @@ def create_counter_entry(
 
 
 @tool
+def create_counter_entries(
+    ctx: ToolContext, counter_id: UUID, entries: list[dict[str, Any]]
+) -> list[dict[str, Any]]:
+    """Add many entries to one counter at once; all are saved or none.
+    Each entry is ``{"occurred_at": ISO 8601 with a time zone, "value": int = 1,
+    "note": str = ""}``; at most 366 entries."""
+    payload = CounterEntryBulkRequest.model_validate({'counter': counter_id, 'entries': entries})
+    with unit_of_work(ctx) as (session, user):
+        handler = counter_handlers.CreateCounterEntries(
+            wiring.counter_entry_repository(session), wiring.counter_repository(session), user
+        )
+        return counter_entries(handler.execute(payload))
+
+
+@tool
 def update_counter_entry(
     ctx: ToolContext,
     entry_id: UUID,
@@ -128,4 +145,16 @@ def delete_counter_entry(ctx: ToolContext, entry_id: UUID) -> str:
             wiring.counter_entry_repository(session), user
         )
         handler.execute(entry_id)
+        return 'deleted'
+
+
+@tool
+def delete_counter_entries(ctx: ToolContext, entry_ids: list[UUID]) -> str:
+    """Delete many counter entries at once; if any id is unknown, none is deleted."""
+    payload = CounterEntryBulkDeleteRequest.model_validate({'ids': entry_ids})
+    with unit_of_work(ctx) as (session, user):
+        handler = counter_handlers.DeleteCounterEntries(
+            wiring.counter_entry_repository(session), user
+        )
+        handler.execute(payload)
         return 'deleted'

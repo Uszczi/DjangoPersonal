@@ -100,11 +100,30 @@ class CounterEntryRepository:
         )
         return self.session.scalars(query).first()
 
+    def find_many(self, entry_ids: Sequence[UUID], *, user: User) -> list[CounterEntryModel]:
+        """The entries of ``user`` among these ids; unknown and other users' ids are skipped."""
+        query = select(CounterEntryModel).where(
+            CounterEntryModel.id.in_(entry_ids), CounterEntryModel.user_id == user.id
+        )
+        return list(self.session.scalars(query))
+
     def save(self, entry: CounterEntryModel) -> CounterEntryModel:
         self.session.add(entry)
         self.session.flush()
         return entry
 
+    def save_all(self, entries: Sequence[CounterEntryModel]) -> list[CounterEntryModel]:
+        """Persist many entries with one flush."""
+        self.session.add_all(entries)
+        self.session.flush()
+        return list(entries)
+
     def delete(self, entry: CounterEntryModel) -> None:
         self.session.delete(entry)
+        self.session.flush()
+
+    def delete_all(self, entries: Sequence[CounterEntryModel]) -> None:
+        """Delete many entries with one flush."""
+        for entry in entries:
+            self.session.delete(entry)
         self.session.flush()

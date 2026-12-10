@@ -10,6 +10,9 @@ models/BibliographyItemResponse.ts
 models/CategoryRequest.ts
 models/CategoryResponse.ts
 models/CommentAttachmentResponse.ts
+models/CounterEntryBulkDeleteRequest.ts
+models/CounterEntryBulkItem.ts
+models/CounterEntryBulkRequest.ts
 models/CounterEntryRequest.ts
 models/CounterEntryResponse.ts
 models/CounterRequest.ts

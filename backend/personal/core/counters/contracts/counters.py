@@ -84,6 +84,32 @@ class CounterEntryRequest(_CounterEntryPayload):
     note: str = Field(default='', max_length=1000)
 
 
+#: The most entries one bulk create takes: a year of days, one each.
+MAX_BULK_ENTRIES = 366
+
+
+class CounterEntryBulkItem(_CounterEntryPayload):
+    """One entry of a bulk create; the Counter is named once, for all of them."""
+
+    value: int = Field(default=1, ge=-1_000_000_000, le=1_000_000_000)
+    #: The moment the entry happened; must carry a time zone (sent as ISO 8601).
+    occurred_at: AwareDatetime
+    note: str = Field(default='', max_length=1000)
+
+
+class CounterEntryBulkRequest(BaseModel):
+    counter: UUID
+    entries: list[CounterEntryBulkItem] = Field(min_length=1, max_length=MAX_BULK_ENTRIES)
+
+
+#: The most entries one bulk delete takes.
+MAX_BULK_DELETED_ENTRIES = 1000
+
+
+class CounterEntryBulkDeleteRequest(BaseModel):
+    ids: list[UUID] = Field(min_length=1, max_length=MAX_BULK_DELETED_ENTRIES)
+
+
 class PatchedCounterEntryRequest(_CounterEntryPayload):
     value: int | None = Field(default=None, ge=-1_000_000_000, le=1_000_000_000)
     occurred_at: AwareDatetime | None = None
