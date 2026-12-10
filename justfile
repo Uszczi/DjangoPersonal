@@ -145,11 +145,11 @@ storybook:
 
 # Format the frontend and mobile sources with Prettier.
 format:
-    npx prettier --write frontend/src frontend/tests frontend/scripts frontend/vite.config.ts mobile/app mobile/src
+    npx prettier --write frontend/src frontend/tests frontend/scripts frontend/vite.config.ts mobile/app mobile/src mobile/tests
 
 # Fail if any frontend or mobile source is not Prettier-formatted.
 format-check:
-    npx prettier --check frontend/src frontend/tests frontend/scripts frontend/vite.config.ts mobile/app mobile/src
+    npx prettier --check frontend/src frontend/tests frontend/scripts frontend/vite.config.ts mobile/app mobile/src mobile/tests
 
 # Type-check the backend with mypy (strict).
 typecheck:
@@ -162,8 +162,9 @@ check:
     cd frontend && npm test
     cd frontend && npm run lint
     cd frontend && npm run build
+    cd mobile && npm test
     npm run typecheck --workspace @personal/shared --workspace mobile
-    npx oxlint --config frontend/.oxlintrc.json packages/shared/src mobile/app mobile/src
+    npx oxlint --config frontend/.oxlintrc.json packages/shared/src mobile/app mobile/src mobile/tests
 
 # --- Deployment -------------------------------------------------------------
 
