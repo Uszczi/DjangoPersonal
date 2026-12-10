@@ -37,7 +37,7 @@ import {
   NO_DAYS,
   type DaySelection,
 } from "@/features/counters/daySelection";
-import { SelectionHeader } from "@/features/counters/SelectionHeader";
+import { SelectionBar } from "@/features/counters/SelectionBar";
 import { plusOneEntry } from "@/features/counters/plusOne";
 import { common } from "@/ui/classes";
 
@@ -189,35 +189,26 @@ export default function CounterScreen() {
     <>
       <Stack.Screen
         options={{
-          header: () =>
-            isSelecting ? (
-              <SelectionHeader
-                count={selected.size}
-                canDelete={selectedEntries.length > 0}
-                isBusy={isSelectionBusy}
-                onClose={() => setSelected(NO_DAYS)}
-                onAdd={() => void addOneToSelectedDays()}
-                onDelete={confirmDeleteSelectedEntries}
-              />
-            ) : (
-              <ScreenHeader
-                title={counter.name}
-                actions={[
-                  {
-                    icon: "settings-outline",
-                    accessibilityLabel: "Opcje licznika",
-                    onPress: () => setIsOptionsOpen(true),
-                  },
-                ]}
-              />
-            ),
+          header: () => (
+            <ScreenHeader
+              title={counter.name}
+              actions={[
+                {
+                  icon: "settings-outline",
+                  accessibilityLabel: "Opcje licznika",
+                  onPress: () => setIsOptionsOpen(true),
+                },
+              ]}
+            />
+          ),
         }}
       />
       <View className={common.screen}>
         <FlatList
           data={entries ?? []}
           keyExtractor={(entry) => String(entry.id)}
-          contentContainerClassName="pb-8"
+          // Room under the list for the selection bar, so the last entry stays reachable.
+          contentContainerClassName={isSelecting ? "pb-44" : "pb-8"}
           refreshControl={
             <RefreshControl
               refreshing={
@@ -316,6 +307,16 @@ export default function CounterScreen() {
           )}
         />
       </View>
+      {isSelecting && (
+        <SelectionBar
+          count={selected.size}
+          canDelete={selectedEntries.length > 0}
+          isBusy={isSelectionBusy}
+          onClose={() => setSelected(NO_DAYS)}
+          onAdd={() => void addOneToSelectedDays()}
+          onDelete={confirmDeleteSelectedEntries}
+        />
+      )}
       {isOptionsOpen && (
         <Sheet title="Opcje licznika" onClose={() => setIsOptionsOpen(false)}>
           <SheetItem
