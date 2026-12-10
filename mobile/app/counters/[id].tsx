@@ -1,7 +1,8 @@
 import { Stack, router, useLocalSearchParams } from "expo-router";
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Alert,
+  BackHandler,
   FlatList,
   Pressable,
   RefreshControl,
@@ -15,7 +16,6 @@ import {
   formatEntryTime,
   signedValue,
 } from "@personal/shared/counterFormat";
-import type { CounterEntryResponse } from "@personal/shared/generated/api";
 import { COUNTER_ENTRIES_LOAD_ERROR } from "@personal/shared/loadErrors";
 import {
   useCounterEntries,
@@ -31,7 +31,13 @@ import { ColorDot } from "@/ui/ColorDot";
 import { ScreenHeader } from "@/ui/ScreenHeader";
 import { Sheet, SheetItem } from "@/ui/Sheet";
 import { CounterCalendar } from "@/features/counters/CounterCalendar";
-import { atTimeOfDay } from "@/features/counters/daySelection";
+import {
+  atTimeOfDay,
+  dayKeyOf,
+  NO_DAYS,
+  type DaySelection,
+} from "@/features/counters/daySelection";
+import { SelectionHeader } from "@/features/counters/SelectionHeader";
 import { plusOneEntry } from "@/features/counters/plusOne";
 import { common } from "@/ui/classes";
 
@@ -50,6 +56,30 @@ export default function CounterScreen() {
   const [actionError, setActionError] = useState("");
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [isOptionsOpen, setIsOptionsOpen] = useState(false);
+  const [selected, setSelected] = useState<DaySelection>(NO_DAYS);
+  const isSelecting = selected.size > 0;
+  const isSelectionBusy = createEntries.isPending || deleteEntries.isPending;
+
+  // While days are selected, Android's back closes the selection first.
+  useEffect(() => {
+    if (!isSelecting) return;
+    const subscription = BackHandler.addEventListener(
+      "hardwareBackPress",
+      () => {
+        if (!isSelectionBusy) setSelected(NO_DAYS);
+        return true;
+      },
+    );
+    return () => subscription.remove();
+  }, [isSelecting, isSelectionBusy]);
+
+  const selectedEntries = useMemo(
+    () =>
+      (entriesQuery.data ?? []).filter((entry) =>
+        selected.has(dayKeyOf(entry.occurredAt)),
+      ),
+    [entriesQuery.data, selected],
+  );
 
   async function refresh() {
     setIsRefreshing(true);
@@ -67,9 +97,12 @@ export default function CounterScreen() {
   }
 
   /** A "+1" on each of the days selected in the calendar. */
-  async function addOneToDays(days: Date[]): Promise<boolean> {
+  async function addOneToSelectedDays() {
     setActionError("");
     const now = new Date();
+    const days = [...selected.values()].sort(
+      (a, b) => a.getTime() - b.getTime(),
+    );
     try {
       await createEntries.mutateAsync({
         counterId: id,
@@ -78,42 +111,38 @@ export default function CounterScreen() {
           occurredAt: atTimeOfDay(day, now),
         })),
       });
+      setSelected(NO_DAYS);
     } catch (error) {
       setActionError(await apiErrorMessage(error));
-      return false;
     }
-    return true;
   }
 
   /** Delete the entries of the days selected in the calendar, once confirmed. */
-  function deleteDayEntries(dayEntries: CounterEntryResponse[]) {
-    return new Promise<boolean>((resolve) => {
-      Alert.alert(
-        "Usunąć wpisy?",
-        `Zaznaczone dni stracą ${entryCountLabel(dayEntries.length)}.`,
-        [
-          { text: "Anuluj", style: "cancel", onPress: () => resolve(false) },
-          {
-            text: "Usuń wpisy",
-            style: "destructive",
-            onPress: async () => {
-              setActionError("");
-              try {
-                await deleteEntries.mutateAsync({
-                  counterId: id,
-                  entries: dayEntries,
-                });
-                resolve(true);
-              } catch (error) {
-                setActionError(await apiErrorMessage(error));
-                resolve(false);
-              }
-            },
+  function confirmDeleteSelectedEntries() {
+    const dayEntries = selectedEntries;
+    Alert.alert(
+      "Usunąć wpisy?",
+      `Zaznaczone dni stracą ${entryCountLabel(dayEntries.length)}.`,
+      [
+        { text: "Anuluj", style: "cancel" },
+        {
+          text: "Usuń wpisy",
+          style: "destructive",
+          onPress: async () => {
+            setActionError("");
+            try {
+              await deleteEntries.mutateAsync({
+                counterId: id,
+                entries: dayEntries,
+              });
+              setSelected(NO_DAYS);
+            } catch (error) {
+              setActionError(await apiErrorMessage(error));
+            }
           },
-        ],
-        { cancelable: true, onDismiss: () => resolve(false) },
-      );
-    });
+        },
+      ],
+    );
   }
 
   /** The editor changes the name and the colour. */
@@ -160,18 +189,28 @@ export default function CounterScreen() {
     <>
       <Stack.Screen
         options={{
-          header: () => (
-            <ScreenHeader
-              title={counter.name}
-              actions={[
-                {
-                  icon: "settings-outline",
-                  accessibilityLabel: "Opcje licznika",
-                  onPress: () => setIsOptionsOpen(true),
-                },
-              ]}
-            />
-          ),
+          header: () =>
+            isSelecting ? (
+              <SelectionHeader
+                count={selected.size}
+                canDelete={selectedEntries.length > 0}
+                isBusy={isSelectionBusy}
+                onClose={() => setSelected(NO_DAYS)}
+                onAdd={() => void addOneToSelectedDays()}
+                onDelete={confirmDeleteSelectedEntries}
+              />
+            ) : (
+              <ScreenHeader
+                title={counter.name}
+                actions={[
+                  {
+                    icon: "settings-outline",
+                    accessibilityLabel: "Opcje licznika",
+                    onPress: () => setIsOptionsOpen(true),
+                  },
+                ]}
+              />
+            ),
         }}
       />
       <View className={common.screen}>
@@ -202,10 +241,15 @@ export default function CounterScreen() {
                 </Text>
               </View>
               <View className="mt-3 flex-row gap-3">
-                <Button label="+1" onPress={() => void addOne()} />
+                <Button
+                  label="+1"
+                  disabled={isSelecting}
+                  onPress={() => void addOne()}
+                />
                 <Button
                   label="Nowy wpis"
                   variant="secondary"
+                  disabled={isSelecting}
                   onPress={() =>
                     router.push({
                       pathname: "/counter-entry",
@@ -220,8 +264,9 @@ export default function CounterScreen() {
               {entries !== null && (
                 <CounterCalendar
                   entries={entries}
-                  onAdd={addOneToDays}
-                  onDelete={deleteDayEntries}
+                  selected={selected}
+                  onSelectedChange={setSelected}
+                  disabled={isSelectionBusy}
                 />
               )}
               {entries !== null && entries.length > 0 && (

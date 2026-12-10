@@ -1,4 +1,11 @@
-import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import {
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type Dispatch,
+  type SetStateAction,
+} from "react";
 import { Pressable, Text, View } from "react-native";
 import {
   GestureDetector,
@@ -16,16 +23,19 @@ import {
   monthLabel,
   shiftMonth,
   WEEKDAY_LABELS,
-  type MonthKey,
 } from "@personal/shared/expenseMonth";
 import type { CounterEntryResponse } from "@personal/shared/generated/api";
 
 import { useTheme } from "@/theme";
-import { Button } from "@/ui/Button";
 import { MonthSwipe } from "@/ui/MonthSwipe";
 import { NamedIcon } from "@/ui/NamedIcon";
 import { WEEK_CELL, WeekGrid } from "@/ui/WeekGrid";
-import { dayAtPoint, dayCountLabel } from "@/features/counters/daySelection";
+import {
+  dayAtPoint,
+  dayKey,
+  dayKeyOf,
+  type DaySelection,
+} from "@/features/counters/daySelection";
 
 const dayName = new Intl.DateTimeFormat("pl-PL", {
   day: "numeric",
@@ -34,11 +44,6 @@ const dayName = new Intl.DateTimeFormat("pl-PL", {
 
 /** How long a finger rests on a day before it starts selecting days. */
 const HOLD_MS = 350;
-
-/** A local calendar day as `yyyy-mm-d`, the key entries are grouped by. */
-function dayKey(month: MonthKey, day: number) {
-  return `${month}-${day}`;
-}
 
 function dayClass(marked: boolean, selected: boolean) {
   if (marked)
@@ -55,29 +60,25 @@ function dayClass(marked: boolean, selected: boolean) {
  *
  * Holding a day starts selecting days: dragging on selects every day the
  * finger crosses (or clears them, when the held day was already selected),
- * and while a selection is open a tap toggles a day. The selected days then
- * get a "+1" each (`onAdd`) or lose their entries (`onDelete`); both resolve
- * to `true` once done, which closes the selection.
+ * and while a selection is open a tap toggles a day. The screen owns the
+ * selection, so its header can show what to do with the selected days.
  */
 export function CounterCalendar({
   entries,
-  onAdd,
-  onDelete,
+  selected,
+  onSelectedChange,
+  disabled = false,
 }: {
   entries: CounterEntryResponse[];
-  /** Local midnights of the selected days, oldest first. */
-  onAdd: (days: Date[]) => Promise<boolean>;
-  /** Every entry that falls on a selected day. */
-  onDelete: (entries: CounterEntryResponse[]) => Promise<boolean>;
+  selected: DaySelection;
+  onSelectedChange: Dispatch<SetStateAction<DaySelection>>;
+  /** Freezes the selection while its action runs. */
+  disabled?: boolean;
 }) {
   const { colors } = useTheme();
   // Read the clock once, on mount: it picks the starting month and the day to ring.
   const [today] = useState(() => new Date());
   const [month, setMonth] = useState(() => monthKeyOf(today));
-  const [selected, setSelected] = useState<ReadonlyMap<string, Date>>(
-    () => new Map(),
-  );
-  const [isBusy, setIsBusy] = useState(false);
   const [gridWidth, setGridWidth] = useState(0);
 
   // The gesture callbacks read these through refs, so a drag sees the
@@ -91,16 +92,13 @@ export function CounterCalendar({
     lastKey: null,
   });
 
-  const entriesByDay = useMemo(() => {
-    const byDay = new Map<string, CounterEntryResponse[]>();
+  const countsByDay = useMemo(() => {
+    const counts = new Map<string, number>();
     for (const entry of entries) {
-      const at = entry.occurredAt;
-      const key = dayKey(monthKeyOf(at), at.getDate());
-      const list = byDay.get(key);
-      if (list) list.push(entry);
-      else byDay.set(key, [entry]);
+      const key = dayKeyOf(entry.occurredAt);
+      counts.set(key, (counts.get(key) ?? 0) + 1);
     }
-    return byDay;
+    return counts;
   }, [entries]);
 
   const isSelecting = selected.size > 0;
@@ -108,7 +106,7 @@ export function CounterCalendar({
   function setDay(day: number, select: boolean) {
     const shown = latest.current.month;
     const key = dayKey(shown, day);
-    setSelected((current) => {
+    onSelectedChange((current) => {
       if (current.has(key) === select) return current;
       const next = new Map(current);
       if (select) next.set(key, dayOfMonth(shown, day));
@@ -124,6 +122,7 @@ export function CounterCalendar({
 
   const hold = usePanGesture({
     runOnJS: true,
+    enabled: !disabled,
     activateAfterLongPress: HOLD_MS,
     onActivate: (event) => {
       const day = dayAt(event.x, event.y);
@@ -150,7 +149,7 @@ export function CounterCalendar({
   });
   const tap = useTapGesture({
     runOnJS: true,
-    enabled: isSelecting && !isBusy,
+    enabled: isSelecting && !disabled,
     onActivate: (event) => {
       const day = dayAt(event.x, event.y);
       if (day === null) return;
@@ -159,18 +158,6 @@ export function CounterCalendar({
     },
   });
   const dayGestures = useCompetingGestures(hold, tap);
-
-  const selectedEntries = useMemo(
-    () => [...selected.keys()].flatMap((key) => entriesByDay.get(key) ?? []),
-    [selected, entriesByDay],
-  );
-
-  async function run(action: () => Promise<boolean>) {
-    setIsBusy(true);
-    const done = await action();
-    setIsBusy(false);
-    if (done) setSelected(new Map());
-  }
 
   const todayKey = dayKey(monthKeyOf(today), today.getDate());
   const days = Array.from({ length: daysInMonth(month) }, (_, i) => i + 1);
@@ -236,7 +223,7 @@ export function CounterCalendar({
                 ))}
                 {days.map((day) => {
                   const key = dayKey(month, day);
-                  const count = entriesByDay.get(key)?.length ?? 0;
+                  const count = countsByDay.get(key) ?? 0;
                   const marked = count > 0;
                   const isSelected = selected.has(key);
                   const ring = isSelected
@@ -262,7 +249,7 @@ export function CounterCalendar({
                           { name: "longpress" },
                         ]}
                         onAccessibilityAction={(event) => {
-                          if (isBusy) return;
+                          if (disabled) return;
                           const name = event.nativeEvent.actionName;
                           if (name === "longpress" || isSelecting) {
                             setDay(day, !isSelected);
@@ -293,43 +280,6 @@ export function CounterCalendar({
           </GestureDetector>
         </View>
       </MonthSwipe>
-      {isSelecting && (
-        <View className="mt-3 gap-2" accessibilityLiveRegion="polite">
-          <Text className="text-center text-xs text-muted">
-            Zaznaczono: {dayCountLabel(selected.size)}
-          </Text>
-          <View className="flex-row gap-2">
-            <Button
-              label="+1"
-              accessibilityLabel={`Dodaj +1 do zaznaczonych dni: ${dayCountLabel(selected.size)}`}
-              isBusy={isBusy}
-              onPress={() =>
-                void run(() =>
-                  onAdd(
-                    [...selected.values()].sort(
-                      (a, b) => a.getTime() - b.getTime(),
-                    ),
-                  ),
-                )
-              }
-            />
-            {selectedEntries.length > 0 && (
-              <Button
-                label="Usuń wpisy"
-                variant="secondary"
-                disabled={isBusy}
-                onPress={() => void run(() => onDelete(selectedEntries))}
-              />
-            )}
-            <Button
-              label="Anuluj"
-              variant="secondary"
-              disabled={isBusy}
-              onPress={() => setSelected(new Map())}
-            />
-          </View>
-        </View>
-      )}
     </View>
   );
 }
