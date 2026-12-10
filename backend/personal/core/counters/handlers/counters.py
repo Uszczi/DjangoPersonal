@@ -11,6 +11,8 @@ from personal.infra.models import User
 from personal.infra.repo import CounterEntryRepository, CounterRepository
 
 from ..contracts import (
+    CounterEntryBulkDeleteRequest,
+    CounterEntryBulkRequest,
     CounterEntryRequest,
     CounterRequest,
     PatchedCounterEntryRequest,
@@ -153,6 +155,36 @@ class CreateCounterEntry:
         return self.entries.save(entry)
 
 
+class CreateCounterEntries:
+    """Add many entries to one Counter at once (days picked in a calendar).
+
+    All or nothing: the entries are written in the caller's unit of work, so
+    a failure leaves none of them. They come back in the order given.
+    """
+
+    def __init__(
+        self, entries: CounterEntryRepository, counters: CounterRepository, user: User
+    ):
+        self.entries = entries
+        self.counters = counters
+        self.user = user
+
+    def execute(self, data: CounterEntryBulkRequest) -> list[CounterEntryModel]:
+        counter = _get_counter(self.counters, data.counter, user=self.user)
+        return self.entries.save_all(
+            [
+                CounterEntryModel(
+                    user=self.user,
+                    counter=counter,
+                    value=item.value,
+                    occurred_at=item.occurred_at,
+                    note=item.note,
+                )
+                for item in data.entries
+            ]
+        )
+
+
 class UpdateCounterEntry:
     """Apply the supplied fields to an existing entry (PATCH); it stays in its counter."""
 
@@ -173,3 +205,22 @@ class DeleteCounterEntry:
 
     def execute(self, entry_id: UUID) -> None:
         self.entries.delete(_get_entry(self.entries, entry_id, user=self.user))
+
+
+class DeleteCounterEntries:
+    """Delete many entries at once (days cleared in a calendar).
+
+    All or nothing: if any id is not one of the user's entries, nothing is
+    deleted and the whole request is a ``NotFound``.
+    """
+
+    def __init__(self, entries: CounterEntryRepository, user: User):
+        self.entries = entries
+        self.user = user
+
+    def execute(self, data: CounterEntryBulkDeleteRequest) -> None:
+        wanted = set(data.ids)
+        found = self.entries.find_many(list(wanted), user=self.user)
+        if len(found) != len(wanted):
+            raise NotFound('Counter entry not found.')
+        self.entries.delete_all(found)

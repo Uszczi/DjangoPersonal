@@ -200,6 +200,22 @@
     ]
   },
   {
+    "method": "POST",
+    "path": "/api/v1/counter-entries/bulk-delete/",
+    "operation_id": "counter_entries_bulk_destroy",
+    "status_codes": [
+      "204"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/counter-entries/bulk/",
+    "operation_id": "counter_entries_bulk_create",
+    "status_codes": [
+      "201"
+    ]
+  },
+  {
     "method": "DELETE",
     "path": "/api/v1/counter-entries/{id}/",
     "operation_id": "counter_entries_destroy",

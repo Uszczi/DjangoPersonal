@@ -60,6 +60,16 @@ import {
     CommentAttachmentResponseToJSON,
 } from '../models/CommentAttachmentResponse';
 import {
+    type CounterEntryBulkDeleteRequest,
+    CounterEntryBulkDeleteRequestFromJSON,
+    CounterEntryBulkDeleteRequestToJSON,
+} from '../models/CounterEntryBulkDeleteRequest';
+import {
+    type CounterEntryBulkRequest,
+    CounterEntryBulkRequestFromJSON,
+    CounterEntryBulkRequestToJSON,
+} from '../models/CounterEntryBulkRequest';
+import {
     type CounterEntryRequest,
     CounterEntryRequestFromJSON,
     CounterEntryRequestToJSON,
@@ -488,6 +498,20 @@ export interface CommentAttachmentsRetrieveRequest {
      *
      */
     id: string;
+}
+
+export interface CounterEntriesBulkCreateRequest {
+    /**
+     *
+     */
+    counterEntryBulkRequest: CounterEntryBulkRequest;
+}
+
+export interface CounterEntriesBulkDestroyRequest {
+    /**
+     *
+     */
+    counterEntryBulkDeleteRequest: CounterEntryBulkDeleteRequest;
 }
 
 export interface CounterEntriesCreateRequest {
@@ -2208,6 +2232,119 @@ export class PersonalApi extends runtime.BaseAPI {
     async commentAttachmentsRetrieve(requestParameters: CommentAttachmentsRetrieveRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.HttpFile> {
         const response = await this.commentAttachmentsRetrieveRaw(requestParameters, initOverrides);
         return await response.value();
+    }
+
+    /**
+     * Creates request options for counterEntriesBulkCreate without sending the request
+     */
+    async counterEntriesBulkCreateRequestOpts(requestParameters: CounterEntriesBulkCreateRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['counterEntryBulkRequest'] == null) {
+            throw new runtime.RequiredError(
+                'counterEntryBulkRequest',
+                'Required parameter "counterEntryBulkRequest" was null or undefined when calling counterEntriesBulkCreate().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("JWTAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/api/v1/counter-entries/bulk/`;
+
+        return {
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: CounterEntryBulkRequestToJSON(requestParameters['counterEntryBulkRequest']),
+        };
+    }
+
+    /**
+     * Add many entries to one Counter in one request; all are saved or none.
+     * Create Counter Entries
+     */
+    async counterEntriesBulkCreateRaw(requestParameters: CounterEntriesBulkCreateRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<CounterEntryResponse>>> {
+        const requestOptions = await this.counterEntriesBulkCreateRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(CounterEntryResponseFromJSON));
+    }
+
+    /**
+     * Add many entries to one Counter in one request; all are saved or none.
+     * Create Counter Entries
+     */
+    async counterEntriesBulkCreate(requestParameters: CounterEntriesBulkCreateRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<CounterEntryResponse>> {
+        const response = await this.counterEntriesBulkCreateRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for counterEntriesBulkDestroy without sending the request
+     */
+    async counterEntriesBulkDestroyRequestOpts(requestParameters: CounterEntriesBulkDestroyRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['counterEntryBulkDeleteRequest'] == null) {
+            throw new runtime.RequiredError(
+                'counterEntryBulkDeleteRequest',
+                'Required parameter "counterEntryBulkDeleteRequest" was null or undefined when calling counterEntriesBulkDestroy().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("JWTAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/api/v1/counter-entries/bulk-delete/`;
+
+        return {
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: CounterEntryBulkDeleteRequestToJSON(requestParameters['counterEntryBulkDeleteRequest']),
+        };
+    }
+
+    /**
+     * Delete many entries in one request; all are deleted or none.
+     * Delete Counter Entries
+     */
+    async counterEntriesBulkDestroyRaw(requestParameters: CounterEntriesBulkDestroyRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        const requestOptions = await this.counterEntriesBulkDestroyRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     * Delete many entries in one request; all are deleted or none.
+     * Delete Counter Entries
+     */
+    async counterEntriesBulkDestroy(requestParameters: CounterEntriesBulkDestroyRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.counterEntriesBulkDestroyRaw(requestParameters, initOverrides);
     }
 
     /**

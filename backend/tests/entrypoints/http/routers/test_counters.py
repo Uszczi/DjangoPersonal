@@ -189,3 +189,107 @@ def test_counter_streak_and_days_since_last_entry(
 
 def test_unknown_time_zone_is_rejected(api_client: ApiClient) -> None:
     assert api_client.get('/api/v1/counters/?tz=Mars/Olympus').status_code == 422
+
+
+def test_bulk_create_entries(post_json: Any, api_client: ApiClient) -> None:
+    counter_id = _counter(post_json)
+
+    response = post_json(
+        '/api/v1/counter-entries/bulk/',
+        {
+            'counter': counter_id,
+            'entries': [
+                {'occurred_at': '2026-10-18T08:00:00Z'},
+                {'occurred_at': '2026-10-19T08:00:00Z', 'value': 2, 'note': ' rano '},
+            ],
+        },
+    )
+
+    assert response.status_code == HTTPStatus.CREATED, response.json()
+    created = response.json()
+    assert [(e['value'], e['note']) for e in created] == [(1, ''), (2, 'rano')]
+    assert {e['counter_id'] for e in created} == {counter_id}
+    counter = api_client.get(f'/api/v1/counters/{counter_id}/').json()
+    assert (counter['entry_count'], counter['total']) == (2, 3)
+
+
+def test_one_bad_entry_rejects_the_whole_bulk_create(post_json: Any, api_client: ApiClient) -> None:
+    counter_id = _counter(post_json)
+
+    response = post_json(
+        '/api/v1/counter-entries/bulk/',
+        {
+            'counter': counter_id,
+            'entries': [
+                {'occurred_at': '2026-10-18T08:00:00Z'},
+                {'occurred_at': '2026-10-19T08:00:00Z', 'value': 0},
+            ],
+        },
+    )
+
+    assert response.status_code == HTTPStatus.UNPROCESSABLE_ENTITY
+    assert api_client.get(f'/api/v1/counter-entries/?counter={counter_id}').json() == []
+
+
+def test_bulk_create_needs_entries(post_json: Any) -> None:
+    counter_id = _counter(post_json)
+
+    response = post_json('/api/v1/counter-entries/bulk/', {'counter': counter_id, 'entries': []})
+
+    assert response.status_code == HTTPStatus.UNPROCESSABLE_ENTITY
+
+
+def test_bulk_create_into_another_users_counter_is_not_found(
+    post_json: Any,
+    client_for: Callable[[User], ApiClient],
+    make_user: Callable[..., User],
+) -> None:
+    counter_id = _counter(post_json)
+    other = client_for(make_user('other'))
+
+    response = other.post(
+        '/api/v1/counter-entries/bulk/',
+        {'counter': counter_id, 'entries': [{'occurred_at': '2026-10-20T08:00:00Z'}]},
+    )
+
+    assert response.status_code == HTTPStatus.NOT_FOUND
+
+
+def test_bulk_delete_entries(post_json: Any, api_client: ApiClient) -> None:
+    counter_id = _counter(post_json)
+    first = _entry(post_json, counter_id)
+    second = _entry(post_json, counter_id, value=2)
+    kept = _entry(post_json, counter_id, value=5)
+
+    response = post_json(
+        '/api/v1/counter-entries/bulk-delete/', {'ids': [first['id'], second['id']]}
+    )
+
+    assert response.status_code == HTTPStatus.NO_CONTENT
+    listing = api_client.get(f'/api/v1/counter-entries/?counter={counter_id}').json()
+    assert [e['id'] for e in listing] == [kept['id']]
+
+
+def test_bulk_delete_with_an_unknown_id_deletes_nothing(
+    post_json: Any, api_client: ApiClient
+) -> None:
+    counter_id = _counter(post_json)
+    entry = _entry(post_json, counter_id)
+
+    response = post_json('/api/v1/counter-entries/bulk-delete/', {'ids': [entry['id'], UNKNOWN_ID]})
+
+    assert response.status_code == HTTPStatus.NOT_FOUND
+    assert len(api_client.get(f'/api/v1/counter-entries/?counter={counter_id}').json()) == 1
+
+
+def test_bulk_delete_of_another_users_entry_is_not_found(
+    post_json: Any,
+    client_for: Callable[[User], ApiClient],
+    make_user: Callable[..., User],
+) -> None:
+    entry = _entry(post_json, _counter(post_json))
+    other = client_for(make_user('other'))
+
+    response = other.post('/api/v1/counter-entries/bulk-delete/', {'ids': [entry['id']]})
+
+    assert response.status_code == HTTPStatus.NOT_FOUND

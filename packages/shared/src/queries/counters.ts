@@ -40,8 +40,7 @@ function localTimeZone(): string | undefined {
 function newestFirst(entries: CounterEntryResponse[]): CounterEntryResponse[] {
   return [...entries].sort(
     (a, b) =>
-      b.occurredAt.getTime() - a.occurredAt.getTime() ||
-      compareIds(b.id, a.id),
+      b.occurredAt.getTime() - a.occurredAt.getTime() || compareIds(b.id, a.id),
   );
 }
 
@@ -177,6 +176,36 @@ export function useSaveCounterEntry() {
   });
 }
 
+/**
+ * Add many entries to one Counter in one request (days picked in a
+ * calendar); the server saves all of them or none.
+ */
+export function useCreateCounterEntries() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      counterId,
+      inputs,
+    }: {
+      counterId: string;
+      inputs: CounterEntryInput[];
+    }) =>
+      api.counterEntriesBulkCreate({
+        counterEntryBulkRequest: { counter: counterId, entries: inputs },
+      }),
+    onSuccess: (created, { counterId }) => {
+      const ids = new Set(created.map((entry) => entry.id));
+      updateEntries(queryClient, counterId, (entries) =>
+        newestFirst([
+          ...entries.filter((item) => !ids.has(item.id)),
+          ...created,
+        ]),
+      );
+      void queryClient.invalidateQueries({ queryKey: counterKeys.all });
+    },
+  });
+}
+
 export function useDeleteCounterEntry() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -185,6 +214,34 @@ export function useDeleteCounterEntry() {
     onSuccess: (_, entry) => {
       updateEntries(queryClient, entry.counterId, (entries) =>
         entries.filter((item) => item.id !== entry.id),
+      );
+      void queryClient.invalidateQueries({ queryKey: counterKeys.all });
+    },
+  });
+}
+
+/**
+ * Delete many entries of one Counter in one request (days cleared in a
+ * calendar); the server deletes all of them or none.
+ */
+export function useDeleteCounterEntries() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      entries,
+    }: {
+      counterId: string;
+      entries: CounterEntryResponse[];
+    }) =>
+      api.counterEntriesBulkDestroy({
+        counterEntryBulkDeleteRequest: {
+          ids: entries.map((entry) => entry.id),
+        },
+      }),
+    onSuccess: (_, { counterId, entries: deleted }) => {
+      const ids = new Set(deleted.map((entry) => entry.id));
+      updateEntries(queryClient, counterId, (entries) =>
+        entries.filter((item) => !ids.has(item.id)),
       );
       void queryClient.invalidateQueries({ queryKey: counterKeys.all });
     },
