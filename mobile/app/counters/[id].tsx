@@ -15,11 +15,14 @@ import {
   formatEntryTime,
   signedValue,
 } from "@personal/shared/counterFormat";
+import type { CounterEntryResponse } from "@personal/shared/generated/api";
 import { COUNTER_ENTRIES_LOAD_ERROR } from "@personal/shared/loadErrors";
 import {
   useCounterEntries,
   useCounters,
+  useCreateCounterEntries,
   useDeleteCounter,
+  useDeleteCounterEntries,
   useSaveCounterEntry,
 } from "@personal/shared/queries/counters";
 
@@ -28,6 +31,7 @@ import { ColorDot } from "@/ui/ColorDot";
 import { ScreenHeader } from "@/ui/ScreenHeader";
 import { Sheet, SheetItem } from "@/ui/Sheet";
 import { CounterCalendar } from "@/features/counters/CounterCalendar";
+import { atTimeOfDay } from "@/features/counters/daySelection";
 import { plusOneEntry } from "@/features/counters/plusOne";
 import { common } from "@/ui/classes";
 
@@ -40,7 +44,9 @@ export default function CounterScreen() {
   const counter = counters.find((item) => item.id === id);
   const entriesQuery = useCounterEntries(id);
   const saveEntry = useSaveCounterEntry();
+  const createEntries = useCreateCounterEntries();
   const deleteCounter = useDeleteCounter();
+  const deleteEntries = useDeleteCounterEntries();
   const [actionError, setActionError] = useState("");
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [isOptionsOpen, setIsOptionsOpen] = useState(false);
@@ -58,6 +64,56 @@ export default function CounterScreen() {
     } catch (error) {
       setActionError(await apiErrorMessage(error));
     }
+  }
+
+  /** A "+1" on each of the days selected in the calendar. */
+  async function addOneToDays(days: Date[]): Promise<boolean> {
+    setActionError("");
+    const now = new Date();
+    try {
+      await createEntries.mutateAsync({
+        counterId: id,
+        inputs: days.map((day) => ({
+          ...plusOneEntry(),
+          occurredAt: atTimeOfDay(day, now),
+        })),
+      });
+    } catch (error) {
+      setActionError(await apiErrorMessage(error));
+      return false;
+    }
+    return true;
+  }
+
+  /** Delete the entries of the days selected in the calendar, once confirmed. */
+  function deleteDayEntries(dayEntries: CounterEntryResponse[]) {
+    return new Promise<boolean>((resolve) => {
+      Alert.alert(
+        "Usunąć wpisy?",
+        `Zaznaczone dni stracą ${entryCountLabel(dayEntries.length)}.`,
+        [
+          { text: "Anuluj", style: "cancel", onPress: () => resolve(false) },
+          {
+            text: "Usuń wpisy",
+            style: "destructive",
+            onPress: async () => {
+              setActionError("");
+              try {
+                await deleteEntries.mutateAsync({
+                  counterId: id,
+                  entries: dayEntries,
+                });
+                resolve(true);
+              } catch (error) {
+                setActionError(await apiErrorMessage(error));
+                resolve(false);
+              }
+            },
+          },
+        ],
+        { cancelable: true, onDismiss: () => resolve(false) },
+      );
+    });
   }
 
   /** The editor changes the name and the colour. */
@@ -161,7 +217,13 @@ export default function CounterScreen() {
               {errorMessage !== "" && (
                 <Text className="mt-2 text-danger">{errorMessage}</Text>
               )}
-              {entries !== null && <CounterCalendar entries={entries} />}
+              {entries !== null && (
+                <CounterCalendar
+                  entries={entries}
+                  onAdd={addOneToDays}
+                  onDelete={deleteDayEntries}
+                />
+              )}
               {entries !== null && entries.length > 0 && (
                 <Text className="mt-5 font-utility text-[11px] font-semibold tracking-[0.9px] text-muted">
                   Wpisy
