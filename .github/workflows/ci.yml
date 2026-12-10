@@ -68,11 +68,15 @@ jobs:
       working-directory: frontend
       run: npm run build
 
+    - name: Test mobile (Vitest)
+      working-directory: mobile
+      run: npm test
+
     - name: Type-check shared and mobile
       run: npm run typecheck --workspace @personal/shared --workspace mobile
 
     - name: Lint shared and mobile
-      run: npx oxlint --config frontend/.oxlintrc.json packages/shared/src mobile/app mobile/src
+      run: npx oxlint --config frontend/.oxlintrc.json packages/shared/src mobile/app mobile/src mobile/tests
 
   api-client:
     name: Generated API client in sync

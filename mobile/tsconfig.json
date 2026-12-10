@@ -10,5 +10,5 @@
       "@/*": ["./src/*"]
     }
   },
-  "include": ["app", "src", "env.d.ts"]
+  "include": ["app", "src", "tests", "vitest.config.mts", "env.d.ts"]
 }
