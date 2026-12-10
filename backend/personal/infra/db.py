@@ -20,10 +20,18 @@ from personal.infra.tracing import instrument_engine
 from personal.settings import Settings
 
 
+#: How long a SQLite writer waits for another one to finish before failing.
+SQLITE_BUSY_TIMEOUT_MS = 5000
+
+
 def _configure_sqlite_connection(dbapi_connection: Any, connection_record: Any) -> None:
     # SQLite ignores foreign keys (and ON DELETE CASCADE) unless asked.
     cursor = dbapi_connection.cursor()
     cursor.execute('PRAGMA foreign_keys = ON')
+    # Concurrent requests write to one file: WAL lets reads go on beside a
+    # write, and a writer waits for the lock instead of failing at once.
+    cursor.execute('PRAGMA journal_mode = WAL')
+    cursor.execute(f'PRAGMA busy_timeout = {SQLITE_BUSY_TIMEOUT_MS}')
     cursor.close()
     # pysqlite never emits BEGIN before SAVEPOINT, so releasing the outermost
     # savepoint would commit; BEGIN is sent explicitly instead (see ``begin``).
@@ -31,7 +39,11 @@ def _configure_sqlite_connection(dbapi_connection: Any, connection_record: Any) 
 
 
 def _begin_sqlite_transaction(connection: Connection) -> None:
-    connection.exec_driver_sql('BEGIN')
+    # IMMEDIATE takes the write lock up front. A plain (deferred) BEGIN reads
+    # first and asks for the lock at the first write, and SQLite fails that
+    # upgrade at once ("database is locked") rather than wait out
+    # ``busy_timeout``, so concurrent writes would still collide.
+    connection.exec_driver_sql('BEGIN IMMEDIATE')
 
 
 def create_db_engine(settings: Settings) -> Engine:
