@@ -43,5 +43,5 @@ Lines starting with `!` under a screenshot are browser console errors/warnings a
 
 - Routes are the files in `frontend/src/routes/` (`/`, `/tasks`, `/projects`, `/timer`, `/whiteboard`, `/expenses`, `/counters`, `/bibliography`, `/user`).
 - Data you create while prototyping stays in `.proto/db.sqlite3`; `just proto-reset` for a clean slate.
-- Only the web client. The mobile app (Expo) is not covered; `--viewport mobile` shows the web's narrow layout.
+- Only the web client; `--viewport mobile` shows the web's narrow layout. For the Expo app use the `mobile-preview` skill.
 - `.proto/` is gitignored. Share a screenshot with the user by its absolute path.

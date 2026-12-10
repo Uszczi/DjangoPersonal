@@ -1,18 +1,24 @@
 #!/usr/bin/env bash
-# An isolated copy of the web app for prototyping and screenshots.
+# An isolated copy of the app for prototyping and screenshots.
 #
-# It runs beside the usual `just backend` / `just frontend` without touching
-# them: its own ports (API :8010, Vite :5180) and its own SQLite database in
-# .proto/, seeded with the demo data on first start. Both servers reload on
-# code changes. Logs: .proto/backend.log, .proto/frontend.log.
+# It runs beside the usual `just backend` / `just frontend` / `just mobile`
+# without touching them: its own ports (API :8010, Vite :5180, Metro :8091)
+# and its own SQLite database in .proto/, seeded with the demo data on first
+# start. The servers reload on code changes. Logs: .proto/<name>.log.
 #
-#   scripts/proto.sh up | down | status | reset | logs
+# `mobile` adds Metro for the Expo app, pointed at the isolated API, and
+# forwards both ports into the running Android emulators (adb reverse), so
+# Expo Go there opens exp://127.0.0.1:8091.
+#
+#   scripts/proto.sh up | mobile | down | status | reset | logs
 set -euo pipefail
 
 root=$(cd "$(dirname "$0")/.." && pwd)
 dir="$root/.proto"
 api_port=${PROTO_API_PORT:-8010}
 web_port=${PROTO_WEB_PORT:-5180}
+metro_port=${PROTO_METRO_PORT:-8091}
+adb=$(command -v adb || echo "${ANDROID_HOME:-$HOME/Android/Sdk}/platform-tools/adb")
 export SQLITE_PATH="$dir/db.sqlite3"
 # The shell may point at a Postgres; the prototype always uses its own SQLite.
 unset POSTGRES_HOST REDIS_URL OTEL_EXPORTER_OTLP_ENDPOINT
@@ -39,9 +45,11 @@ stop() { # name
     rm -f "$dir/$name.pid"
 }
 
-wait_for() { # name, url
+wait_for() { # name, url[, expected body]
     for _ in $(seq 1 60); do
-        if curl -fs -o /dev/null "$2"; then return; fi
+        if [ -n "${3:-}" ]; then
+            if [ "$(curl -fs "$2" 2>/dev/null)" = "$3" ]; then return; fi
+        elif curl -fs -o /dev/null "$2"; then return; fi
         if ! running "$1"; then
             echo "$1 exited; last log lines:" >&2
             tail -n 30 "$dir/$1.log" >&2
@@ -70,19 +78,50 @@ up() {
     echo "Prototype app: http://127.0.0.1:$web_port  (log in as demo / devpass123)"
 }
 
+# The Android devices to forward the ports into: $ANDROID_SERIAL, or every
+# running emulator.
+emulators() {
+    if [ -n "${ANDROID_SERIAL:-}" ]; then echo "$ANDROID_SERIAL"; return; fi
+    "$adb" devices | awk '$1 ~ /^emulator-/ && $2 == "device" { print $1 }'
+}
+
+mobile() {
+    up
+    cd "$root/mobile"
+    # EXPO_PUBLIC_* is inlined into the bundle; 127.0.0.1 inside the
+    # emulator reaches this machine through adb reverse.
+    start metro env EXPO_PUBLIC_API_URL="http://127.0.0.1:$api_port" CI=1 \
+        npx expo start --port "$metro_port"
+    wait_for metro "http://127.0.0.1:$metro_port/status" "packager-status:running"
+    if [ ! -x "$adb" ]; then
+        echo "adb not found; forward ports $metro_port and $api_port yourself" >&2
+    else
+        local forwarded=0
+        for serial in $(emulators); do
+            "$adb" -s "$serial" reverse "tcp:$metro_port" "tcp:$metro_port" >/dev/null
+            "$adb" -s "$serial" reverse "tcp:$api_port" "tcp:$api_port" >/dev/null
+            echo "forwarded :$metro_port and :$api_port into $serial"
+            forwarded=1
+        done
+        [ "$forwarded" = 1 ] || echo "no running emulator; start one and run this again" >&2
+    fi
+    echo "Prototype mobile app: exp://127.0.0.1:$metro_port  (log in as demo / devpass123)"
+}
+
 status() {
-    for name in backend frontend; do
+    for name in backend frontend metro; do
         if running "$name"; then echo "$name: running (pid $(cat "$dir/$name.pid"))"
         else echo "$name: stopped"; fi
     done
-    echo "web: http://127.0.0.1:$web_port  api: http://127.0.0.1:$api_port"
+    echo "web: http://127.0.0.1:$web_port  api: http://127.0.0.1:$api_port  mobile: exp://127.0.0.1:$metro_port"
 }
 
 case "${1:-}" in
     up) up ;;
-    down) stop frontend; stop backend ;;
+    mobile) mobile ;;
+    down) stop metro; stop frontend; stop backend ;;
     status) status ;;
-    reset) stop frontend; stop backend; rm -rf "$dir"; echo "removed $dir" ;;
-    logs) tail -n 50 -f "$dir/backend.log" "$dir/frontend.log" ;;
-    *) echo "usage: $0 up|down|status|reset|logs" >&2; exit 1 ;;
+    reset) stop metro; stop frontend; stop backend; rm -rf "$dir"; echo "removed $dir" ;;
+    logs) tail -n 50 -f "$dir"/*.log ;;
+    *) echo "usage: $0 up|mobile|down|status|reset|logs" >&2; exit 1 ;;
 esac

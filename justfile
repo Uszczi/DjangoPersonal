@@ -123,6 +123,11 @@ mobile-apk-local:
 proto-up:
     ./scripts/proto.sh up
 
+# Also start Metro for the Expo app (:8091) on the isolated API and forward
+# both into the running Android emulators; open exp://127.0.0.1:8091 in Expo Go.
+proto-mobile:
+    ./scripts/proto.sh mobile
+
 # Stop the isolated app (keeps its database).
 proto-down:
     ./scripts/proto.sh down
