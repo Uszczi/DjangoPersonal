@@ -70,10 +70,11 @@ just format           # Prettier over frontend/ and mobile/ sources (format-chec
 just check            # full gate: mypy + pytest + npm test + lint + build (+ shared/mobile typecheck and lint)
 just generate-api     # regenerate backend/openapi.yaml + the TypeScript client (packages/shared)
 just proto-up         # isolated web app for prototyping (API :8010, Vite :5180, seeded SQLite in .proto/)
+just proto-mobile     # plus Metro :8091 for the Expo app, forwarded into the running Android emulators
 just shot /tasks      # screenshot pages of it signed in as demo (scripts: scripts/proto.sh, frontend/scripts/screenshot.mjs)
 ```
 
-To see a UI change in the real app, use the `app-preview` skill (`.agents/skills/app-preview/`): `just proto-up`, then `just shot <route>` and read the PNG from `.proto/shots/`.
+To see a UI change in the real app, use the `app-preview` skill (`.agents/skills/app-preview/`): `just proto-up`, then `just shot <route>` and read the PNG from `.proto/shots/`. For the mobile app, use the `mobile-preview` skill (`.agents/skills/mobile-preview/`): boot the Android emulator, `just proto-mobile`, then open `exp://127.0.0.1:8091` in Expo Go and screenshot it.
 
 Deployment stacks:
 
