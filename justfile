@@ -165,10 +165,18 @@ typecheck:
 lint-backend *args:
     cd backend && uv run ruff check . {{args}}
 
+# Format the backend with ruff (format-backend-check: verify only).
+format-backend:
+    cd backend && uv run ruff format .
+
+format-backend-check:
+    cd backend && uv run ruff format --check .
+
 # Type-check, lint and test the backend, then validate the frontend.
 check:
     just typecheck
     just lint-backend
+    just format-backend-check
     cd backend && uv run pytest
     cd frontend && npm test
     cd frontend && npm run lint

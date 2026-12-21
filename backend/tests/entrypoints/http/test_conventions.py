@@ -27,7 +27,7 @@ from tests.helpers import UNKNOWN_ID
 CONTRACT: list[dict[str, Any]] = json.loads(SNAPSHOT.read_text())
 
 #: The operations that are how a client gets a token in the first place.
-PUBLIC_OPERATIONS = {'auth_login', 'auth_register', 'auth_refresh'}
+PUBLIC_OPERATIONS = {"auth_login", "auth_register", "auth_refresh"}
 
 
 def _created(response: Response) -> dict[str, Any]:
@@ -37,27 +37,27 @@ def _created(response: Response) -> dict[str, Any]:
 
 
 def _task(client: ApiClient) -> int:
-    task_id: int = _created(client.post('/api/v1/tasks/', {'title': 'Outline'}))['id']
+    task_id: int = _created(client.post("/api/v1/tasks/", {"title": "Outline"}))["id"]
     return task_id
 
 
-_wallet_names = (f'Wallet {n}' for n in itertools.count())
+_wallet_names = (f"Wallet {n}" for n in itertools.count())
 
 
 def _wallet(client: ApiClient) -> int:
-    wallet_id: int = _created(client.post('/api/v1/wallets/', {'name': next(_wallet_names)}))['id']
+    wallet_id: int = _created(client.post("/api/v1/wallets/", {"name": next(_wallet_names)}))["id"]
     return wallet_id
 
 
 def _counter(client: ApiClient) -> int:
-    counter_id: int = _created(client.post('/api/v1/counters/', {'name': 'Kawa'}))['id']
+    counter_id: int = _created(client.post("/api/v1/counters/", {"name": "Kawa"}))["id"]
     return counter_id
 
 
 def _item(client: ApiClient) -> int:
     item_id: int = _created(
-        client.post('/api/v1/bibliography-items/', {'kind': 'book', 'title': 'Lalka'})
-    )['id']
+        client.post("/api/v1/bibliography-items/", {"kind": "book", "title": "Lalka"})
+    )["id"]
     return item_id
 
 
@@ -80,15 +80,15 @@ class Resource:
     volatile: frozenset[str] = field(default_factory=frozenset)
 
     def __str__(self) -> str:
-        return self.path.removeprefix('/api/v1/').strip('/')
+        return self.path.removeprefix("/api/v1/").strip("/")
 
     @property
     def detail(self) -> str:
-        return self.path + '{id}/'
+        return self.path + "{id}/"
 
     def methods(self) -> set[str]:
         """The methods the contract has on one row of this resource."""
-        return {op['method'] for op in CONTRACT if op['path'] == self.detail}
+        return {op["method"] for op in CONTRACT if op["path"] == self.detail}
 
     def create(self, client: ApiClient, **fields: Any) -> dict[str, Any]:
         return _created(client.post(self.path, {**self.body(client), **fields}))
@@ -96,145 +96,143 @@ class Resource:
 
 RESOURCES = [
     Resource(
-        '/api/v1/projects/',
-        lambda _: {'name': 'Reading'},
-        edit={'description': 'Books'},
-        required='name',
-        name='name',
+        "/api/v1/projects/",
+        lambda _: {"name": "Reading"},
+        edit={"description": "Books"},
+        required="name",
+        name="name",
         unique_name=True,
     ),
     Resource(
-        '/api/v1/tasks/',
-        lambda _: {'title': 'Outline'},
-        edit={'description': 'The first draft'},
-        required='title',
-        name='title',
+        "/api/v1/tasks/",
+        lambda _: {"title": "Outline"},
+        edit={"description": "The first draft"},
+        required="title",
+        name="title",
     ),
     Resource(
-        '/api/v1/tags/',
-        lambda _: {'name': 'Pilne'},
-        edit={'color': '#3d6fb6'},
-        required='name',
-        name='name',
+        "/api/v1/tags/",
+        lambda _: {"name": "Pilne"},
+        edit={"color": "#3d6fb6"},
+        required="name",
+        name="name",
         unique_name=True,
     ),
     Resource(
-        '/api/v1/task-comments/',
-        lambda client: {'task': _task(client), 'body': 'Looks good'},
-        edit={'body': 'Looks better'},
-        required='body',
+        "/api/v1/task-comments/",
+        lambda client: {"task": _task(client), "body": "Looks good"},
+        edit={"body": "Looks better"},
+        required="body",
         listed=False,
     ),
     Resource(
-        '/api/v1/time-entries/',
-        lambda client: {'task': _task(client), 'date': '2026-10-13', 'duration_minutes': 30},
-        edit={'title': 'Review'},
-        required='date',
+        "/api/v1/time-entries/",
+        lambda client: {"task": _task(client), "date": "2026-10-13", "duration_minutes": 30},
+        edit={"title": "Review"},
+        required="date",
     ),
     Resource(
-        '/api/v1/wallets/',
-        lambda _: {'name': 'Personal'},
-        edit={'color': '#3d6fb6'},
-        required='name',
-        name='name',
+        "/api/v1/wallets/",
+        lambda _: {"name": "Personal"},
+        edit={"color": "#3d6fb6"},
+        required="name",
+        name="name",
         unique_name=True,
     ),
     Resource(
-        '/api/v1/categories/',
-        lambda _: {'name': 'Hobby'},
-        edit={'icon': 'coffee'},
-        required='name',
-        name='name',
+        "/api/v1/categories/",
+        lambda _: {"name": "Hobby"},
+        edit={"icon": "coffee"},
+        required="name",
+        name="name",
         unique_name=True,
     ),
     Resource(
-        '/api/v1/transactions/',
+        "/api/v1/transactions/",
         lambda client: {
-            'title': 'Kawa',
-            'amount': '8.00',
-            'date': '2026-10-18',
-            'wallet': _wallet(client),
+            "title": "Kawa",
+            "amount": "8.00",
+            "date": "2026-10-18",
+            "wallet": _wallet(client),
         },
-        edit={'description': 'Z rynku'},
-        required='amount',
+        edit={"description": "Z rynku"},
+        required="amount",
         listed=False,
-        name='title',
+        name="title",
     ),
     Resource(
-        '/api/v1/counters/',
-        lambda _: {'name': 'Kawa'},
-        edit={'color': '#3d6fb6'},
-        required='name',
-        name='name',
+        "/api/v1/counters/",
+        lambda _: {"name": "Kawa"},
+        edit={"color": "#3d6fb6"},
+        required="name",
+        name="name",
     ),
     Resource(
-        '/api/v1/counter-entries/',
-        lambda client: {'counter': _counter(client), 'occurred_at': '2026-10-20T08:00:00Z'},
-        edit={'note': 'Double'},
-        required='value',
+        "/api/v1/counter-entries/",
+        lambda client: {"counter": _counter(client), "occurred_at": "2026-10-20T08:00:00Z"},
+        edit={"note": "Double"},
+        required="value",
         listed=False,
     ),
     Resource(
-        '/api/v1/folders/',
-        lambda _: {'name': 'Docs'},
-        edit={'name': 'Papers'},
-        required='name',
-        name='name',
+        "/api/v1/folders/",
+        lambda _: {"name": "Docs"},
+        edit={"name": "Papers"},
+        required="name",
+        name="name",
     ),
     Resource(
-        '/api/v1/whiteboards/',
-        lambda _: {'name': 'Plan'},
-        edit={'name': 'Sketch'},
-        required='name',
-        name='name',
-        volatile=frozenset({'updated_at'}),
+        "/api/v1/whiteboards/",
+        lambda _: {"name": "Plan"},
+        edit={"name": "Sketch"},
+        required="name",
+        name="name",
+        volatile=frozenset({"updated_at"}),
     ),
     Resource(
-        '/api/v1/bibliography-items/',
-        lambda _: {'kind': 'book', 'title': 'Lalka'},
-        edit={'creator': 'Bolesław Prus'},
-        required='title',
-        name='title',
+        "/api/v1/bibliography-items/",
+        lambda _: {"kind": "book", "title": "Lalka"},
+        edit={"creator": "Bolesław Prus"},
+        required="title",
+        name="title",
     ),
     Resource(
-        '/api/v1/bibliography-attempts/',
-        lambda client: {'item': _item(client), 'outcome': 'in_progress'},
-        edit={'progress': 40},
-        required='outcome',
+        "/api/v1/bibliography-attempts/",
+        lambda client: {"item": _item(client), "outcome": "in_progress"},
+        edit={"progress": 40},
+        required="outcome",
     ),
 ]
 
-by_resource = pytest.mark.parametrize('resource', RESOURCES, ids=str)
-by_named_resource = pytest.mark.parametrize(
-    'resource', [r for r in RESOURCES if r.name], ids=str
-)
+by_resource = pytest.mark.parametrize("resource", RESOURCES, ids=str)
+by_named_resource = pytest.mark.parametrize("resource", [r for r in RESOURCES if r.name], ids=str)
 
 
 def _try_every_method(
     client: ApiClient, resource: Resource, row_id: str, body: dict[str, Any]
 ) -> dict[str, int]:
     """The status each method the resource has on ``row_id`` answers ``client`` with."""
-    url = f'{resource.path}{row_id}/'
+    url = f"{resource.path}{row_id}/"
     send = {
-        'GET': lambda: client.get(url),
-        'PATCH': lambda: client.patch(url, resource.edit),
-        'PUT': lambda: client.put(url, {**body, **resource.edit}),
-        'DELETE': lambda: client.delete(url),
+        "GET": lambda: client.get(url),
+        "PATCH": lambda: client.patch(url, resource.edit),
+        "PUT": lambda: client.put(url, {**body, **resource.edit}),
+        "DELETE": lambda: client.delete(url),
     }
     return {method: send[method]().status_code for method in sorted(resource.methods())}
 
 
 @pytest.mark.parametrize(
-    'operation',
-    [op for op in CONTRACT if op['operation_id'] not in PUBLIC_OPERATIONS],
-    ids=lambda op: op['operation_id'],
+    "operation",
+    [op for op in CONTRACT if op["operation_id"] not in PUBLIC_OPERATIONS],
+    ids=lambda op: op["operation_id"],
 )
 def test_every_operation_but_getting_a_token_requires_one(
     anon_client: ApiClient, operation: dict[str, Any]
 ) -> None:
-    path = operation['path'].replace('{id}', '1')
+    path = operation["path"].replace("{id}", "1")
 
-    response = anon_client.request(operation['method'], path, {})
+    response = anon_client.request(operation["method"], path, {})
 
     assert response.status_code == HTTPStatus.UNAUTHORIZED
 
@@ -245,21 +243,21 @@ def test_a_row_can_be_created_read_edited_and_deleted(
 ) -> None:
     body = resource.body(api_client)
     created = _created(api_client.post(resource.path, body))
-    url = f'{resource.path}{created["id"]}/'
+    url = f"{resource.path}{created['id']}/"
     methods = resource.methods()
 
-    if 'GET' in methods:
+    if "GET" in methods:
         assert api_client.get(url).json() == created
     edited = api_client.patch(url, resource.edit)
     assert edited.status_code == HTTPStatus.OK, edited.text
     assert edited.json() | resource.edit == edited.json()
-    if 'PUT' in methods:
+    if "PUT" in methods:
         replaced = api_client.put(url, {**body, **resource.edit})
         assert replaced.status_code == HTTPStatus.OK, replaced.text
     deleted = api_client.delete(url)
 
     assert deleted.status_code == HTTPStatus.NO_CONTENT
-    assert set(_try_every_method(api_client, resource, created['id'], body).values()) == {
+    assert set(_try_every_method(api_client, resource, created["id"], body).values()) == {
         HTTPStatus.NOT_FOUND
     }
 
@@ -269,7 +267,7 @@ def test_a_patch_changes_only_the_fields_it_is_given(
     api_client: ApiClient, resource: Resource
 ) -> None:
     created = resource.create(api_client)
-    url = f'{resource.path}{created["id"]}/'
+    url = f"{resource.path}{created['id']}/"
 
     untouched = api_client.patch(url, {})
     edited = api_client.patch(url, resource.edit)
@@ -283,12 +281,10 @@ def test_a_patch_changes_only_the_fields_it_is_given(
 
 
 @by_resource
-def test_a_patch_cannot_clear_a_required_field(
-    api_client: ApiClient, resource: Resource
-) -> None:
+def test_a_patch_cannot_clear_a_required_field(api_client: ApiClient, resource: Resource) -> None:
     created = resource.create(api_client)
 
-    response = api_client.patch(f'{resource.path}{created["id"]}/', {resource.required: None})
+    response = api_client.patch(f"{resource.path}{created['id']}/", {resource.required: None})
 
     assert response.status_code == HTTPStatus.UNPROCESSABLE_ENTITY
 
@@ -309,43 +305,43 @@ def test_another_users_row_is_out_of_reach(
     make_user: Callable[..., User],
     resource: Resource,
 ) -> None:
-    owner = client_for(make_user('owner'))
+    owner = client_for(make_user("owner"))
     body = resource.body(owner)
     row = _created(owner.post(resource.path, body))
 
-    statuses = _try_every_method(api_client, resource, row['id'], body)
+    statuses = _try_every_method(api_client, resource, row["id"], body)
 
     assert set(statuses.values()) == {HTTPStatus.NOT_FOUND}, statuses
-    kept = owner.patch(f'{resource.path}{row["id"]}/', {}).json()
+    kept = owner.patch(f"{resource.path}{row['id']}/", {}).json()
     assert {k: v for k, v in kept.items() if k not in resource.volatile} == {
         k: v for k, v in row.items() if k not in resource.volatile
     }
     if resource.listed:
-        assert row['id'] not in [r['id'] for r in api_client.get(resource.path).json()]
+        assert row["id"] not in [r["id"] for r in api_client.get(resource.path).json()]
 
 
 @by_named_resource
 def test_names_are_trimmed_and_never_blank(api_client: ApiClient, resource: Resource) -> None:
     assert resource.name is not None
-    created = resource.create(api_client, **{resource.name: '  Plan  '})
+    created = resource.create(api_client, **{resource.name: "  Plan  "})
 
-    blank = api_client.post(resource.path, {**resource.body(api_client), resource.name: '   '})
-    renamed = api_client.patch(f'{resource.path}{created["id"]}/', {resource.name: ' '})
+    blank = api_client.post(resource.path, {**resource.body(api_client), resource.name: "   "})
+    renamed = api_client.patch(f"{resource.path}{created['id']}/", {resource.name: " "})
 
-    assert created[resource.name] == 'Plan'
+    assert created[resource.name] == "Plan"
     assert blank.status_code == HTTPStatus.UNPROCESSABLE_ENTITY
     assert renamed.status_code == HTTPStatus.UNPROCESSABLE_ENTITY
 
 
-@pytest.mark.parametrize('resource', [r for r in RESOURCES if r.unique_name], ids=str)
+@pytest.mark.parametrize("resource", [r for r in RESOURCES if r.unique_name], ids=str)
 def test_names_are_unique_ignoring_case(api_client: ApiClient, resource: Resource) -> None:
     assert resource.name is not None
-    resource.create(api_client, **{resource.name: 'Plan'})
-    other = resource.create(api_client, **{resource.name: 'Other'})
+    resource.create(api_client, **{resource.name: "Plan"})
+    other = resource.create(api_client, **{resource.name: "Other"})
 
-    duplicate = api_client.post(resource.path, {**resource.body(api_client), resource.name: 'plan'})
-    renamed = api_client.patch(f'{resource.path}{other["id"]}/', {resource.name: 'PLAN'})
+    duplicate = api_client.post(resource.path, {**resource.body(api_client), resource.name: "plan"})
+    renamed = api_client.patch(f"{resource.path}{other['id']}/", {resource.name: "PLAN"})
 
     assert duplicate.status_code == HTTPStatus.BAD_REQUEST
-    assert 'already exists' in duplicate.json()['detail']
+    assert "already exists" in duplicate.json()["detail"]
     assert renamed.status_code == HTTPStatus.BAD_REQUEST

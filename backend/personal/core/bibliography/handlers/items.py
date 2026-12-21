@@ -31,7 +31,7 @@ def get_bibliography_item(
     """The user's BibliographyItem, or ``NotFound``."""
     item = repository.find(item_id, user=user)
     if item is None:
-        raise NotFound('Bibliography item not found.')
+        raise NotFound("Bibliography item not found.")
     return item
 
 
@@ -61,9 +61,7 @@ class ListBibliographyItems:
     after deriving it: a filtered list always agrees with the status each item shows.
     """
 
-    def __init__(
-        self, items: BibliographyItemRepository, attempts: AttemptRepository, user: User
-    ):
+    def __init__(self, items: BibliographyItemRepository, attempts: AttemptRepository, user: User):
         self.items = items
         self.attempts = attempts
         self.user = user
@@ -80,9 +78,7 @@ class ListBibliographyItems:
 
 
 class GetBibliographyItem:
-    def __init__(
-        self, items: BibliographyItemRepository, attempts: AttemptRepository, user: User
-    ):
+    def __init__(self, items: BibliographyItemRepository, attempts: AttemptRepository, user: User):
         self.items = items
         self.attempts = attempts
         self.user = user
@@ -101,7 +97,7 @@ class CreateBibliographyItem:
 
     def execute(self, data: BibliographyItemRequest) -> ItemWithStatus:
         item = self.items.save(BibliographyItemModel(user=self.user, **data.model_dump()))
-        return ItemWithStatus(item, 'planned')
+        return ItemWithStatus(item, "planned")
 
 
 class DeleteBibliographyItem:
@@ -121,9 +117,7 @@ class UpdateBibliographyItem:
     A new length must still fit the progress of the Attempt in progress.
     """
 
-    def __init__(
-        self, items: BibliographyItemRepository, attempts: AttemptRepository, user: User
-    ):
+    def __init__(self, items: BibliographyItemRepository, attempts: AttemptRepository, user: User):
         self.items = items
         self.attempts = attempts
         self.user = user

@@ -47,7 +47,7 @@ class ApiClient:
         self.transport = transport
         self.token = token
 
-    def authenticated(self, token: str) -> 'ApiClient':
+    def authenticated(self, token: str) -> "ApiClient":
         """A client sharing this transport that sends ``token``."""
         return ApiClient(self.transport, token=token)
 
@@ -59,54 +59,58 @@ class ApiClient:
         *,
         headers: dict[str, str] | None = None,
     ) -> Response:
-        merged = {'Content-Type': 'application/json'}
+        merged = {"Content-Type": "application/json"}
         if self.token is not None:
-            merged['Authorization'] = f'Bearer {self.token}'
+            merged["Authorization"] = f"Bearer {self.token}"
         merged.update(headers or {})
         body = None if json is None else jsonlib.dumps(json, default=str).encode()
         return self.transport.request(method, path, body=body, headers=merged)
 
     def get(self, path: str, *, headers: dict[str, str] | None = None) -> Response:
-        return self.request('GET', path, headers=headers)
+        return self.request("GET", path, headers=headers)
 
     def post(
         self, path: str, json: Any = None, *, headers: dict[str, str] | None = None
     ) -> Response:
-        return self.request('POST', path, json, headers=headers)
+        return self.request("POST", path, json, headers=headers)
 
     def put(
         self, path: str, json: Any = None, *, headers: dict[str, str] | None = None
     ) -> Response:
-        return self.request('PUT', path, json, headers=headers)
+        return self.request("PUT", path, json, headers=headers)
 
     def patch(
         self, path: str, json: Any = None, *, headers: dict[str, str] | None = None
     ) -> Response:
-        return self.request('PATCH', path, json, headers=headers)
+        return self.request("PATCH", path, json, headers=headers)
 
     def delete(self, path: str, *, headers: dict[str, str] | None = None) -> Response:
-        return self.request('DELETE', path, headers=headers)
+        return self.request("DELETE", path, headers=headers)
 
     def upload(
         self,
         path: str,
         *,
-        field: str = 'file',
+        field: str = "file",
         file_name: str,
         data: bytes,
-        content_type: str = 'application/octet-stream',
+        content_type: str = "application/octet-stream",
     ) -> Response:
         """POST one file as ``multipart/form-data``, the way a browser sends it."""
         boundary = uuid.uuid4().hex
         body = (
-            f'--{boundary}\r\n'
-            f'Content-Disposition: form-data; name="{field}"; filename="{file_name}"\r\n'
-            f'Content-Type: {content_type}\r\n\r\n'
-        ).encode() + data + f'\r\n--{boundary}--\r\n'.encode()
-        headers = {'Content-Type': f'multipart/form-data; boundary={boundary}'}
+            (
+                f"--{boundary}\r\n"
+                f'Content-Disposition: form-data; name="{field}"; filename="{file_name}"\r\n'
+                f"Content-Type: {content_type}\r\n\r\n"
+            ).encode()
+            + data
+            + f"\r\n--{boundary}--\r\n".encode()
+        )
+        headers = {"Content-Type": f"multipart/form-data; boundary={boundary}"}
         if self.token is not None:
-            headers['Authorization'] = f'Bearer {self.token}'
-        return self.transport.request('POST', path, body=body, headers=headers)
+            headers["Authorization"] = f"Bearer {self.token}"
+        return self.transport.request("POST", path, body=body, headers=headers)
 
 
 class FastAPITransport:
@@ -116,7 +120,7 @@ class FastAPITransport:
     instead of being re-raised into the test.
     """
 
-    def __init__(self, app: 'FastAPI') -> None:
+    def __init__(self, app: "FastAPI") -> None:
         from fastapi.testclient import TestClient
 
         self.client = TestClient(app, raise_server_exceptions=False)

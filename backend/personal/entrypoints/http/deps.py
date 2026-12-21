@@ -61,7 +61,7 @@ def get_session(request: Request) -> Iterator[Session]:
         yield session
 
 
-SessionDep = Annotated[Session, Depends(get_session, scope='function')]
+SessionDep = Annotated[Session, Depends(get_session, scope="function")]
 
 
 def get_settings(request: Request) -> Settings:
@@ -75,7 +75,7 @@ SettingsDep = Annotated[Settings, Depends(get_settings)]
 def get_time_zone(
     tz: Annotated[
         ZoneInfo | None,
-        Query(description='IANA time zone where days begin, e.g. Europe/Warsaw (default UTC).'),
+        Query(description="IANA time zone where days begin, e.g. Europe/Warsaw (default UTC)."),
     ] = None,
 ) -> tzinfo:
     """The caller's time zone, for answers counted in calendar days."""
@@ -107,9 +107,7 @@ WhiteboardRepositoryDep = Annotated[
     WhiteboardRepository, _per_session(wiring.whiteboard_repository)
 ]
 FolderRepositoryDep = Annotated[FolderRepository, _per_session(wiring.folder_repository)]
-NoteChunkRepositoryDep = Annotated[
-    NoteChunkRepository, _per_session(wiring.note_chunk_repository)
-]
+NoteChunkRepositoryDep = Annotated[NoteChunkRepository, _per_session(wiring.note_chunk_repository)]
 WalletRepositoryDep = Annotated[WalletRepository, _per_session(wiring.wallet_repository)]
 CategoryRepositoryDep = Annotated[CategoryRepository, _per_session(wiring.category_repository)]
 TransactionRepositoryDep = Annotated[
@@ -173,19 +171,19 @@ def client_address(request: Request) -> str:
     Behind the reverse proxy uvicorn runs with ``--proxy-headers``, so this is
     the address from ``X-Forwarded-For``, not the proxy's.
     """
-    return request.client.host if request.client else 'unknown'
+    return request.client.host if request.client else "unknown"
 
 
 ClientAddress = Annotated[str, Depends(client_address)]
 
 #: Documented in the OpenAPI schema as the ``JWTAuth`` bearer scheme, the name
 #: the generated TypeScript client asks its token provider for.
-bearer_scheme = HTTPBearer(scheme_name='JWTAuth', auto_error=False)
+bearer_scheme = HTTPBearer(scheme_name="JWTAuth", auto_error=False)
 
 
 def _unauthorized(detail: str) -> HTTPException:
     return HTTPException(
-        status.HTTP_401_UNAUTHORIZED, detail=detail, headers={'WWW-Authenticate': 'Bearer'}
+        status.HTTP_401_UNAUTHORIZED, detail=detail, headers={"WWW-Authenticate": "Bearer"}
     )
 
 
@@ -196,7 +194,7 @@ def current_user(
 ) -> User:
     """The user the request's ``Authorization: Bearer`` access token belongs to."""
     if credentials is None:
-        raise _unauthorized('Authentication credentials were not provided.')
+        raise _unauthorized("Authentication credentials were not provided.")
     try:
         return wiring.authenticate(credentials.credentials, tokens=tokens, session=session)
     except InvalidToken as error:

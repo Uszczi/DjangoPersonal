@@ -9,24 +9,24 @@ from tests.harness import ApiClient
 
 
 def test_settings_start_with_the_system_theme(api_client: ApiClient) -> None:
-    response = api_client.get('/api/v1/settings/')
+    response = api_client.get("/api/v1/settings/")
 
     assert response.status_code == HTTPStatus.OK
-    assert response.json() == {'theme': 'system'}
+    assert response.json() == {"theme": "system"}
 
 
 def test_patch_changes_the_theme(patch_json: Any, api_client: ApiClient) -> None:
-    response = patch_json('/api/v1/settings/', {'theme': 'mocha'})
+    response = patch_json("/api/v1/settings/", {"theme": "mocha"})
 
     assert response.status_code == HTTPStatus.OK
-    assert response.json() == {'theme': 'mocha'}
-    assert api_client.get('/api/v1/settings/').json() == {'theme': 'mocha'}
+    assert response.json() == {"theme": "mocha"}
+    assert api_client.get("/api/v1/settings/").json() == {"theme": "mocha"}
 
 
 def test_an_empty_patch_changes_nothing(patch_json: Any) -> None:
-    patch_json('/api/v1/settings/', {'theme': 'sepia'})
+    patch_json("/api/v1/settings/", {"theme": "sepia"})
 
-    assert patch_json('/api/v1/settings/', {}).json() == {'theme': 'sepia'}
+    assert patch_json("/api/v1/settings/", {}).json() == {"theme": "sepia"}
 
 
 def test_settings_are_per_user(
@@ -34,7 +34,7 @@ def test_settings_are_per_user(
     client_for: Callable[[User], ApiClient],
     make_user: Callable[..., User],
 ) -> None:
-    patch_json('/api/v1/settings/', {'theme': 'dark'})
-    other = client_for(make_user('other'))
+    patch_json("/api/v1/settings/", {"theme": "dark"})
+    other = client_for(make_user("other"))
 
-    assert other.get('/api/v1/settings/').json() == {'theme': 'system'}
+    assert other.get("/api/v1/settings/").json() == {"theme": "system"}

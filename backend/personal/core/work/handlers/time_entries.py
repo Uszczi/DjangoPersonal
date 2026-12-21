@@ -16,7 +16,7 @@ from .timer import settle_expired_timer
 
 def _ensure_not_future(value: datetime_date) -> None:
     if value > clock.now().date():
-        raise DomainError('Date cannot be in the future.')
+        raise DomainError("Date cannot be in the future.")
 
 
 def _get_time_entry(
@@ -24,12 +24,13 @@ def _get_time_entry(
 ) -> TimeEntryModel:
     entry = repository.find(entry_id, user=user)
     if entry is None:
-        raise NotFound('Time entry not found.')
+        raise NotFound("Time entry not found.")
     return entry
 
 
 class ListTimeEntries:
     """List time entries, optionally for one task and/or one calendar day."""
+
     def __init__(self, time_entries: TimeEntryRepository, user: User):
         self.time_entries = time_entries
         self.user = user
@@ -53,12 +54,13 @@ class SuggestTimeEntryTitles:
     each group the most recently used come first. An empty search returns the
     most recently used titles.
     """
+
     def __init__(self, time_entries: TimeEntryRepository, user: User):
         self.time_entries = time_entries
         self.user = user
 
     def execute(
-        self, search: str = '', limit: int = DEFAULT_TITLE_SUGGESTIONS
+        self, search: str = "", limit: int = DEFAULT_TITLE_SUGGESTIONS
     ) -> Sequence[tuple[str, datetime]]:
         # The database's case folding is ASCII-only on SQLite, so match here;
         # one user's distinct titles are few.
@@ -72,6 +74,7 @@ class SuggestTimeEntryTitles:
 
 class CreateTimeEntry:
     """Log a manual time entry for a task or an ad-hoc title."""
+
     def __init__(
         self,
         tasks: TaskRepository,
@@ -84,11 +87,11 @@ class CreateTimeEntry:
 
     def execute(self, data: TimeEntryCreateRequest) -> TimeEntryModel:
         task = _resolve_task(self.tasks, data.task, user=self.user)
-        title = (data.title or '').strip()
+        title = (data.title or "").strip()
         if task is None and not title:
-            raise DomainError('Provide a task or a title.')
+            raise DomainError("Provide a task or a title.")
         if task is not None and not title:
-            title = ''
+            title = ""
         _ensure_not_future(data.date)
 
         start = day_start(data.date)
@@ -116,23 +119,21 @@ class UpdateTimeEntry:
         settle_expired_timer(self.time_entries, self.user)
         entry = _get_time_entry(self.time_entries, entry_id, user=self.user)
         if entry.end is None:
-            raise DomainError('The running timer cannot be edited.')
+            raise DomainError("The running timer cannot be edited.")
 
         provided = data.model_fields_set
-        if 'task' in provided:
+        if "task" in provided:
             entry.task = _resolve_task(self.tasks, data.task, user=self.user)
-        if 'title' in provided and data.title is not None:
+        if "title" in provided and data.title is not None:
             entry.title = data.title.strip()
-        if provided & {'date', 'duration_minutes'} and (
+        if provided & {"date", "duration_minutes"} and (
             data.date is not None or data.duration_minutes is not None
         ):
             day = data.date if data.date is not None else entry.start.date()
             _ensure_not_future(day)
             current_duration = (entry.end - entry.start).total_seconds() // 60
             duration = (
-                data.duration_minutes
-                if data.duration_minutes is not None
-                else current_duration
+                data.duration_minutes if data.duration_minutes is not None else current_duration
             )
             start = day_start(day)
             entry.start = start

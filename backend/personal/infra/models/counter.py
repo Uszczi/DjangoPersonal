@@ -14,13 +14,13 @@ from .user import User
 class Counter(Base):
     """A named tally; its total is the sum of its entries' values."""
 
-    __tablename__ = 'counters'
+    __tablename__ = "counters"
     # The computed attributes below are plain annotations, not columns;
     # without this, SQLAlchemy refuses ``int | None`` outside ``Mapped[]``.
     __allow_unmapped__ = True
 
     id: Mapped[UUID] = mapped_column(primary_key=True, default=new_id)
-    user_id: Mapped[UUID] = mapped_column(ForeignKey('users.id', ondelete='CASCADE'), index=True)
+    user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     name: Mapped[str] = mapped_column(String(100))
     #: ``#RRGGBB``, shown with the counter in the lists.
     color: Mapped[str] = mapped_column(
@@ -40,11 +40,11 @@ class Counter(Base):
     days_since_last_entry: int | None = None
 
     def __repr__(self) -> str:
-        return f'<Counter {self.id} {self.name!r}>'
+        return f"<Counter {self.id} {self.name!r}>"
 
 
-@event.listens_for(Counter, 'before_insert')
-@event.listens_for(Counter, 'before_update')
+@event.listens_for(Counter, "before_insert")
+@event.listens_for(Counter, "before_update")
 def _normalize_counter(mapper: Any, connection: Any, counter: Counter) -> None:
     counter.name = normalize_counter_name(counter.name)
     if counter.color is not None:
@@ -54,20 +54,20 @@ def _normalize_counter(mapper: Any, connection: Any, counter: Counter) -> None:
 class CounterEntry(Base):
     """One value added to a counter at a given moment."""
 
-    __tablename__ = 'counter_entries'
+    __tablename__ = "counter_entries"
 
     id: Mapped[UUID] = mapped_column(primary_key=True, default=new_id)
-    user_id: Mapped[UUID] = mapped_column(ForeignKey('users.id', ondelete='CASCADE'), index=True)
+    user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     counter_id: Mapped[UUID] = mapped_column(
-        ForeignKey('counters.id', ondelete='CASCADE'), index=True
+        ForeignKey("counters.id", ondelete="CASCADE"), index=True
     )
     value: Mapped[int] = mapped_column(default=1)
     occurred_at: Mapped[datetime] = mapped_column(UTCDateTime)
-    note: Mapped[str] = mapped_column(Text, default='')
+    note: Mapped[str] = mapped_column(Text, default="")
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utc_now)
 
     user: Mapped[User] = relationship()
     counter: Mapped[Counter] = relationship()
 
     def __repr__(self) -> str:
-        return f'<CounterEntry {self.id} {self.value:+d}>'
+        return f"<CounterEntry {self.id} {self.value:+d}>"

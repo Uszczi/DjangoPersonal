@@ -40,19 +40,19 @@ def test_a_request_is_traced_with_a_child_span_per_sql_query(
 ) -> None:
     user = make_user()
 
-    response = traced_client.authenticated(token_for(user)).get('/api/v1/projects/')
+    response = traced_client.authenticated(token_for(user)).get("/api/v1/projects/")
 
     assert response.status_code == 200
     recorded = recorded_trace(span_exporter)
-    assert recorded.request == 'GET /api/v1/projects/'
-    assert any('FROM projects' in statement for statement in recorded.statements)
+    assert recorded.request == "GET /api/v1/projects/"
+    assert any("FROM projects" in statement for statement in recorded.statements)
     assert recorded.stray_statements == []
 
 
 def test_health_probes_are_not_traced(
     traced_client: ApiClient, span_exporter: InMemorySpanExporter
 ) -> None:
-    assert traced_client.get('/health').status_code == 200
+    assert traced_client.get("/health").status_code == 200
 
     assert span_exporter.get_finished_spans() == ()
 
@@ -60,9 +60,9 @@ def test_health_probes_are_not_traced(
 def test_the_served_app_runs_untraced_without_an_otlp_endpoint(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    monkeypatch.delenv('OTEL_EXPORTER_OTLP_ENDPOINT', raising=False)
-    monkeypatch.setenv('SQLITE_PATH', str(tmp_path / 'served.sqlite3'))
-    monkeypatch.setattr('personal.entrypoints.http.app.configure_logging', lambda: None)
+    monkeypatch.delenv("OTEL_EXPORTER_OTLP_ENDPOINT", raising=False)
+    monkeypatch.setenv("SQLITE_PATH", str(tmp_path / "served.sqlite3"))
+    monkeypatch.setattr("personal.entrypoints.http.app.configure_logging", lambda: None)
 
     app = create_served_app()
 

@@ -9,7 +9,7 @@ from .base import _RepositoryDeleteView
 
 
 class UserView(_RepositoryDeleteView, model=User):
-    icon = 'fa-solid fa-user'
+    icon = "fa-solid fa-user"
     column_list = [User.id, User.username, User.is_active, User.is_staff, User.date_joined]
     column_searchable_list = [User.username]
     column_sortable_list = [User.id, User.username, User.date_joined]

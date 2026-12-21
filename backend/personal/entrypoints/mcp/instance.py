@@ -13,41 +13,39 @@ from pydantic import AnyHttpUrl
 
 from .oauth import login_get, login_post, provider
 
-_ISSUER = os.environ.get('MCP_ISSUER_URL', 'http://localhost:8001')
+_ISSUER = os.environ.get("MCP_ISSUER_URL", "http://localhost:8001")
 # Public host(s) the server is reachable at, used for DNS-rebinding protection.
 # Behind nginx the backend sees Host: <public-host>, not localhost, so the
 # default localhost-only allow-list would reject every proxied request with 421.
 _PUBLIC_HOSTS = [
-    h.strip()
-    for h in os.environ.get('MCP_PUBLIC_HOST', 'localhost').split(',')
-    if h.strip()
+    h.strip() for h in os.environ.get("MCP_PUBLIC_HOST", "localhost").split(",") if h.strip()
 ]
 
 mcp = FastMCP(
-    'djangopersonal-mcp',
+    "djangopersonal-mcp",
     auth_server_provider=provider,
     transport_security=TransportSecuritySettings(
         enable_dns_rebinding_protection=True,
         allowed_hosts=[
-            *[host for h in _PUBLIC_HOSTS for host in (h, f'{h}:*')],
-            '127.0.0.1:*',
-            'localhost:*',
-            '[::1]:*',
+            *[host for h in _PUBLIC_HOSTS for host in (h, f"{h}:*")],
+            "127.0.0.1:*",
+            "localhost:*",
+            "[::1]:*",
         ],
         allowed_origins=[
-            *[f'https://{h}' for h in _PUBLIC_HOSTS if h != 'localhost'],
-            *[f'http://{h}' for h in _PUBLIC_HOSTS if h != 'localhost'],
-            'http://127.0.0.1:*',
-            'http://localhost:*',
-            'http://[::1]:*',
+            *[f"https://{h}" for h in _PUBLIC_HOSTS if h != "localhost"],
+            *[f"http://{h}" for h in _PUBLIC_HOSTS if h != "localhost"],
+            "http://127.0.0.1:*",
+            "http://localhost:*",
+            "http://[::1]:*",
         ],
     ),
     auth=AuthSettings(
         issuer_url=AnyHttpUrl(_ISSUER),
-        resource_server_url=AnyHttpUrl(f'{_ISSUER}/mcp'),
+        resource_server_url=AnyHttpUrl(f"{_ISSUER}/mcp"),
         client_registration_options=ClientRegistrationOptions(enabled=True),
     ),
 )
 
-mcp.custom_route('/login', methods=['GET'])(login_get)
-mcp.custom_route('/login', methods=['POST'])(login_post)
+mcp.custom_route("/login", methods=["GET"])(login_get)
+mcp.custom_route("/login", methods=["POST"])(login_post)

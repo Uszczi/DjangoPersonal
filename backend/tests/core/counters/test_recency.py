@@ -5,7 +5,7 @@ from zoneinfo import ZoneInfo
 
 from personal.core.counters.recency import Recency, recency
 
-WARSAW = ZoneInfo('Europe/Warsaw')
+WARSAW = ZoneInfo("Europe/Warsaw")
 NOW = datetime(2026, 10, 20, 12, 0, tzinfo=UTC)
 
 

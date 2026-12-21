@@ -23,18 +23,18 @@ class MobileSettings(Base):
     ``personal.core.mobile_settings.contracts`` for the reasoning).
     """
 
-    __tablename__ = 'mobile_settings'
+    __tablename__ = "mobile_settings"
 
     user_id: Mapped[UUID] = mapped_column(
-        ForeignKey('users.id', ondelete='CASCADE'), primary_key=True
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
     )
     #: The bottom-bar tabs the account has hidden; every other tab is visible.
     #: The clients pin ``account`` themselves — the server never enforces it.
     hidden_tabs: Mapped[list[str]] = mapped_column(
-        JSON().with_variant(JSONB(), 'postgresql'), default=default_hidden_tabs
+        JSON().with_variant(JSONB(), "postgresql"), default=default_hidden_tabs
     )
 
     user: Mapped[User] = relationship()
 
     def __repr__(self) -> str:
-        return f'<MobileSettings {self.user_id} hidden_tabs={self.hidden_tabs!r}>'
+        return f"<MobileSettings {self.user_id} hidden_tabs={self.hidden_tabs!r}>"

@@ -26,11 +26,13 @@ def recorded_trace(exporter: InMemorySpanExporter) -> RecordedTrace:
     inside: list[str] = []
     stray: list[str] = []
     for span in spans:
-        statement = (span.attributes or {}).get('db.statement')
+        statement = (span.attributes or {}).get("db.statement")
         if statement is None:
             continue
-        same_trace = span.context is not None and server.context is not None and (
-            span.context.trace_id == server.context.trace_id
+        same_trace = (
+            span.context is not None
+            and server.context is not None
+            and (span.context.trace_id == server.context.trace_id)
         )
         (inside if same_trace else stray).append(str(statement))
     return RecordedTrace(request=server.name, statements=inside, stray_statements=stray)

@@ -12,13 +12,13 @@ from personal.infra.models import User
 from personal.infra.repo import DuplicateTagName, TagRepository
 from personal.infra.rules import normalize_tag_name, tag_name_key
 
-DUPLICATE_NAME = 'A tag with this name already exists.'
+DUPLICATE_NAME = "A tag with this name already exists."
 
 
 def _get_tag(repository: TagRepository, tag_id: UUID, *, user: User) -> TagModel:
     tag = repository.find(tag_id, user=user)
     if tag is None:
-        raise NotFound('Tag not found.')
+        raise NotFound("Tag not found.")
     return tag
 
 
@@ -39,7 +39,9 @@ def _save(repository: TagRepository, tag: TagModel) -> TagModel:
         raise DomainError(DUPLICATE_NAME) from error
 
 
-def resolve_tags(repository: TagRepository, tag_ids: Sequence[UUID], *, user: User) -> list[TagModel]:
+def resolve_tags(
+    repository: TagRepository, tag_ids: Sequence[UUID], *, user: User
+) -> list[TagModel]:
     """The user's Tags for the ids a Task payload names; an unknown id is refused.
 
     A repeated id counts once.
@@ -47,7 +49,7 @@ def resolve_tags(repository: TagRepository, tag_ids: Sequence[UUID], *, user: Us
     wanted = set(tag_ids)
     found = repository.find_many(wanted, user=user)
     if len(found) != len(wanted):
-        raise DomainError('Invalid tag ID.')
+        raise DomainError("Invalid tag ID.")
     return found
 
 
@@ -93,7 +95,7 @@ class UpdateTag:
         apply_provided(
             data,
             tag,
-            resolve={'name': partial(_validate_name, self.tags, current=tag, user=self.user)},
+            resolve={"name": partial(_validate_name, self.tags, current=tag, user=self.user)},
         )
         return _save(self.tags, tag)
 

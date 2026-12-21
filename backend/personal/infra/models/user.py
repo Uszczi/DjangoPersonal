@@ -13,7 +13,7 @@ class User(Base):
     Deleting a user removes all of their data through ``ON DELETE CASCADE``.
     """
 
-    __tablename__ = 'users'
+    __tablename__ = "users"
 
     id: Mapped[UUID] = mapped_column(primary_key=True, default=new_id)
     username: Mapped[str] = mapped_column(String(150), unique=True)
@@ -24,4 +24,4 @@ class User(Base):
     date_joined: Mapped[datetime] = mapped_column(UTCDateTime, default=utc_now)
 
     def __repr__(self) -> str:
-        return f'<User {self.id} {self.username!r}>'
+        return f"<User {self.id} {self.username!r}>"

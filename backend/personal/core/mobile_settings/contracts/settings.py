@@ -15,7 +15,7 @@ from pydantic import Field, field_validator
 from personal.core.shared.base import BaseModel
 
 #: A tab id, like a theme id: short, lowercase, hyphenated.
-TAB_ID_PATTERN = r'^[a-z][a-z0-9-]*$'
+TAB_ID_PATTERN = r"^[a-z][a-z0-9-]*$"
 TAB_ID_MAX_LENGTH = 32
 MAX_HIDDEN_TABS = 50
 
@@ -25,12 +25,12 @@ TabId = Annotated[str, Field(max_length=TAB_ID_MAX_LENGTH, pattern=TAB_ID_PATTER
 class PatchedMobileSettingsRequest(BaseModel):
     hidden_tabs: list[TabId] | None = Field(default=None, max_length=MAX_HIDDEN_TABS)
 
-    @field_validator('hidden_tabs', mode='before')
+    @field_validator("hidden_tabs", mode="before")
     @classmethod
     def reject_null(cls, value: object) -> object:
         """An explicit ``null`` is not "leave it alone" — it is a validation error."""
         if value is None:
-            raise ValueError('This field may not be null.')
+            raise ValueError("This field may not be null.")
         return value
 
 

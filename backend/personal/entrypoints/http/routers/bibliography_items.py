@@ -16,10 +16,10 @@ from personal.entrypoints.http.deps import (
     CurrentUser,
 )
 
-router = APIRouter(tags=['personal'])
+router = APIRouter(tags=["personal"])
 
 
-@router.get('/bibliography-items/', operation_id='bibliography_items_list')
+@router.get("/bibliography-items/", operation_id="bibliography_items_list")
 def list_bibliography_items(
     user: CurrentUser,
     items: BibliographyItemRepositoryDep,
@@ -27,16 +27,14 @@ def list_bibliography_items(
     status: ItemStatus | None = None,
     kind: ItemKind | None = None,
 ) -> list[BibliographyItemResponse]:
-    listed = handlers.ListBibliographyItems(items, attempts, user).execute(
-        status=status, kind=kind
-    )
+    listed = handlers.ListBibliographyItems(items, attempts, user).execute(status=status, kind=kind)
     return [BibliographyItemResponse.from_item(entry.item, entry.status) for entry in listed]
 
 
 @router.post(
-    '/bibliography-items/',
+    "/bibliography-items/",
     status_code=status.HTTP_201_CREATED,
-    operation_id='bibliography_items_create',
+    operation_id="bibliography_items_create",
 )
 def create_bibliography_item(
     payload: BibliographyItemRequest, user: CurrentUser, items: BibliographyItemRepositoryDep
@@ -45,7 +43,7 @@ def create_bibliography_item(
     return BibliographyItemResponse.from_item(created.item, created.status)
 
 
-@router.get('/bibliography-items/{id}/', operation_id='bibliography_items_retrieve')
+@router.get("/bibliography-items/{id}/", operation_id="bibliography_items_retrieve")
 def get_bibliography_item(
     id: UUID,
     user: CurrentUser,
@@ -56,7 +54,7 @@ def get_bibliography_item(
     return BibliographyItemResponse.from_item(found.item, found.status)
 
 
-@router.patch('/bibliography-items/{id}/', operation_id='bibliography_items_partial_update')
+@router.patch("/bibliography-items/{id}/", operation_id="bibliography_items_partial_update")
 def update_bibliography_item(
     id: UUID,
     payload: PatchedBibliographyItemRequest,
@@ -69,10 +67,10 @@ def update_bibliography_item(
 
 
 @router.delete(
-    '/bibliography-items/{id}/',
+    "/bibliography-items/{id}/",
     status_code=status.HTTP_204_NO_CONTENT,
     response_class=Response,
-    operation_id='bibliography_items_destroy',
+    operation_id="bibliography_items_destroy",
 )
 def delete_bibliography_item(
     id: UUID, user: CurrentUser, items: BibliographyItemRepositoryDep

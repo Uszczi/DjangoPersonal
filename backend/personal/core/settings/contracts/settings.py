@@ -14,19 +14,19 @@ from pydantic import Field, field_validator
 from personal.core.shared.base import BaseModel
 
 #: ``"system"`` or a palette's key in ``themes.ts``: ``mocha``, ``solitude``, …
-THEME_PATTERN = r'^[a-z][a-z0-9-]*$'
+THEME_PATTERN = r"^[a-z][a-z0-9-]*$"
 THEME_MAX_LENGTH = 32
 
 
 class PatchedUserSettingsRequest(BaseModel):
     theme: str | None = Field(default=None, max_length=THEME_MAX_LENGTH, pattern=THEME_PATTERN)
 
-    @field_validator('theme', mode='before')
+    @field_validator("theme", mode="before")
     @classmethod
     def reject_null(cls, value: object) -> object:
         """An explicit ``null`` is not "leave it alone" — it is a validation error."""
         if value is None:
-            raise ValueError('This field may not be null.')
+            raise ValueError("This field may not be null.")
         return value
 
 

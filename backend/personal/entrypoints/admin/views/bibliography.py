@@ -26,15 +26,15 @@ class BibliographyItemView(_AppView, model=BibliographyItem):
     a BibliographyItem is not decided yet, so the panel does not offer it.
     """
 
-    name = 'Bibliography item'
-    icon = 'fa-solid fa-book'
+    name = "Bibliography item"
+    icon = "fa-solid fa-book"
     can_delete = False
     column_list = [
         BibliographyItem.id,
         BibliographyItem.user,
         BibliographyItem.kind,
         BibliographyItem.title,
-        'status',
+        "status",
         BibliographyItem.created_at,
     ]
     column_details_list = [
@@ -46,11 +46,15 @@ class BibliographyItemView(_AppView, model=BibliographyItem):
         BibliographyItem.year,
         BibliographyItem.length,
         BibliographyItem.note,
-        'status',
+        "status",
         BibliographyItem.created_at,
     ]
     column_searchable_list = [BibliographyItem.title, BibliographyItem.creator]
-    column_sortable_list = [BibliographyItem.id, BibliographyItem.title, BibliographyItem.created_at]
+    column_sortable_list = [
+        BibliographyItem.id,
+        BibliographyItem.title,
+        BibliographyItem.created_at,
+    ]
     form_columns = [BibliographyItem.title, BibliographyItem.creator, BibliographyItem.note]
 
     async def list(self, request: Request) -> Pagination:
@@ -71,21 +75,21 @@ class BibliographyItemView(_AppView, model=BibliographyItem):
     async def get_list_value(
         self, obj: Any, prop: str, request: Request | None = None
     ) -> tuple[Any, Any]:
-        if prop == 'status':
+        if prop == "status":
             return self._status_value(obj, request)
         return await super().get_list_value(obj, prop, request)
 
     async def get_detail_value(
         self, obj: Any, prop: str, request: Request | None = None
     ) -> tuple[Any, Any]:
-        if prop == 'status':
+        if prop == "status":
             return self._status_value(obj, request)
         return await super().get_detail_value(obj, prop, request)
 
     @staticmethod
     def _status_value(item: BibliographyItem, request: Request | None) -> tuple[str, str]:
-        statuses: dict[UUID, str] = getattr(request.state, 'item_statuses', {}) if request else {}
-        status = statuses.get(item.id, '')
+        statuses: dict[UUID, str] = getattr(request.state, "item_statuses", {}) if request else {}
+        status = statuses.get(item.id, "")
         return status, status
 
     def _derive_statuses(self, items: Sequence[BibliographyItem]) -> dict[UUID, ItemStatus]:
@@ -107,7 +111,7 @@ class BibliographyItemView(_AppView, model=BibliographyItem):
 class AttemptView(_AppView, model=Attempt):
     """Read-only: an Attempt's outcome and dates follow rules only the use cases check."""
 
-    icon = 'fa-solid fa-bookmark'
+    icon = "fa-solid fa-bookmark"
     can_edit = False
     can_delete = False
     column_list = [

@@ -13,10 +13,10 @@ from personal.entrypoints.http.deps import (
     WhiteboardRepositoryDep,
 )
 
-router = APIRouter(tags=['personal'])
+router = APIRouter(tags=["personal"])
 
 
-@router.post('/notes/ask/', operation_id='notes_ask')
+@router.post("/notes/ask/", operation_id="notes_ask")
 def ask_notes(
     payload: AskNotesRequest,
     user: CurrentUser,

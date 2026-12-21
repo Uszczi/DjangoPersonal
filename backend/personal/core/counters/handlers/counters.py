@@ -23,7 +23,7 @@ from ..contracts import (
 def _get_counter(repository: CounterRepository, counter_id: UUID, *, user: User) -> CounterModel:
     counter = repository.find(counter_id, user=user)
     if counter is None:
-        raise NotFound('Counter not found.')
+        raise NotFound("Counter not found.")
     return counter
 
 
@@ -45,7 +45,7 @@ def _get_entry(
 ) -> CounterEntryModel:
     entry = repository.find(entry_id, user=user)
     if entry is None:
-        raise NotFound('Counter entry not found.')
+        raise NotFound("Counter entry not found.")
     return entry
 
 
@@ -115,9 +115,7 @@ class DeleteCounter:
 class ListCounterEntries:
     """List one counter's entries, newest first."""
 
-    def __init__(
-        self, entries: CounterEntryRepository, counters: CounterRepository, user: User
-    ):
+    def __init__(self, entries: CounterEntryRepository, counters: CounterRepository, user: User):
         self.entries = entries
         self.counters = counters
         self.user = user
@@ -137,9 +135,7 @@ class GetCounterEntry:
 
 
 class CreateCounterEntry:
-    def __init__(
-        self, entries: CounterEntryRepository, counters: CounterRepository, user: User
-    ):
+    def __init__(self, entries: CounterEntryRepository, counters: CounterRepository, user: User):
         self.entries = entries
         self.counters = counters
         self.user = user
@@ -162,9 +158,7 @@ class CreateCounterEntries:
     a failure leaves none of them. They come back in the order given.
     """
 
-    def __init__(
-        self, entries: CounterEntryRepository, counters: CounterRepository, user: User
-    ):
+    def __init__(self, entries: CounterEntryRepository, counters: CounterRepository, user: User):
         self.entries = entries
         self.counters = counters
         self.user = user
@@ -222,5 +216,5 @@ class DeleteCounterEntries:
         wanted = set(data.ids)
         found = self.entries.find_many(list(wanted), user=self.user)
         if len(found) != len(wanted):
-            raise NotFound('Counter entry not found.')
+            raise NotFound("Counter entry not found.")
         self.entries.delete_all(found)

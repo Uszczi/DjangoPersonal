@@ -1,6 +1,5 @@
 """Sign-in for the admin panel: staff accounts only, kept in a signed session cookie."""
 
-
 from uuid import UUID
 
 import anyio.to_thread
@@ -14,7 +13,7 @@ from personal.core.accounts.ports import PasswordHasher
 from personal.core.shared.errors import DomainError
 from personal.infra.repo import UserRepository
 
-SESSION_KEY = 'admin_user_id'
+SESSION_KEY = "admin_user_id"
 
 
 class StaffAuthentication(AuthenticationBackend):
@@ -27,14 +26,14 @@ class StaffAuthentication(AuthenticationBackend):
     def __init__(
         self, *, secret_key: str, session_maker: sessionmaker[Session], hasher: PasswordHasher
     ) -> None:
-        super().__init__(secret_key=secret_key, same_site='strict', max_age=8 * 3600)
+        super().__init__(secret_key=secret_key, same_site="strict", max_age=8 * 3600)
         self.session_maker = session_maker
         self.hasher = hasher
 
     async def login(self, request: Request) -> bool:
         form = await request.form()
         credentials = LoginRequest(
-            username=str(form.get('username', '')), password=str(form.get('password', ''))
+            username=str(form.get("username", "")), password=str(form.get("password", ""))
         )
         user_id = await anyio.to_thread.run_sync(self._staff_user_id, credentials)
         if user_id is None:
@@ -50,7 +49,7 @@ class StaffAuthentication(AuthenticationBackend):
     async def authenticate(self, request: Request) -> bool:
         try:
             user_id = UUID(request.session.get(SESSION_KEY))
-        except (TypeError, ValueError):
+        except TypeError, ValueError:
             return False
         return await anyio.to_thread.run_sync(self._is_staff, user_id)
 

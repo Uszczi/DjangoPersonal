@@ -37,7 +37,7 @@ from personal.infra.models import (
 from personal.infra.repo import UserRepository
 from personal.infra.rules import DEFAULT_PROJECT_STATUSES, default_board_content
 
-DEV_PASSWORD = 'devpass123'
+DEV_PASSWORD = "devpass123"
 
 _session: Session | None = None
 _commit = False
@@ -51,7 +51,7 @@ def bind_session(session: Session | None, *, commit: bool = False) -> None:
 
 def _current_session() -> Session:
     if _session is None:
-        raise RuntimeError('No session bound; call personal.infra.factories.bind_session() first.')
+        raise RuntimeError("No session bound; call personal.infra.factories.bind_session() first.")
     return _session
 
 
@@ -61,7 +61,7 @@ class _Factory[T](SQLAlchemyModelFactory, Factory[T]):
     class Meta:
         abstract = True
         sqlalchemy_session_factory = _current_session
-        sqlalchemy_session_persistence = 'flush'
+        sqlalchemy_session_persistence = "flush"
 
     @classmethod
     def _after_create(cls, instance: T) -> T:
@@ -80,13 +80,13 @@ class UserFactory(_Factory[User]):
     class Meta:
         model = User
 
-    username = Sequence(lambda n: f'user{n}')
-    password = 'unusable'
+    username = Sequence(lambda n: f"user{n}")
+    password = "unusable"
 
     @classmethod
     def _create(cls, model_class: type[User], *args: Any, **kwargs: Any) -> User:
         user = UserRepository(_current_session()).create(
-            username=kwargs.pop('username'), password_hash=kwargs.pop('password')
+            username=kwargs.pop("username"), password_hash=kwargs.pop("password")
         )
         for field, value in kwargs.items():
             setattr(user, field, value)
@@ -99,8 +99,8 @@ class ProjectFactory(_Factory[Project]):
         model = Project
 
     user = SubFactory(UserFactory)
-    name = Faker('text', max_nb_chars=40, locale='pl_PL')
-    description = Faker('sentence', locale='pl_PL')
+    name = Faker("text", max_nb_chars=40, locale="pl_PL")
+    description = Faker("sentence", locale="pl_PL")
 
 
 class TaskFactory(_Factory[Task]):
@@ -108,9 +108,9 @@ class TaskFactory(_Factory[Task]):
         model = Task
 
     project = SubFactory(ProjectFactory)
-    title = Faker('sentence', nb_words=5, locale='pl_PL')
-    description = Faker('text', max_nb_chars=200, locale='pl_PL')
-    status = Faker('random_element', elements=list(DEFAULT_PROJECT_STATUSES))
+    title = Faker("sentence", nb_words=5, locale="pl_PL")
+    description = Faker("text", max_nb_chars=200, locale="pl_PL")
+    status = Faker("random_element", elements=list(DEFAULT_PROJECT_STATUSES))
 
 
 class TimeEntryFactory(_Factory[TimeEntry]):
@@ -119,10 +119,8 @@ class TimeEntryFactory(_Factory[TimeEntry]):
 
     task = SubFactory(TaskFactory)
     user = LazyAttribute(lambda entry: entry.task.project.user)
-    start = Faker('date_time_between', start_date='-14d', end_date='now', tzinfo=UTC)
-    end = LazyAttribute(
-        lambda entry: entry.start + timedelta(minutes=random.randint(15, 180))
-    )
+    start = Faker("date_time_between", start_date="-14d", end_date="now", tzinfo=UTC)
+    end = LazyAttribute(lambda entry: entry.start + timedelta(minutes=random.randint(15, 180)))
 
 
 class WalletFactory(_Factory[Wallet]):
@@ -130,7 +128,7 @@ class WalletFactory(_Factory[Wallet]):
         model = Wallet
 
     user = SubFactory(UserFactory)
-    name = Sequence(lambda n: f'Wallet {n}')
+    name = Sequence(lambda n: f"Wallet {n}")
 
 
 class CategoryFactory(_Factory[Category]):
@@ -138,7 +136,7 @@ class CategoryFactory(_Factory[Category]):
         model = Category
 
     user = SubFactory(UserFactory)
-    name = Sequence(lambda n: f'Category {n}')
+    name = Sequence(lambda n: f"Category {n}")
 
 
 class TransactionFactory(_Factory[Transaction]):
@@ -147,8 +145,8 @@ class TransactionFactory(_Factory[Transaction]):
 
     wallet = SubFactory(WalletFactory)
     user = LazyAttribute(lambda transaction: transaction.wallet.user)
-    title = Faker('sentence', nb_words=3, locale='pl_PL')
-    amount = Decimal('10.00')
+    title = Faker("sentence", nb_words=3, locale="pl_PL")
+    amount = Decimal("10.00")
     date = LazyFunction(date.today)
 
 
@@ -157,7 +155,7 @@ class FolderFactory(_Factory[Folder]):
         model = Folder
 
     user = SubFactory(UserFactory)
-    name = Sequence(lambda n: f'Folder{n}')
+    name = Sequence(lambda n: f"Folder{n}")
     parent = None
 
 
@@ -168,7 +166,7 @@ class WhiteboardFactory(_Factory[Whiteboard]):
         model = Whiteboard
 
     user = SubFactory(UserFactory)
-    name = Sequence(lambda n: f'Whiteboard {n}')
+    name = Sequence(lambda n: f"Whiteboard {n}")
     kind = Whiteboard.KIND_WHITEBOARD
     content = LazyFunction(default_board_content)
     folder_id = None
@@ -179,7 +177,7 @@ class TagFactory(_Factory[Tag]):
         model = Tag
 
     user = SubFactory(UserFactory)
-    name = Sequence(lambda n: f'Tag {n}')
+    name = Sequence(lambda n: f"Tag {n}")
 
 
 class CounterFactory(_Factory[Counter]):
@@ -187,7 +185,7 @@ class CounterFactory(_Factory[Counter]):
         model = Counter
 
     user = SubFactory(UserFactory)
-    name = Sequence(lambda n: f'Counter {n}')
+    name = Sequence(lambda n: f"Counter {n}")
 
 
 class CounterEntryFactory(_Factory[CounterEntry]):
@@ -198,7 +196,7 @@ class CounterEntryFactory(_Factory[CounterEntry]):
     user = LazyAttribute(lambda entry: entry.counter.user)
     value = 1
     occurred_at = LazyFunction(lambda: datetime.now(UTC))
-    note = ''
+    note = ""
 
 
 class BibliographyItemFactory(_Factory[BibliographyItem]):
@@ -207,7 +205,7 @@ class BibliographyItemFactory(_Factory[BibliographyItem]):
 
     user = SubFactory(UserFactory)
     kind = BibliographyItem.KIND_BOOK
-    title = Sequence(lambda n: f'Item {n}')
+    title = Sequence(lambda n: f"Item {n}")
 
 
 class AttemptFactory(_Factory[Attempt]):

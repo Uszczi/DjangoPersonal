@@ -33,9 +33,7 @@ class AttemptRepository:
     def list_all(self, *, user: User) -> list[AttemptModel]:
         """Every Attempt of the user, on any BibliographyItem."""
         query = (
-            select(AttemptModel)
-            .where(AttemptModel.user_id == user.id)
-            .order_by(AttemptModel.id)
+            select(AttemptModel).where(AttemptModel.user_id == user.id).order_by(AttemptModel.id)
         )
         return list(self.session.scalars(query))
 

@@ -56,15 +56,15 @@ def get_project(ctx: ToolContext, project_id: UUID) -> dict[str, Any]:
 def create_project(
     ctx: ToolContext,
     name: str,
-    description: str = '',
+    description: str = "",
     project_statuses: list[str] | None = None,
     terminal_status: str | None = None,
 ) -> dict[str, Any]:
     """Create a project."""
     payload = ProjectRequest.model_validate(
         {
-            'name': name,
-            'description': description,
+            "name": name,
+            "description": description,
             **provided(project_statuses=project_statuses, terminal_status=terminal_status),
         }
     )
@@ -101,7 +101,7 @@ def delete_project(ctx: ToolContext, project_id: UUID) -> str:
     """Delete a project, moving its tasks to the inbox."""
     with unit_of_work(ctx) as (session, user):
         handlers.DeleteProject(wiring.project_repository(session), user).execute(project_id)
-        return 'deleted'
+        return "deleted"
 
 
 @tool
@@ -118,7 +118,7 @@ def list_tasks(
 def create_task(
     ctx: ToolContext,
     title: str,
-    description: str = '',
+    description: str = "",
     project_id: UUID | None = None,
     status: str | None = None,
     tag_ids: list[UUID] | None = None,
@@ -126,8 +126,8 @@ def create_task(
     """Create a task (defaults to the inbox project); ``tag_ids`` are ids from ``list_tags``."""
     payload = TaskCreateRequest.model_validate(
         {
-            'title': title,
-            'description': description,
+            "title": title,
+            "description": description,
             **provided(project=project_id, status=status, tags=tag_ids),
         }
     )
@@ -178,7 +178,7 @@ def delete_task(ctx: ToolContext, task_id: UUID) -> str:
     """Delete a task (refused if time has been recorded)."""
     with unit_of_work(ctx) as (session, user):
         handlers.DeleteTask(wiring.task_repository(session), user).execute(task_id)
-        return 'deleted'
+        return "deleted"
 
 
 @tool
@@ -191,7 +191,7 @@ def list_tags(ctx: ToolContext) -> list[dict[str, Any]]:
 @tool
 def create_tag(ctx: ToolContext, name: str, color: str | None = None) -> dict[str, Any]:
     """Create a tag; names are unique ignoring case. ``color`` is ``#RRGGBB``."""
-    payload = TagRequest.model_validate({'name': name, **provided(color=color)})
+    payload = TagRequest.model_validate({"name": name, **provided(color=color)})
     with unit_of_work(ctx) as (session, user):
         return tag(handlers.CreateTag(wiring.tag_repository(session), user).execute(payload))
 
@@ -212,7 +212,7 @@ def delete_tag(ctx: ToolContext, tag_id: UUID) -> str:
     """Delete a tag, taking it off every task."""
     with unit_of_work(ctx) as (session, user):
         handlers.DeleteTag(wiring.tag_repository(session), user).execute(tag_id)
-        return 'deleted'
+        return "deleted"
 
 
 @tool
@@ -228,7 +228,7 @@ def list_task_comments(ctx: ToolContext, task_id: UUID) -> list[dict[str, Any]]:
 @tool
 def add_task_comment(ctx: ToolContext, task_id: UUID, body: str) -> dict[str, Any]:
     """Comment on a task."""
-    payload = TaskCommentCreateRequest.model_validate({'task': task_id, 'body': body})
+    payload = TaskCommentCreateRequest.model_validate({"task": task_id, "body": body})
     with unit_of_work(ctx) as (session, user):
         handler = handlers.CreateTaskComment(
             wiring.task_repository(session), wiring.task_comment_repository(session), user
@@ -239,7 +239,7 @@ def add_task_comment(ctx: ToolContext, task_id: UUID, body: str) -> dict[str, An
 @tool
 def update_task_comment(ctx: ToolContext, comment_id: UUID, body: str) -> dict[str, Any]:
     """Change a comment's text."""
-    payload = PatchedTaskCommentRequest.model_validate({'body': body})
+    payload = PatchedTaskCommentRequest.model_validate({"body": body})
     with unit_of_work(ctx) as (session, user):
         handler = handlers.UpdateTaskComment(wiring.task_comment_repository(session), user)
         return task_comment(handler.execute(comment_id, payload))
@@ -252,7 +252,7 @@ def delete_task_comment(ctx: ToolContext, comment_id: UUID) -> str:
         handlers.DeleteTaskComment(wiring.task_comment_repository(session), user).execute(
             comment_id
         )
-        return 'deleted'
+        return "deleted"
 
 
 @tool
@@ -313,7 +313,7 @@ def delete_time_entry(ctx: ToolContext, entry_id: UUID) -> str:
     """Delete a time entry."""
     with unit_of_work(ctx) as (session, user):
         handlers.DeleteTimeEntry(wiring.time_entry_repository(session), user).execute(entry_id)
-        return 'deleted'
+        return "deleted"
 
 
 @tool

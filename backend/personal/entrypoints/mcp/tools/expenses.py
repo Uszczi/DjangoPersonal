@@ -30,7 +30,9 @@ from .common import ToolContext, provided, tool, unit_of_work
 def list_wallets(ctx: ToolContext) -> list[dict[str, Any]]:
     """List wallets with their balance and transaction count."""
     with unit_of_work(ctx) as (session, user):
-        return wallets(expense_handlers.ListWallets(wiring.wallet_repository(session), user).execute())
+        return wallets(
+            expense_handlers.ListWallets(wiring.wallet_repository(session), user).execute()
+        )
 
 
 @tool
@@ -52,7 +54,7 @@ def create_wallet(
     """Create a wallet. ``color`` is ``#RRGGBB``, ``icon`` a lucide icon name,
     ``initial_balance`` a decimal string such as ``"120.50"``."""
     payload = WalletCreateRequest.model_validate(
-        {'name': name, **provided(color=color, icon=icon, initial_balance=initial_balance)}
+        {"name": name, **provided(color=color, icon=icon, initial_balance=initial_balance)}
     )
     with unit_of_work(ctx) as (session, user):
         handler = expense_handlers.CreateWallet(
@@ -82,7 +84,7 @@ def update_wallet(
         name=name, color=color, icon=icon, current_balance=current_balance, position=position
     )
     if remove_icon:
-        fields['icon'] = None
+        fields["icon"] = None
     payload = PatchedWalletRequest.model_validate(fields)
     with unit_of_work(ctx) as (session, user):
         handler = expense_handlers.UpdateWallet(
@@ -99,7 +101,7 @@ def delete_wallet(ctx: ToolContext, wallet_id: UUID) -> str:
     """Delete a wallet together with all its transactions."""
     with unit_of_work(ctx) as (session, user):
         expense_handlers.DeleteWallet(wiring.wallet_repository(session), user).execute(wallet_id)
-        return 'deleted'
+        return "deleted"
 
 
 # --- expenses: categories ---------------------------------------------------
@@ -118,11 +120,11 @@ def create_category(
     ctx: ToolContext,
     name: str,
     icon: str | None = None,
-    kind: Literal['expense', 'income'] = 'expense',
+    kind: Literal["expense", "income"] = "expense",
 ) -> dict[str, Any]:
     """Create a category; ``icon`` is a lucide icon name and ``kind`` is
     ``expense`` or ``income``. The kind is fixed at creation and cannot change."""
-    payload = CategoryRequest.model_validate({'name': name, **provided(icon=icon, kind=kind)})
+    payload = CategoryRequest.model_validate({"name": name, **provided(icon=icon, kind=kind)})
     with unit_of_work(ctx) as (session, user):
         handler = expense_handlers.CreateCategory(wiring.category_repository(session), user)
         return category(handler.execute(payload))
@@ -145,7 +147,7 @@ def delete_category(ctx: ToolContext, category_id: UUID) -> str:
     with unit_of_work(ctx) as (session, user):
         handler = expense_handlers.DeleteCategory(wiring.category_repository(session), user)
         handler.execute(category_id)
-        return 'deleted'
+        return "deleted"
 
 
 # --- expenses: transactions -------------------------------------------------
@@ -188,7 +190,7 @@ def create_transaction(
     title: str,
     amount: str,
     date: str,
-    description: str = '',
+    description: str = "",
     category_id: UUID | None = None,
 ) -> dict[str, Any]:
     """Record an expense or an income; the direction follows from the category's
@@ -196,12 +198,12 @@ def create_transaction(
     YYYY-MM-DD. Filing under the System category is refused."""
     payload = TransactionRequest.model_validate(
         {
-            'wallet': wallet_id,
-            'title': title,
-            'amount': amount,
-            'date': date,
-            'description': description,
-            'category': category_id,
+            "wallet": wallet_id,
+            "title": title,
+            "amount": amount,
+            "date": date,
+            "description": description,
+            "category": category_id,
         }
     )
     with unit_of_work(ctx) as (session, user):
@@ -236,7 +238,7 @@ def update_transaction(
         wallet=wallet_id,
     )
     if clear_category:
-        fields['category'] = None
+        fields["category"] = None
     payload = PatchedTransactionRequest.model_validate(fields)
     with unit_of_work(ctx) as (session, user):
         handler = expense_handlers.UpdateTransaction(
@@ -254,4 +256,4 @@ def delete_transaction(ctx: ToolContext, transaction_id: UUID) -> str:
     with unit_of_work(ctx) as (session, user):
         handler = expense_handlers.DeleteTransaction(wiring.transaction_repository(session), user)
         handler.execute(transaction_id)
-        return 'deleted'
+        return "deleted"

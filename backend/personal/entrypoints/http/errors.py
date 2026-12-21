@@ -30,7 +30,7 @@ STATUS_BY_CODE = {
     RateLimited.code: 429,
 }
 
-UNPARSABLE_BODY_DETAIL = 'Cannot parse request body'
+UNPARSABLE_BODY_DETAIL = "Cannot parse request body"
 
 logger = logging.getLogger(__name__)
 
@@ -38,7 +38,7 @@ logger = logging.getLogger(__name__)
 def _log_client_error(request: Request, status: int, reason: str) -> None:
     """One greppable line per refused request: ``client_error status=422 ...``."""
     logger.warning(
-        'client_error status=%d method=%s path=%s reason=%s',
+        "client_error status=%d method=%s path=%s reason=%s",
         status,
         request.method,
         request.url.path,
@@ -64,10 +64,10 @@ async def _handle_domain_error(request: Request, error: Exception) -> JSONRespon
     assert isinstance(error, DomainError)
     headers = None
     if isinstance(error, RateLimited):
-        headers = {'Retry-After': str(error.retry_after)}
+        headers = {"Retry-After": str(error.retry_after)}
     status = status_for(error)
-    _log_client_error(request, status, f'{error.code}: {error.message}')
-    return JSONResponse({'detail': error.message}, status_code=status, headers=headers)
+    _log_client_error(request, status, f"{error.code}: {error.message}")
+    return JSONResponse({"detail": error.message}, status_code=status, headers=headers)
 
 
 async def _handle_server_error(request: Request, error: Exception) -> PlainTextResponse:
@@ -77,15 +77,15 @@ async def _handle_server_error(request: Request, error: Exception) -> PlainTextR
     line is the one to search for in Loki (only the error's first line, which
     for a database error names the constraint, not the row).
     """
-    summary = (str(error).splitlines() or [''])[0]
+    summary = (str(error).splitlines() or [""])[0]
     logger.error(
-        'server_error status=500 method=%s path=%s error=%s: %s',
+        "server_error status=500 method=%s path=%s error=%s: %s",
         request.method,
         request.url.path,
         type(error).__name__,
         summary,
     )
-    return PlainTextResponse('Internal Server Error', status_code=500)
+    return PlainTextResponse("Internal Server Error", status_code=500)
 
 
 async def _handle_validation_error(request: Request, error: Exception) -> JSONResponse:
@@ -99,19 +99,19 @@ async def _handle_validation_error(request: Request, error: Exception) -> JSONRe
     """
     assert isinstance(error, RequestValidationError)
     errors: Sequence[Any] = error.errors()
-    if any(item.get('type') == 'json_invalid' for item in errors):
+    if any(item.get("type") == "json_invalid" for item in errors):
         _log_client_error(request, 400, UNPARSABLE_BODY_DETAIL)
-        return JSONResponse({'detail': UNPARSABLE_BODY_DETAIL}, status_code=400)
+        return JSONResponse({"detail": UNPARSABLE_BODY_DETAIL}, status_code=400)
 
     body_name = _unembedded_body_name(request)
     detail = [_shaped_error(item, body_name) for item in errors]
-    _log_client_error(request, 422, '; '.join(_describe(item) for item in detail))
-    return JSONResponse({'detail': detail}, status_code=422)
+    _log_client_error(request, 422, "; ".join(_describe(item) for item in detail))
+    return JSONResponse({"detail": detail}, status_code=422)
 
 
 def _describe(error: dict[str, Any]) -> str:
     """``body.payload.kind: Input should be 'film' or 'book'`` - no input value."""
-    location = '.'.join(str(part) for part in error['loc'])
+    location = ".".join(str(part) for part in error["loc"])
     return f"{location}: {error['msg']}"
 
 
@@ -122,21 +122,21 @@ def _unembedded_body_name(request: Request) -> str | None:
     reports its errors as ``('body', <field>)``. Several (or ``embed=True``)
     bodies are already nested under their names.
     """
-    route = request.scope.get('route')
+    route = request.scope.get("route")
     if not isinstance(route, APIRoute) or route.body_field is None:
         return None
-    if getattr(route, '_embed_body_fields', False):
+    if getattr(route, "_embed_body_fields", False):
         return None
     return route.body_field.name
 
 
 def _shaped_error(item: Any, body_name: str | None) -> dict[str, Any]:
-    loc = list(item['loc'])
-    if body_name is not None and loc[:1] == ['body']:
+    loc = list(item["loc"])
+    if body_name is not None and loc[:1] == ["body"]:
         loc.insert(1, body_name)
-    shaped: dict[str, Any] = {'type': item['type'], 'loc': loc, 'msg': item['msg']}
-    if 'ctx' in item:
-        shaped['ctx'] = {key: _json_scalar(value) for key, value in item['ctx'].items()}
+    shaped: dict[str, Any] = {"type": item["type"], "loc": loc, "msg": item["msg"]}
+    if "ctx" in item:
+        shaped["ctx"] = {key: _json_scalar(value) for key, value in item["ctx"].items()}
     return shaped
 
 

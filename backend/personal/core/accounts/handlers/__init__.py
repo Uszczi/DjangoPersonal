@@ -8,10 +8,10 @@ from .auth import (
 )
 
 __all__ = [
-    'AuthenticateUser',
-    'DeleteUser',
-    'LoginUser',
-    'RefreshAccessToken',
-    'RegisterUser',
-    'ThrottledAuthenticateUser',
+    "AuthenticateUser",
+    "DeleteUser",
+    "LoginUser",
+    "RefreshAccessToken",
+    "RegisterUser",
+    "ThrottledAuthenticateUser",
 ]

@@ -18,12 +18,12 @@ def probe_app(settings: Settings) -> Iterator[FastAPI]:
     app = create_app(settings)
     app.include_router(probe_router())
     with app.state.database.engine.begin() as connection:
-        connection.execute(text('CREATE TABLE note (id INTEGER PRIMARY KEY, body TEXT)'))
-        connection.execute(text('CREATE TABLE parent (id INTEGER PRIMARY KEY)'))
+        connection.execute(text("CREATE TABLE note (id INTEGER PRIMARY KEY, body TEXT)"))
+        connection.execute(text("CREATE TABLE parent (id INTEGER PRIMARY KEY)"))
         connection.execute(
             text(
-                'CREATE TABLE child (id INTEGER PRIMARY KEY, parent_id INTEGER '
-                'REFERENCES parent (id) DEFERRABLE INITIALLY DEFERRED)'
+                "CREATE TABLE child (id INTEGER PRIMARY KEY, parent_id INTEGER "
+                "REFERENCES parent (id) DEFERRABLE INITIALLY DEFERRED)"
             )
         )
     yield app

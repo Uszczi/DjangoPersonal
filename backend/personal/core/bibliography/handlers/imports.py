@@ -16,9 +16,7 @@ class ImportBibliography:
     rolls everything back.
     """
 
-    def __init__(
-        self, items: BibliographyItemRepository, attempts: AttemptRepository, user: User
-    ):
+    def __init__(self, items: BibliographyItemRepository, attempts: AttemptRepository, user: User):
         self.items = items
         self.create_attempt = CreateAttempt(attempts, items, user)
         self.user = user
@@ -26,7 +24,7 @@ class ImportBibliography:
     def execute(self, data: BibliographyImportRequest) -> BibliographyImportResponse:
         attempts_recorded = 0
         for position, entry in enumerate(data.items, start=1):
-            fields = entry.model_dump(exclude={'attempts'})
+            fields = entry.model_dump(exclude={"attempts"})
             item = self.items.save(BibliographyItemModel(user=self.user, **fields))
             for imported in entry.attempts:
                 request = AttemptRequest(item=item.id, **imported.model_dump())
@@ -34,7 +32,7 @@ class ImportBibliography:
                     self.create_attempt.execute(request)
                 except DomainError as error:
                     raise DomainError(
-                        f'Item {position} ({entry.title!r}): {error.message}',
+                        f"Item {position} ({entry.title!r}): {error.message}",
                         code=error.code,
                         status=error.status,
                     ) from error

@@ -19,17 +19,17 @@ NOW = datetime(2026, 11, 5, 12, 0, tzinfo=UTC)
 
 @pytest.fixture(autouse=True)
 def frozen_clock(monkeypatch: Any) -> None:
-    monkeypatch.setattr(clock, 'now', lambda: NOW)
+    monkeypatch.setattr(clock, "now", lambda: NOW)
 
 
 @pytest.fixture
 def user(session: Session) -> User:
-    return UserRepository(session).create(username='timer-user', password_hash='hash')
+    return UserRepository(session).create(username="timer-user", password_hash="hash")
 
 
 def _start(session: Session, user: User, **fields: Any) -> Any:
     handler = StartTimer(TaskRepository(session), TimeEntryRepository(session), user)
-    return handler.execute(TimerStartRequest(title='Raport', **fields))
+    return handler.execute(TimerStartRequest(title="Raport", **fields))
 
 
 def _stop(session: Session, user: User, **fields: Any) -> Any:
@@ -57,9 +57,7 @@ def test_a_start_keeps_the_id_the_client_chose(session: Session, user: User) -> 
     assert entry.id == chosen
 
 
-def test_the_same_start_sent_again_returns_the_entry_it_made(
-    session: Session, user: User
-) -> None:
+def test_the_same_start_sent_again_returns_the_entry_it_made(session: Session, user: User) -> None:
     chosen = uuid7()
     first = _start(session, user, id=chosen, at=NOW - timedelta(minutes=5))
 
@@ -78,7 +76,7 @@ def test_a_start_slightly_ahead_of_the_server_clock_counts_as_now(
 
 
 @pytest.mark.parametrize(
-    'at', [NOW + timedelta(minutes=5), NOW - timedelta(days=7, minutes=1)], ids=['future', 'stale']
+    "at", [NOW + timedelta(minutes=5), NOW - timedelta(days=7, minutes=1)], ids=["future", "stale"]
 )
 def test_a_start_too_far_from_now_is_refused(session: Session, user: User, at: datetime) -> None:
     with pytest.raises(DomainError):
@@ -95,13 +93,11 @@ def test_a_late_start_ends_the_running_timer_at_its_own_moment(
     assert previous.end == NOW - timedelta(minutes=10)
 
 
-def test_a_late_start_older_than_the_running_timer_is_refused(
-    session: Session, user: User
-) -> None:
+def test_a_late_start_older_than_the_running_timer_is_refused(session: Session, user: User) -> None:
     # Another device started a timer after the moment this Start was pressed.
     _start(session, user, at=NOW - timedelta(minutes=10))
 
-    with pytest.raises(DomainError, match='started later'):
+    with pytest.raises(DomainError, match="started later"):
         _start(session, user, at=NOW - timedelta(minutes=30))
 
 
@@ -114,9 +110,7 @@ def test_a_late_limited_start_whose_limit_has_passed_is_recorded_stopped(
     assert _running(session, user) is None
 
 
-def test_a_late_stop_ends_the_timer_when_the_user_pressed_it(
-    session: Session, user: User
-) -> None:
+def test_a_late_stop_ends_the_timer_when_the_user_pressed_it(session: Session, user: User) -> None:
     started = _start(session, user, at=NOW - timedelta(hours=1))
 
     stopped = _stop(session, user, entry=started.id, at=NOW - timedelta(minutes=20))
@@ -145,11 +139,9 @@ def test_stopping_an_entry_that_already_ended_leaves_the_new_timer_running(
     assert _running(session, user) is second
 
 
-def test_stopping_an_entry_that_does_not_exist_is_refused(
-    session: Session, user: User
-) -> None:
+def test_stopping_an_entry_that_does_not_exist_is_refused(session: Session, user: User) -> None:
     _start(session, user)
 
-    with pytest.raises(DomainError, match='no longer exists'):
+    with pytest.raises(DomainError, match="no longer exists"):
         _stop(session, user, entry=uuid7())
     assert _running(session, user) is not None

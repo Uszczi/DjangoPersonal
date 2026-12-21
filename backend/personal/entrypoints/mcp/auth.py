@@ -24,7 +24,7 @@ from personal.wiring import authenticate
 def _request(ctx: Any) -> Any:
     try:
         return ctx.request_context.request
-    except (AttributeError, LookupError, ValueError):
+    except AttributeError, LookupError, ValueError:
         return None
 
 
@@ -32,7 +32,7 @@ def client_address(ctx: Any) -> str:
     """The calling client's IP, or ``stdio`` when there is no HTTP request."""
     request = _request(ctx)
     if request is None:
-        return 'stdio'
+        return "stdio"
     return request_address(request)
 
 
@@ -42,7 +42,7 @@ def request_address(request: Request) -> str:
     Behind the reverse proxy uvicorn reads ``X-Forwarded-For`` (see the compose
     file's ``FORWARDED_ALLOW_IPS``), so this is the browser's address.
     """
-    return request.client.host if request.client else 'unknown'
+    return request.client.host if request.client else "unknown"
 
 
 def _active_user(session: Session, user_id: UUID | str) -> User:
@@ -51,10 +51,10 @@ def _active_user(session: Session, user_id: UUID | str) -> User:
             user_id = UUID(user_id)
         except ValueError:
             # A token issued before the ids became UUIDs (ADR 0001).
-            raise PermissionError('User not found or inactive.') from None
+            raise PermissionError("User not found or inactive.") from None
     user = UserRepository(session).find(user_id)
     if user is None or not user.is_active:
-        raise PermissionError('User not found or inactive.')
+        raise PermissionError("User not found or inactive.")
     return user
 
 
@@ -75,13 +75,13 @@ def get_current_user(
         if default_user_id is not None:
             return _active_user(session, default_user_id)
         raise PermissionError(
-            'No HTTP request context; set MCP_DEFAULT_USER_ID for stdio transport.'
+            "No HTTP request context; set MCP_DEFAULT_USER_ID for stdio transport."
         )
 
-    header = str(request.headers.get('authorization') or '')
-    scheme, _, token = header.partition(' ')
-    if scheme.lower() != 'bearer' or not token.strip():
-        raise PermissionError('Missing or invalid Authorization: Bearer <token> header.')
+    header = str(request.headers.get("authorization") or "")
+    scheme, _, token = header.partition(" ")
+    if scheme.lower() != "bearer" or not token.strip():
+        raise PermissionError("Missing or invalid Authorization: Bearer <token> header.")
     try:
         return authenticate(token.strip(), tokens=tokens, session=session)
     except InvalidToken as error:

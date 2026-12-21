@@ -29,36 +29,36 @@ logger = logging.getLogger(__name__)
 router = APIRouter(include_in_schema=False)
 
 
-@router.get('/health')
+@router.get("/health")
 def health() -> dict[str, str]:
-    return {'status': 'ok'}
+    return {"status": "ok"}
 
 
-@router.get('/health/ready')
+@router.get("/health/ready")
 def readiness(request: Request) -> JSONResponse:
     database: Database = request.app.state.database
     try:
         with database.engine.connect() as connection:
-            connection.execute(text('SELECT 1')).fetchone()
+            connection.execute(text("SELECT 1")).fetchone()
     except Exception:
-        logger.exception('Readiness check failed: the database is unavailable')
-        return JSONResponse({'status': 'unavailable', 'database': 'error'}, status_code=503)
+        logger.exception("Readiness check failed: the database is unavailable")
+        return JSONResponse({"status": "unavailable", "database": "error"}, status_code=503)
 
-    return JSONResponse({'status': 'ok', 'database': 'ok'})
+    return JSONResponse({"status": "ok", "database": "ok"})
 
 
-@router.get('/metrics')
+@router.get("/metrics")
 def metrics() -> Response:
     return Response(render_metrics(), media_type=CONTENT_TYPE_LATEST)
 
 
 def _route_label(scope: Scope) -> str:
     """Prefer the matched route template so labels stay low-cardinality."""
-    route = scope.get('route')
-    path = getattr(route, 'path', None)
+    route = scope.get("route")
+    path = getattr(route, "path", None)
     if isinstance(path, str) and path:
         return path
-    return str(scope['path'])
+    return str(scope["path"])
 
 
 class MetricsMiddleware:
@@ -72,7 +72,7 @@ class MetricsMiddleware:
         self.app = app
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
-        if scope['type'] != 'http' or scope['path'] in UNMETERED_PATHS:
+        if scope["type"] != "http" or scope["path"] in UNMETERED_PATHS:
             await self.app(scope, receive, send)
             return
 
@@ -80,8 +80,8 @@ class MetricsMiddleware:
 
         async def send_wrapper(message: Message) -> None:
             nonlocal status
-            if message['type'] == 'http.response.start':
-                status = message['status']
+            if message["type"] == "http.response.start":
+                status = message["status"]
             await send(message)
 
         started = time.perf_counter()
@@ -90,5 +90,5 @@ class MetricsMiddleware:
         finally:
             duration = time.perf_counter() - started
             route = _route_label(scope)
-            REQUEST_COUNT.labels(scope['method'], route, status).inc()
-            REQUEST_LATENCY.labels(scope['method'], route).observe(duration)
+            REQUEST_COUNT.labels(scope["method"], route, status).inc()
+            REQUEST_LATENCY.labels(scope["method"], route).observe(duration)

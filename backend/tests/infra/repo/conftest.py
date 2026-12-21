@@ -9,4 +9,4 @@ from personal.infra.repo import UserRepository
 
 @pytest.fixture
 def user(session: Session) -> User:
-    return UserRepository(session).create(username='repo-user', password_hash='hash')
+    return UserRepository(session).create(username="repo-user", password_hash="hash")

@@ -9,16 +9,16 @@ from collections.abc import Sequence
 import sqlalchemy as sa
 from alembic import op
 
-revision: str = '0024'
-down_revision: str | None = '0023'
+revision: str = "0024"
+down_revision: str | None = "0023"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 
 
 def upgrade() -> None:
-    with op.batch_alter_table('tasks', schema=None) as batch_op:
+    with op.batch_alter_table("tasks", schema=None) as batch_op:
         batch_op.alter_column(
-            'title',
+            "title",
             existing_type=sa.String(length=200),
             type_=sa.String(length=1000),
             existing_nullable=False,
@@ -27,10 +27,10 @@ def upgrade() -> None:
 
 def downgrade() -> None:
     # Titles longer than 200 characters are cut to fit the old column.
-    op.execute('UPDATE tasks SET title = substr(title, 1, 200) WHERE length(title) > 200')
-    with op.batch_alter_table('tasks', schema=None) as batch_op:
+    op.execute("UPDATE tasks SET title = substr(title, 1, 200) WHERE length(title) > 200")
+    with op.batch_alter_table("tasks", schema=None) as batch_op:
         batch_op.alter_column(
-            'title',
+            "title",
             existing_type=sa.String(length=1000),
             type_=sa.String(length=200),
             existing_nullable=False,

@@ -15,20 +15,20 @@ from personal.infra.repo import (
 )
 
 
-def _item(session: Session, user: User, title: str = 'Lalka') -> BibliographyItem:
-    item = BibliographyItem(user=user, kind='book', title=title)
+def _item(session: Session, user: User, title: str = "Lalka") -> BibliographyItem:
+    item = BibliographyItem(user=user, kind="book", title=title)
     return BibliographyItemRepository(session).save(item)
 
 
 def test_lookups_see_only_the_users_attempts(session: Session, user: User) -> None:
     repository = AttemptRepository(session)
-    other = UserRepository(session).create(username='other', password_hash='hash')
+    other = UserRepository(session).create(username="other", password_hash="hash")
     lalka = _item(session, user)
-    rejs = _item(session, user, 'Rejs')
-    theirs = _item(session, other, 'Miś')
-    first = repository.save(Attempt(user=user, item=lalka, outcome='in_progress'))
-    on_rejs = repository.save(Attempt(user=user, item=rejs, outcome='in_progress'))
-    hidden = repository.save(Attempt(user=other, item=theirs, outcome='in_progress'))
+    rejs = _item(session, user, "Rejs")
+    theirs = _item(session, other, "Miś")
+    first = repository.save(Attempt(user=user, item=lalka, outcome="in_progress"))
+    on_rejs = repository.save(Attempt(user=user, item=rejs, outcome="in_progress"))
+    hidden = repository.save(Attempt(user=other, item=theirs, outcome="in_progress"))
 
     assert repository.list_for_item(lalka.id, user=user) == [first]
     assert repository.list_all(user=user) == [first, on_rejs]
@@ -44,19 +44,19 @@ def test_lookups_see_only_the_users_attempts(session: Session, user: User) -> No
 def test_a_second_attempt_in_progress_is_refused(session: Session, user: User) -> None:
     repository = AttemptRepository(session)
     item = _item(session, user)
-    repository.save(Attempt(user=user, item=item, outcome='in_progress'))
+    repository.save(Attempt(user=user, item=item, outcome="in_progress"))
 
     with pytest.raises(AttemptAlreadyInProgress):
-        repository.save(Attempt(user=user, item=item, outcome='in_progress'))
+        repository.save(Attempt(user=user, item=item, outcome="in_progress"))
 
 
 @pytest.mark.parametrize(
-    ('outcome', 'started_on', 'ended_on'),
+    ("outcome", "started_on", "ended_on"),
     [
-        ('finished', None, None),
-        ('in_progress', None, date(2026, 1, 1)),
-        ('abandoned', date(2026, 1, 2), date(2026, 1, 1)),
-        ('paused', None, None),
+        ("finished", None, None),
+        ("in_progress", None, date(2026, 1, 1)),
+        ("abandoned", date(2026, 1, 2), date(2026, 1, 1)),
+        ("paused", None, None),
     ],
 )
 def test_the_database_rejects_inconsistent_dates_and_outcomes(
@@ -68,9 +68,7 @@ def test_the_database_rejects_inconsistent_dates_and_outcomes(
 ) -> None:
     item = _item(session, user)
     session.add(
-        Attempt(
-            user=user, item=item, outcome=outcome, started_on=started_on, ended_on=ended_on
-        )
+        Attempt(user=user, item=item, outcome=outcome, started_on=started_on, ended_on=ended_on)
     )
 
     with pytest.raises(IntegrityError):

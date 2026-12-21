@@ -46,18 +46,18 @@ class RegisterUser:
 
     def execute(self, data: RegisterRequest) -> AuthResponse:
         if data.password != data.password_confirm:
-            raise DomainError('Passwords do not match.', status=400)
+            raise DomainError("Passwords do not match.", status=400)
 
         problems = self.policy.problems(data.password, username=data.username)
         if problems:
-            raise DomainError('; '.join(problems), status=400)
+            raise DomainError("; ".join(problems), status=400)
 
         try:
             user = self.users.create(
                 username=data.username, password_hash=self.hasher.hash(data.password)
             )
         except DuplicateUsername as error:
-            raise DomainError('A user with this username already exists.', status=400) from error
+            raise DomainError("A user with this username already exists.", status=400) from error
         seed_base_categories(self.categories, user)
 
         tokens = self.tokens.issue(user)
@@ -81,9 +81,9 @@ class AuthenticateUser:
         user = self.users.get_by_username(data.username)
         if user is None:
             self.hasher.hash(data.password)
-            raise DomainError('Invalid username or password.', status=401)
+            raise DomainError("Invalid username or password.", status=401)
         if not self.hasher.verify(data.password, user.password) or not user.is_active:
-            raise DomainError('Invalid username or password.', status=401)
+            raise DomainError("Invalid username or password.", status=401)
 
         if self.hasher.needs_rehash(user.password):
             self.users.set_password_hash(user, self.hasher.hash(data.password))
@@ -120,11 +120,11 @@ class ThrottledAuthenticateUser:
         self.client = client
 
     def execute(self, data: LoginRequest) -> User:
-        key = f'login:{self.client}:{data.username.casefold()}'
+        key = f"login:{self.client}:{data.username.casefold()}"
         window = self.limiter.hit(key, window=self.WINDOW)
         if window.hits > self.MAX_FAILURES:
             raise RateLimited(
-                'Too many failed login attempts. Try again later.',
+                "Too many failed login attempts. Try again later.",
                 retry_after=max(1, window.seconds_left),
             )
         user = self.authenticate.execute(data)
@@ -166,5 +166,5 @@ class RefreshAccessToken:
         try:
             access = self.tokens.refresh_access(data.refresh)
         except InvalidToken as error:
-            raise DomainError('Invalid or expired refresh token.', status=401) from error
+            raise DomainError("Invalid or expired refresh token.", status=401) from error
         return RefreshResponse(access=access)

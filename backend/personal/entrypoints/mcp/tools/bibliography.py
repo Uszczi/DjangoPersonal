@@ -55,22 +55,22 @@ def create_bibliography_item(
     ctx: ToolContext,
     kind: ItemKind,
     title: str,
-    creator: str = '',
+    creator: str = "",
     year: int | None = None,
     length: int | None = None,
-    note: str = '',
+    note: str = "",
 ) -> dict[str, Any]:
     """Add a film, series or book to the Bibliography. ``creator`` is the director,
     the series' creator or the author; ``length`` is minutes for a film, episodes for a
     series, pages for a book. The kind cannot change later."""
     payload = BibliographyItemRequest.model_validate(
         {
-            'kind': kind,
-            'title': title,
-            'creator': creator,
-            'year': year,
-            'length': length,
-            'note': note,
+            "kind": kind,
+            "title": title,
+            "creator": creator,
+            "year": year,
+            "length": length,
+            "note": note,
         }
     )
     with unit_of_work(ctx) as (session, user):
@@ -110,13 +110,11 @@ def delete_bibliography_item(ctx: ToolContext, item_id: UUID) -> str:
         bibliography_handlers.DeleteBibliographyItem(
             wiring.bibliography_item_repository(session), user
         ).execute(item_id)
-        return 'deleted'
+        return "deleted"
 
 
 @tool
-def import_bibliography(
-    ctx: ToolContext, items: list[ImportedBibliographyItem]
-) -> dict[str, Any]:
+def import_bibliography(ctx: ToolContext, items: list[ImportedBibliographyItem]) -> dict[str, Any]:
     """Add many films, series and books at once, each with its past attempts (``finished`` or
     ``abandoned``, ``ended_on`` YYYY-MM-DD required). All or nothing: one broken rule
     fails the whole import and names the item. Returns the counts added."""
@@ -125,7 +123,7 @@ def import_bibliography(
         handler = bibliography_handlers.ImportBibliography(
             wiring.bibliography_item_repository(session), wiring.attempt_repository(session), user
         )
-        return handler.execute(payload).model_dump(mode='json')
+        return handler.execute(payload).model_dump(mode="json")
 
 
 def _create_attempt(session: Session, user: User) -> bibliography_handlers.CreateAttempt:
@@ -163,7 +161,7 @@ def start_attempt(
     """Start watching or reading an item. ``started_on`` (YYYY-MM-DD) may be left
     out when unknown. An item has at most one attempt in progress."""
     payload = AttemptRequest.model_validate(
-        {'item': item_id, 'outcome': 'in_progress', 'started_on': started_on, 'progress': progress}
+        {"item": item_id, "outcome": "in_progress", "started_on": started_on, "progress": progress}
     )
     with unit_of_work(ctx) as (session, user):
         return attempt(_create_attempt(session, user).execute(payload))
@@ -173,19 +171,19 @@ def start_attempt(
 def record_attempt(
     ctx: ToolContext,
     item_id: UUID,
-    outcome: Literal['finished', 'abandoned'] = 'finished',
+    outcome: Literal["finished", "abandoned"] = "finished",
     ended_on: str | None = None,
     started_on: str | None = None,
-    time_zone: str = 'UTC',
+    time_zone: str = "UTC",
 ) -> dict[str, Any]:
     """Record an attempt that has already ended, in one step. ``ended_on``
     (YYYY-MM-DD) defaults to today in ``time_zone`` (IANA, e.g. ``Europe/Warsaw``)."""
     payload = AttemptRequest.model_validate(
         {
-            'item': item_id,
-            'outcome': outcome,
-            'started_on': started_on,
-            'ended_on': ended_on if ended_on is not None else _today(time_zone),
+            "item": item_id,
+            "outcome": outcome,
+            "started_on": started_on,
+            "ended_on": ended_on if ended_on is not None else _today(time_zone),
         }
     )
     with unit_of_work(ctx) as (session, user):
@@ -195,12 +193,12 @@ def record_attempt(
 def _end_attempt(
     ctx: ToolContext,
     attempt_id: UUID,
-    outcome: Literal['finished', 'abandoned'],
+    outcome: Literal["finished", "abandoned"],
     ended_on: str | None,
     time_zone: str,
 ) -> dict[str, Any]:
     payload = PatchedAttemptRequest.model_validate(
-        {'outcome': outcome, 'ended_on': ended_on if ended_on is not None else _today(time_zone)}
+        {"outcome": outcome, "ended_on": ended_on if ended_on is not None else _today(time_zone)}
     )
     with unit_of_work(ctx) as (session, user):
         return attempt(_update_attempt(session, user).execute(attempt_id, payload))
@@ -208,19 +206,19 @@ def _end_attempt(
 
 @tool
 def finish_attempt(
-    ctx: ToolContext, attempt_id: UUID, ended_on: str | None = None, time_zone: str = 'UTC'
+    ctx: ToolContext, attempt_id: UUID, ended_on: str | None = None, time_zone: str = "UTC"
 ) -> dict[str, Any]:
     """Finish the attempt in progress (its progress is dropped). ``ended_on``
     (YYYY-MM-DD) defaults to today in ``time_zone`` (IANA, e.g. ``Europe/Warsaw``)."""
-    return _end_attempt(ctx, attempt_id, 'finished', ended_on, time_zone)
+    return _end_attempt(ctx, attempt_id, "finished", ended_on, time_zone)
 
 
 @tool
 def abandon_attempt(
-    ctx: ToolContext, attempt_id: UUID, ended_on: str | None = None, time_zone: str = 'UTC'
+    ctx: ToolContext, attempt_id: UUID, ended_on: str | None = None, time_zone: str = "UTC"
 ) -> dict[str, Any]:
     """Abandon the attempt in progress; ``ended_on`` as in ``finish_attempt``."""
-    return _end_attempt(ctx, attempt_id, 'abandoned', ended_on, time_zone)
+    return _end_attempt(ctx, attempt_id, "abandoned", ended_on, time_zone)
 
 
 @tool
@@ -230,7 +228,7 @@ def delete_attempt(ctx: ToolContext, attempt_id: UUID) -> str:
         bibliography_handlers.DeleteAttempt(wiring.attempt_repository(session), user).execute(
             attempt_id
         )
-        return 'deleted'
+        return "deleted"
 
 
 @tool
@@ -247,7 +245,7 @@ def update_attempt(
     length; ``clear_progress`` removes it."""
     fields = provided(progress=progress, started_on=started_on, ended_on=ended_on)
     if clear_progress:
-        fields['progress'] = None
+        fields["progress"] = None
     payload = PatchedAttemptRequest.model_validate(fields)
     with unit_of_work(ctx) as (session, user):
         return attempt(_update_attempt(session, user).execute(attempt_id, payload))

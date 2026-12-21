@@ -13,15 +13,15 @@ from .wallets import (
 )
 
 __all__ = [
-    'CategoryRequest',
-    'CategoryResponse',
-    'PatchedCategoryRequest',
-    'PatchedTransactionRequest',
-    'PatchedWalletRequest',
-    'TransactionPageResponse',
-    'TransactionRequest',
-    'TransactionResponse',
-    'WalletCreateRequest',
-    'WalletRequest',
-    'WalletResponse',
+    "CategoryRequest",
+    "CategoryResponse",
+    "PatchedCategoryRequest",
+    "PatchedTransactionRequest",
+    "PatchedWalletRequest",
+    "TransactionPageResponse",
+    "TransactionRequest",
+    "TransactionResponse",
+    "WalletCreateRequest",
+    "WalletRequest",
+    "WalletResponse",
 ]

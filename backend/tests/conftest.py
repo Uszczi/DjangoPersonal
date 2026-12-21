@@ -27,20 +27,21 @@ from personal.settings import Settings
 
 from .harness import ApiClient, FastAPITransport, Response, Transport
 
-DEFAULT_PASSWORD = 'StrongPass123!'
+DEFAULT_PASSWORD = "StrongPass123!"
+
 
 def pytest_addoption(parser: pytest.Parser) -> None:
     parser.addoption(
-        '--snapshot-update',
-        action='store_true',
+        "--snapshot-update",
+        action="store_true",
         default=False,
-        help='Rewrite the API contract snapshot instead of comparing against it.',
+        help="Rewrite the API contract snapshot instead of comparing against it.",
     )
 
 
 @pytest.fixture
 def settings(tmp_path: Path) -> Settings:
-    return Settings(sqlite_path=tmp_path / 'test.sqlite3', allowed_hosts=['testserver'])
+    return Settings(sqlite_path=tmp_path / "test.sqlite3", allowed_hosts=["testserver"])
 
 
 @pytest.fixture
@@ -117,7 +118,7 @@ def make_user(session: Session, password_hasher: PasswordHasher) -> Callable[...
         **fields: Any,
     ) -> User:
         if username is not None:
-            fields['username'] = username
+            fields["username"] = username
         encoded = password_hash if password_hash is not None else password_hasher.hash(password)
         user: User = factories.UserFactory.create(password=encoded, **fields)
         session.commit()
@@ -145,7 +146,7 @@ def client_for(
 
 @pytest.fixture
 def api_user(make_user: Callable[..., User]) -> User:
-    return make_user('__default_test_user__')
+    return make_user("__default_test_user__")
 
 
 @pytest.fixture
@@ -175,11 +176,11 @@ def auth_headers(
     def make(
         user: User | None = None,
         *,
-        username: str = 'testuser',
+        username: str = "testuser",
         password: str = DEFAULT_PASSWORD,
     ) -> dict[str, str]:
         if user is None:
             user = make_user(username, password=password)
-        return {'Authorization': f'Bearer {token_for(user)}'}
+        return {"Authorization": f"Bearer {token_for(user)}"}
 
     return make

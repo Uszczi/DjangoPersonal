@@ -20,10 +20,10 @@ from personal.entrypoints.http.deps import (
     TimeZoneDep,
 )
 
-router = APIRouter(tags=['personal'])
+router = APIRouter(tags=["personal"])
 
 
-@router.get('/counters/', operation_id='counters_list')
+@router.get("/counters/", operation_id="counters_list")
 def list_counters(
     user: CurrentUser, counters: CounterRepositoryDep, tz: TimeZoneDep
 ) -> list[CounterResponse]:
@@ -33,7 +33,7 @@ def list_counters(
     ]
 
 
-@router.post('/counters/', status_code=status.HTTP_201_CREATED, operation_id='counters_create')
+@router.post("/counters/", status_code=status.HTTP_201_CREATED, operation_id="counters_create")
 def create_counter(
     payload: CounterRequest, user: CurrentUser, counters: CounterRepositoryDep, tz: TimeZoneDep
 ) -> CounterResponse:
@@ -41,14 +41,14 @@ def create_counter(
     return CounterResponse.model_validate(counter)
 
 
-@router.get('/counters/{id}/', operation_id='counters_retrieve')
+@router.get("/counters/{id}/", operation_id="counters_retrieve")
 def get_counter(
     id: UUID, user: CurrentUser, counters: CounterRepositoryDep, tz: TimeZoneDep
 ) -> CounterResponse:
     return CounterResponse.model_validate(handlers.GetCounter(counters, user, tz).execute(id))
 
 
-@router.patch('/counters/{id}/', operation_id='counters_partial_update')
+@router.patch("/counters/{id}/", operation_id="counters_partial_update")
 def update_counter(
     id: UUID,
     payload: PatchedCounterRequest,
@@ -61,16 +61,16 @@ def update_counter(
 
 
 @router.delete(
-    '/counters/{id}/',
+    "/counters/{id}/",
     status_code=status.HTTP_204_NO_CONTENT,
     response_class=Response,
-    operation_id='counters_destroy',
+    operation_id="counters_destroy",
 )
 def delete_counter(id: UUID, user: CurrentUser, counters: CounterRepositoryDep) -> None:
     handlers.DeleteCounter(counters, user).execute(id)
 
 
-@router.get('/counter-entries/', operation_id='counter_entries_list')
+@router.get("/counter-entries/", operation_id="counter_entries_list")
 def list_counter_entries(
     counter: UUID,
     user: CurrentUser,
@@ -82,9 +82,9 @@ def list_counter_entries(
 
 
 @router.post(
-    '/counter-entries/',
+    "/counter-entries/",
     status_code=status.HTTP_201_CREATED,
-    operation_id='counter_entries_create',
+    operation_id="counter_entries_create",
 )
 def create_counter_entry(
     payload: CounterEntryRequest,
@@ -97,9 +97,9 @@ def create_counter_entry(
 
 
 @router.post(
-    '/counter-entries/bulk/',
+    "/counter-entries/bulk/",
     status_code=status.HTTP_201_CREATED,
-    operation_id='counter_entries_bulk_create',
+    operation_id="counter_entries_bulk_create",
 )
 def create_counter_entries(
     payload: CounterEntryBulkRequest,
@@ -113,10 +113,10 @@ def create_counter_entries(
 
 
 @router.post(
-    '/counter-entries/bulk-delete/',
+    "/counter-entries/bulk-delete/",
     status_code=status.HTTP_204_NO_CONTENT,
     response_class=Response,
-    operation_id='counter_entries_bulk_destroy',
+    operation_id="counter_entries_bulk_destroy",
 )
 def delete_counter_entries(
     payload: CounterEntryBulkDeleteRequest, user: CurrentUser, entries: CounterEntryRepositoryDep
@@ -125,14 +125,14 @@ def delete_counter_entries(
     handlers.DeleteCounterEntries(entries, user).execute(payload)
 
 
-@router.get('/counter-entries/{id}/', operation_id='counter_entries_retrieve')
+@router.get("/counter-entries/{id}/", operation_id="counter_entries_retrieve")
 def get_counter_entry(
     id: UUID, user: CurrentUser, entries: CounterEntryRepositoryDep
 ) -> CounterEntryResponse:
     return CounterEntryResponse.model_validate(handlers.GetCounterEntry(entries, user).execute(id))
 
 
-@router.patch('/counter-entries/{id}/', operation_id='counter_entries_partial_update')
+@router.patch("/counter-entries/{id}/", operation_id="counter_entries_partial_update")
 def update_counter_entry(
     id: UUID,
     payload: PatchedCounterEntryRequest,
@@ -144,10 +144,10 @@ def update_counter_entry(
 
 
 @router.delete(
-    '/counter-entries/{id}/',
+    "/counter-entries/{id}/",
     status_code=status.HTTP_204_NO_CONTENT,
     response_class=Response,
-    operation_id='counter_entries_destroy',
+    operation_id="counter_entries_destroy",
 )
 def delete_counter_entry(id: UUID, user: CurrentUser, entries: CounterEntryRepositoryDep) -> None:
     handlers.DeleteCounterEntry(entries, user).execute(id)

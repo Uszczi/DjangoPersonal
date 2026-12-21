@@ -69,9 +69,7 @@ class NoteChunkRepository:
             self.session.add(chunk)
         self.session.flush()
 
-    def search(
-        self, *, user: User, vector: list[float], model: str, k: int
-    ) -> list[ScoredChunk]:
+    def search(self, *, user: User, vector: list[float], model: str, k: int) -> list[ScoredChunk]:
         """The ``k`` chunks of ``user`` embedded by ``model`` closest to ``vector``, best first.
 
         A zero vector has no direction, so it is close to nothing.
@@ -79,7 +77,7 @@ class NoteChunkRepository:
         if not any(vector):
             return []
         mine = (NoteChunkModel.user_id == user.id, NoteChunkModel.embedding_model == model)
-        if self.session.get_bind().dialect.name == 'postgresql':
+        if self.session.get_bind().dialect.name == "postgresql":
             return self._search_in_postgres(mine, vector, k)
         return self._search_in_memory(mine, vector, k)
 
@@ -89,8 +87,8 @@ class NoteChunkRepository:
         # ``<=>`` is the cosine distance, 1 - cosine; NaN for a zero chunk vector, which
         # sorts last. Filtering by model first matters: vectors of different dimensions
         # make the operator fail.
-        query = bindparam('query', vector, type_=VECTOR())
-        distance = NoteChunkModel.embedding.op('<=>', return_type=Float)(query)
+        query = bindparam("query", vector, type_=VECTOR())
+        distance = NoteChunkModel.embedding.op("<=>", return_type=Float)(query)
         rows = self.session.execute(
             select(NoteChunkModel, distance)
             .where(*mine)
@@ -98,8 +96,7 @@ class NoteChunkRepository:
             .limit(k)
         )
         return [
-            ScoredChunk(chunk=chunk, score=0.0 if math.isnan(d) else 1.0 - d)
-            for chunk, d in rows
+            ScoredChunk(chunk=chunk, score=0.0 if math.isnan(d) else 1.0 - d) for chunk, d in rows
         ]
 
     def _search_in_memory(
@@ -115,5 +112,5 @@ class NoteChunkRepository:
         norms = np.linalg.norm(matrix, axis=1)
         norms[norms == 0] = np.inf
         scores = matrix @ query_vector / (norms * np.linalg.norm(query_vector))
-        best = np.argsort(-scores, kind='stable')[:k]
+        best = np.argsort(-scores, kind="stable")[:k]
         return [ScoredChunk(chunk=candidates[i], score=float(scores[i])) for i in best]

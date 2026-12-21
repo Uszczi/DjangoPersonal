@@ -13,12 +13,12 @@ from personal.infra.repo import ProjectRepository, TagRepository, TaskRepository
 
 @pytest.fixture
 def user(session: Session) -> User:
-    return UserRepository(session).create(username='task-user', password_hash='hash')
+    return UserRepository(session).create(username="task-user", password_hash="hash")
 
 
 @pytest.fixture
 def project(session: Session, user: User) -> Project:
-    return ProjectRepository(session).save(Project(user_id=user.id, name='Planning'))
+    return ProjectRepository(session).save(Project(user_id=user.id, name="Planning"))
 
 
 def _create(session: Session, user: User, project: Project, title: str, status: str) -> UUID:
@@ -45,41 +45,41 @@ def _titles(session: Session, user: User, project: Project, status: str) -> list
 def test_a_task_marked_done_leads_the_done_list(
     session: Session, user: User, project: Project
 ) -> None:
-    first = _create(session, user, project, 'First', 'Todo')
-    second = _create(session, user, project, 'Second', 'Todo')
+    first = _create(session, user, project, "First", "Todo")
+    second = _create(session, user, project, "Second", "Todo")
 
-    _update(session, user, first, status='Zrobione')
-    _update(session, user, second, status='Zrobione')
+    _update(session, user, first, status="Zrobione")
+    _update(session, user, second, status="Zrobione")
 
-    assert _titles(session, user, project, 'Zrobione') == ['Second', 'First']
+    assert _titles(session, user, project, "Zrobione") == ["Second", "First"]
 
 
 def test_a_task_created_done_leads_the_done_list(
     session: Session, user: User, project: Project
 ) -> None:
-    _create(session, user, project, 'Older', 'Zrobione')
-    _create(session, user, project, 'Newer', 'Zrobione')
+    _create(session, user, project, "Older", "Zrobione")
+    _create(session, user, project, "Newer", "Zrobione")
 
-    assert _titles(session, user, project, 'Zrobione') == ['Newer', 'Older']
+    assert _titles(session, user, project, "Zrobione") == ["Newer", "Older"]
 
 
 def test_an_explicit_position_in_the_done_list_is_kept(
     session: Session, user: User, project: Project
 ) -> None:
-    _create(session, user, project, 'Done', 'Zrobione')
-    moved = _create(session, user, project, 'Moved', 'Todo')
+    _create(session, user, project, "Done", "Zrobione")
+    moved = _create(session, user, project, "Moved", "Todo")
 
-    _update(session, user, moved, status='Zrobione', position=1)
+    _update(session, user, moved, status="Zrobione", position=1)
 
-    assert _titles(session, user, project, 'Zrobione') == ['Done', 'Moved']
+    assert _titles(session, user, project, "Zrobione") == ["Done", "Moved"]
 
 
 def test_a_reopened_task_joins_the_end_of_its_list(
     session: Session, user: User, project: Project
 ) -> None:
-    _create(session, user, project, 'Open', 'Todo')
-    reopened = _create(session, user, project, 'Reopened', 'Zrobione')
+    _create(session, user, project, "Open", "Todo")
+    reopened = _create(session, user, project, "Reopened", "Zrobione")
 
-    _update(session, user, reopened, status='Todo')
+    _update(session, user, reopened, status="Todo")
 
-    assert _titles(session, user, project, 'Todo') == ['Open', 'Reopened']
+    assert _titles(session, user, project, "Todo") == ["Open", "Reopened"]

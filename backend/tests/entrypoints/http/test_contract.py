@@ -13,35 +13,33 @@ from typing import Any
 
 import pytest
 
-SNAPSHOT = Path(__file__).parent / 'snapshots' / 'api_contract.json'
+SNAPSHOT = Path(__file__).parent / "snapshots" / "api_contract.json"
 
 
-HTTP_METHODS = {'get', 'post', 'put', 'patch', 'delete'}
+HTTP_METHODS = {"get", "post", "put", "patch", "delete"}
 
 
 def _operations(schema: dict[str, Any]) -> list[dict[str, Any]]:
     operations = [
         {
-            'method': method.upper(),
-            'path': path,
-            'operation_id': operation.get('operationId'),
-            'status_codes': sorted(operation.get('responses', {})),
+            "method": method.upper(),
+            "path": path,
+            "operation_id": operation.get("operationId"),
+            "status_codes": sorted(operation.get("responses", {})),
         }
-        for path, item in schema['paths'].items()
+        for path, item in schema["paths"].items()
         for method, operation in item.items()
         if method in HTTP_METHODS
     ]
-    return sorted(operations, key=lambda op: (op['path'], op['method']))
+    return sorted(operations, key=lambda op: (op["path"], op["method"]))
 
 
-def test_api_operations_match_the_snapshot(
-    anon_client: Any, pytestconfig: pytest.Config
-) -> None:
-    response = anon_client.get('/api/v1/schema/')
+def test_api_operations_match_the_snapshot(anon_client: Any, pytestconfig: pytest.Config) -> None:
+    response = anon_client.get("/api/v1/schema/")
     assert response.status_code == 200
     operations = _operations(response.json())
 
-    if pytestconfig.getoption('--snapshot-update'):
-        SNAPSHOT.write_text(json.dumps(operations, indent=2) + '\n')
+    if pytestconfig.getoption("--snapshot-update"):
+        SNAPSHOT.write_text(json.dumps(operations, indent=2) + "\n")
 
     assert operations == json.loads(SNAPSHOT.read_text())

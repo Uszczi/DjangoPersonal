@@ -21,7 +21,7 @@ from .tags import resolve_tags
 def _get_task(repository: TaskRepository, task_id: UUID, *, user: User) -> TaskModel:
     task = repository.find(task_id, user=user)
     if task is None:
-        raise NotFound('Task not found.')
+        raise NotFound("Task not found.")
     return task
 
 
@@ -33,7 +33,7 @@ def _resolve_task(
         return None
     task = repository.find(task_id, user=user)
     if task is None:
-        raise DomainError('Invalid task ID.')
+        raise DomainError("Invalid task ID.")
     return task
 
 
@@ -42,7 +42,7 @@ def _resolve_status(project: ProjectModel, status: str | None) -> str:
     if status is None:
         return project.first_status
     if status not in project.project_statuses:
-        raise DomainError('Invalid status for this project.')
+        raise DomainError("Invalid status for this project.")
     return status
 
 
@@ -146,13 +146,13 @@ class UpdateTask:
             data,
             task,
             resolve={
-                'project': partial(_resolve_project, self.projects, user=self.user),
-                'tags': partial(resolve_tags, self.tags, user=self.user),
+                "project": partial(_resolve_project, self.projects, user=self.user),
+                "tags": partial(resolve_tags, self.tags, user=self.user),
             },
         )
 
         if task.status not in task.project.project_statuses:
-            raise DomainError('Invalid status for this project.')
+            raise DomainError("Invalid status for this project.")
 
         provided_position = data.position
         # Compared through the relationship: ``project_id`` only follows a
@@ -181,6 +181,4 @@ class DeleteTask:
         try:
             self.tasks.delete(task)
         except TaskHasTimeEntries as error:
-            raise DomainError(
-                'A task with recorded time entries cannot be deleted.'
-            ) from error
+            raise DomainError("A task with recorded time entries cannot be deleted.") from error

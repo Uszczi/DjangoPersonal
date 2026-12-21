@@ -10,4 +10,4 @@ from tests.entrypoints.http.routers.helpers import FIXED_NOW
 
 @pytest.fixture
 def fixed_clock(monkeypatch: Any) -> Any:
-    monkeypatch.setattr(clock, 'now', lambda: FIXED_NOW)
+    monkeypatch.setattr(clock, "now", lambda: FIXED_NOW)

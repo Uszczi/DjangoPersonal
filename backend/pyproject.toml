@@ -59,8 +59,8 @@ disallow_untyped_calls = false
 target-version = "py314"
 line-length = 100
 
-# Lint only: pyflakes (unused and duplicate imports, undefined names) and import
-# order. No `ruff format`: the code mixes quote styles on purpose (see AGENTS.md).
+# `ruff format` owns the layout (double quotes); the linter adds pyflakes (unused
+# and duplicate imports, undefined names) and import order.
 [tool.ruff.lint]
 select = ["F", "I"]
 

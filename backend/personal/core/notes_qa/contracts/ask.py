@@ -8,13 +8,13 @@ from personal.core.shared.base import BaseModel
 class AskNotesRequest(BaseModel):
     question: str = Field(min_length=1, max_length=1000)
 
-    @field_validator('question', mode='before')
+    @field_validator("question", mode="before")
     @classmethod
     def trim_question(cls, value: object) -> object:
         if isinstance(value, str):
             value = value.strip()
             if not value:
-                raise ValueError('This field may not be blank.')
+                raise ValueError("This field may not be blank.")
         return value
 
 

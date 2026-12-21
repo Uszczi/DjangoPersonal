@@ -53,21 +53,21 @@ class IndexNote:
 def _markdown(note: Whiteboard) -> str:
     """A Notatka's text; empty for a drawing, so a drawing ends up with no chunks."""
     if note.kind != Whiteboard.KIND_MARKDOWN:
-        return ''
-    markdown = note.content.get('markdown')
-    return markdown if isinstance(markdown, str) else ''
+        return ""
+    markdown = note.content.get("markdown")
+    return markdown if isinstance(markdown, str) else ""
 
 
 def _titled(name: str, piece: SplitResult) -> SplitResult:
     """The heading path under the Notatka's name, which is also all the title text before the
     first heading gets. A Notatka often opens with its name as a heading; that one is not
     repeated."""
-    headings = piece.heading_path.split(' / ') if piece.heading_path else []
+    headings = piece.heading_path.split(" / ") if piece.heading_path else []
     if headings and headings[0].strip().casefold() == name.strip().casefold():
         headings = headings[1:]
-    return SplitResult(heading_path=' / '.join([name, *headings]), text=piece.text)
+    return SplitResult(heading_path=" / ".join([name, *headings]), text=piece.text)
 
 
 def _hash(piece: SplitResult) -> str:
     """Of the chunk as embedded: the heading counts, so a rename re-embeds the Notatka."""
-    return hashlib.sha256(f'{piece.heading_path}\n{piece.text}'.encode()).hexdigest()
+    return hashlib.sha256(f"{piece.heading_path}\n{piece.text}".encode()).hexdigest()

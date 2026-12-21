@@ -2,7 +2,9 @@ from personal.core.notes_qa.chunking import CHUNK_SIZE, split_note
 
 
 def test_splits_on_headings_and_keeps_the_heading_path() -> None:
-    markdown = "# Samochód\n\n## Opony\n\nZimowe w listopadzie.\n\n## Ubezpieczenie\n\nOC do 14 marca.\n"
+    markdown = (
+        "# Samochód\n\n## Opony\n\nZimowe w listopadzie.\n\n## Ubezpieczenie\n\nOC do 14 marca.\n"
+    )
 
     chunks = split_note(markdown)
 

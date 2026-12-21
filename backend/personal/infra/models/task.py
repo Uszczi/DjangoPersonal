@@ -14,7 +14,7 @@ from .project import Project
 from .tag import Tag, task_tags
 
 # The comments table by name only: `TaskComment` imports this module.
-_comments = table('task_comments', column('task_id'))
+_comments = table("task_comments", column("task_id"))
 
 
 class Task(Base):
@@ -24,14 +24,14 @@ class Task(Base):
     deleted (the time entry's foreign key has no ``ON DELETE`` action).
     """
 
-    __tablename__ = 'tasks'
+    __tablename__ = "tasks"
 
     id: Mapped[UUID] = mapped_column(primary_key=True, default=new_id)
     project_id: Mapped[UUID] = mapped_column(
-        ForeignKey('projects.id', ondelete='CASCADE'), index=True
+        ForeignKey("projects.id", ondelete="CASCADE"), index=True
     )
     title: Mapped[str] = mapped_column(String(MAX_TASK_TITLE_LENGTH))
-    description: Mapped[str] = mapped_column(Text, default='')
+    description: Mapped[str] = mapped_column(Text, default="")
     status: Mapped[str] = mapped_column(
         String(MAX_STATUS_LENGTH), default=DEFAULT_PROJECT_STATUSES[0]
     )
@@ -57,4 +57,4 @@ class Task(Base):
         return self.project.is_terminal(self.status)
 
     def __repr__(self) -> str:
-        return f'<Task {self.id} {self.title!r}>'
+        return f"<Task {self.id} {self.title!r}>"

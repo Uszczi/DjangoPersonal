@@ -11,12 +11,12 @@ from .items import AttemptOutcome
 class _AttemptPayload(BaseModel):
     """``check_fields=False`` because this base declares no fields itself."""
 
-    @field_validator('item', 'outcome', mode='before', check_fields=False)
+    @field_validator("item", "outcome", mode="before", check_fields=False)
     @classmethod
     def reject_null(cls, value: object) -> object:
         """An explicit ``null`` is not "leave it alone" — it is a validation error."""
         if value is None:
-            raise ValueError('This field may not be null.')
+            raise ValueError("This field may not be null.")
         return value
 
 
@@ -41,7 +41,7 @@ class PatchedAttemptRequest(_AttemptPayload):
     ``null`` clears it.
     """
 
-    model_config = ConfigDict(extra='forbid')
+    model_config = ConfigDict(extra="forbid")
 
     outcome: AttemptOutcome | None = None
     started_on: date | None = None
@@ -50,10 +50,10 @@ class PatchedAttemptRequest(_AttemptPayload):
 
 
 class AttemptResponse(BaseModel):
-    id: UUID = Field(..., json_schema_extra={'readOnly': True})
-    item_id: UUID = Field(..., json_schema_extra={'readOnly': True})
+    id: UUID = Field(..., json_schema_extra={"readOnly": True})
+    item_id: UUID = Field(..., json_schema_extra={"readOnly": True})
     outcome: AttemptOutcome
     started_on: date | None
     ended_on: date | None
     progress: int | None
-    created_at: datetime = Field(..., json_schema_extra={'readOnly': True})
+    created_at: datetime = Field(..., json_schema_extra={"readOnly": True})

@@ -13,31 +13,31 @@ from ..contracts import CategoryRequest, PatchedCategoryRequest
 #: The Expense labels every new user starts with, created at registration,
 #: each with its icon.
 BASE_CATEGORIES: dict[str, str] = {
-    'Jedzenie': 'utensils',
-    'Mieszkanie': 'house',
-    'Transport': 'car',
-    'Zdrowie': 'heart-pulse',
-    'Rozrywka': 'gamepad-2',
-    'Zakupy': 'shopping-cart',
-    'Rachunki': 'receipt',
-    'Edukacja': 'graduation-cap',
-    'Podróże': 'plane',
-    'Inne': 'tag',
+    "Jedzenie": "utensils",
+    "Mieszkanie": "house",
+    "Transport": "car",
+    "Zdrowie": "heart-pulse",
+    "Rozrywka": "gamepad-2",
+    "Zakupy": "shopping-cart",
+    "Rachunki": "receipt",
+    "Edukacja": "graduation-cap",
+    "Podróże": "plane",
+    "Inne": "tag",
 }
 
 #: The Income labels seeded next to them. "Inne przychody" because "Inne" is
 #: taken: names are unique per user across both kinds.
 BASE_INCOME_CATEGORIES: dict[str, str] = {
-    'Wynagrodzenie': 'banknote',
-    'Sprzedaż': 'store',
-    'Prezenty': 'gift',
-    'Inne przychody': 'circle-plus',
+    "Wynagrodzenie": "banknote",
+    "Sprzedaż": "store",
+    "Prezenty": "gift",
+    "Inne przychody": "circle-plus",
 }
 
 #: The category balance corrections are filed under: an initial balance on
 #: wallet creation and the difference when the current balance is adjusted.
-SYSTEM_CATEGORY_NAME = 'System'
-SYSTEM_CATEGORY_ICON = 'settings'
+SYSTEM_CATEGORY_NAME = "System"
+SYSTEM_CATEGORY_ICON = "settings"
 
 
 def seed_base_categories(repository: CategoryRepository, user: User) -> None:
@@ -85,7 +85,7 @@ def _get_category(
 ) -> CategoryModel:
     category = repository.find(category_id, user=user)
     if category is None:
-        raise NotFound('Category not found.')
+        raise NotFound("Category not found.")
     return category
 
 
@@ -100,7 +100,7 @@ def _validate_name(
     name_key = category_name_key(name)
 
     if repository.name_taken(name_key, user=user, exclude=current):
-        raise DomainError('A category with this name already exists.')
+        raise DomainError("A category with this name already exists.")
 
     return name
 
@@ -112,7 +112,7 @@ def _keep_kind(category: CategoryModel, kind: object) -> object:
     category, and the wallet balances with them.
     """
     if kind != category.kind:
-        raise DomainError('The kind of a category cannot be changed.')
+        raise DomainError("The kind of a category cannot be changed.")
     return kind
 
 
@@ -121,13 +121,13 @@ def _save(repository: CategoryRepository, category: CategoryModel) -> CategoryMo
     try:
         return repository.save(category)
     except DuplicateCategoryName as error:
-        raise DomainError('A category with this name already exists.') from error
+        raise DomainError("A category with this name already exists.") from error
 
 
 def _reject_system(category: CategoryModel, action: str) -> None:
     """The System category is the balance ledger's; the user cannot touch it."""
     if category.is_system:
-        raise DomainError(f'The System category cannot be {action}.')
+        raise DomainError(f"The System category cannot be {action}.")
 
 
 class ListCategories:
@@ -170,13 +170,13 @@ class ReplaceCategory:
 
     def execute(self, category_id: UUID, data: CategoryRequest) -> CategoryModel:
         category = _get_category(self.categories, category_id, user=self.user)
-        _reject_system(category, 'renamed')
+        _reject_system(category, "renamed")
         apply_provided(
             data,
             category,
             resolve={
-                'name': partial(_validate_name, self.categories, current=category, user=self.user),
-                'kind': partial(_keep_kind, category),
+                "name": partial(_validate_name, self.categories, current=category, user=self.user),
+                "kind": partial(_keep_kind, category),
             },
         )
         return _save(self.categories, category)
@@ -189,14 +189,14 @@ class UpdateCategory:
 
     def execute(self, category_id: UUID, data: PatchedCategoryRequest) -> CategoryModel:
         category = _get_category(self.categories, category_id, user=self.user)
-        _reject_system(category, 'renamed')
+        _reject_system(category, "renamed")
 
         apply_provided(
             data,
             category,
             resolve={
-                'name': partial(_validate_name, self.categories, current=category, user=self.user),
-                'kind': partial(_keep_kind, category),
+                "name": partial(_validate_name, self.categories, current=category, user=self.user),
+                "kind": partial(_keep_kind, category),
             },
         )
 
@@ -212,5 +212,5 @@ class DeleteCategory:
 
     def execute(self, category_id: UUID) -> None:
         category = _get_category(self.categories, category_id, user=self.user)
-        _reject_system(category, 'deleted')
+        _reject_system(category, "deleted")
         self.categories.delete(category)

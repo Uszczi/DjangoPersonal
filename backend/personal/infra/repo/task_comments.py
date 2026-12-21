@@ -23,8 +23,10 @@ class TaskCommentRepository:
 
     def list_for_task(self, task_id: UUID, *, user: User) -> list[TaskCommentModel]:
         """Every comment of ``user`` on this Task, oldest first (a conversation)."""
-        query = self._owned_by(user).where(TaskCommentModel.task_id == task_id).order_by(
-            TaskCommentModel.created_at, TaskCommentModel.id
+        query = (
+            self._owned_by(user)
+            .where(TaskCommentModel.task_id == task_id)
+            .order_by(TaskCommentModel.created_at, TaskCommentModel.id)
         )
         return list(self.session.scalars(query))
 

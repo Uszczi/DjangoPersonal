@@ -16,21 +16,21 @@ import sqlalchemy as sa
 from alembic import op
 from alembic.operations import BatchOperations
 
-revision: str = '0011'
-down_revision: str | None = '0010'
+revision: str = "0011"
+down_revision: str | None = "0010"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 
 NAME_LENGTH = 100
-FORBIDDEN = re.compile(r'[\s/]+')
+FORBIDDEN = re.compile(r"[\s/]+")
 
 folders = sa.table(
-    'folders',
-    sa.column('id', sa.Integer),
-    sa.column('user_id', sa.Integer),
-    sa.column('parent_id', sa.Integer),
-    sa.column('name', sa.String),
-    sa.column('normalized_name', sa.String),
+    "folders",
+    sa.column("id", sa.Integer),
+    sa.column("user_id", sa.Integer),
+    sa.column("parent_id", sa.Integer),
+    sa.column("name", sa.String),
+    sa.column("normalized_name", sa.String),
 )
 
 
@@ -43,7 +43,7 @@ def _clean_names() -> None:
     ).all()
 
     def clean(name: str) -> str:
-        return FORBIDDEN.sub('-', name.strip()).strip('-') or 'Folder'
+        return FORBIDDEN.sub("-", name.strip()).strip("-") or "Folder"
 
     # Names that need no change keep them; a renamed folder never steals one.
     taken: dict[tuple[int, int | None], set[str]] = {}
@@ -58,7 +58,7 @@ def _clean_names() -> None:
         candidate, number = base, 1
         while candidate in used:
             number += 1
-            suffix = f'-{number}'
+            suffix = f"-{number}"
             candidate = base[: NAME_LENGTH - len(suffix)] + suffix
         used.add(candidate)
         connection.execute(folders.update().where(folders.c.id == folder_id).values(name=candidate))
@@ -66,35 +66,35 @@ def _clean_names() -> None:
 
 def _create_unique_indexes(batch_op: BatchOperations, column: str) -> None:
     batch_op.create_index(
-        'folder_name_unique_at_top_level',
-        ['user_id', column],
+        "folder_name_unique_at_top_level",
+        ["user_id", column],
         unique=True,
-        sqlite_where=sa.text('parent_id IS NULL'),
-        postgresql_where=sa.text('parent_id IS NULL'),
+        sqlite_where=sa.text("parent_id IS NULL"),
+        postgresql_where=sa.text("parent_id IS NULL"),
     )
     batch_op.create_index(
-        'folder_name_unique_per_parent',
-        ['parent_id', column],
+        "folder_name_unique_per_parent",
+        ["parent_id", column],
         unique=True,
-        sqlite_where=sa.text('parent_id IS NOT NULL'),
-        postgresql_where=sa.text('parent_id IS NOT NULL'),
+        sqlite_where=sa.text("parent_id IS NOT NULL"),
+        postgresql_where=sa.text("parent_id IS NOT NULL"),
     )
 
 
 def upgrade() -> None:
     _clean_names()
-    with op.batch_alter_table('folders', schema=None) as batch_op:
-        batch_op.drop_index('folder_name_unique_per_parent')
-        batch_op.drop_index('folder_name_unique_at_top_level')
-        batch_op.drop_column('normalized_name')
-        _create_unique_indexes(batch_op, 'name')
+    with op.batch_alter_table("folders", schema=None) as batch_op:
+        batch_op.drop_index("folder_name_unique_per_parent")
+        batch_op.drop_index("folder_name_unique_at_top_level")
+        batch_op.drop_column("normalized_name")
+        _create_unique_indexes(batch_op, "name")
 
 
 def downgrade() -> None:
     # Cleaned names stay cleaned. Fails if siblings now differ only in case.
-    with op.batch_alter_table('folders', schema=None) as batch_op:
+    with op.batch_alter_table("folders", schema=None) as batch_op:
         batch_op.add_column(
-            sa.Column('normalized_name', sa.String(length=100), nullable=False, server_default='')
+            sa.Column("normalized_name", sa.String(length=100), nullable=False, server_default="")
         )
     connection = op.get_bind()
     for folder_id, name in connection.execute(sa.select(folders.c.id, folders.c.name)).all():
@@ -103,8 +103,8 @@ def downgrade() -> None:
             .where(folders.c.id == folder_id)
             .values(normalized_name=name.casefold())
         )
-    with op.batch_alter_table('folders', schema=None) as batch_op:
-        batch_op.alter_column('normalized_name', server_default=None)
-        batch_op.drop_index('folder_name_unique_per_parent')
-        batch_op.drop_index('folder_name_unique_at_top_level')
-        _create_unique_indexes(batch_op, 'normalized_name')
+    with op.batch_alter_table("folders", schema=None) as batch_op:
+        batch_op.alter_column("normalized_name", server_default=None)
+        batch_op.drop_index("folder_name_unique_per_parent")
+        batch_op.drop_index("folder_name_unique_at_top_level")
+        _create_unique_indexes(batch_op, "normalized_name")

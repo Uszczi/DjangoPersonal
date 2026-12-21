@@ -78,11 +78,9 @@ class WalletRepository:
         value is never a stale copy.
         """
         wallet = self.find(wallet_id, user=user)
-        return wallet.balance if wallet is not None else Decimal('0.00')
+        return wallet.balance if wallet is not None else Decimal("0.00")
 
-    def name_taken(
-        self, name_key: str, *, user: User, exclude: WalletModel | None = None
-    ) -> bool:
+    def name_taken(self, name_key: str, *, user: User, exclude: WalletModel | None = None) -> bool:
         query = select(WalletModel.id).where(
             WalletModel.normalized_name == name_key, WalletModel.user_id == user.id
         )

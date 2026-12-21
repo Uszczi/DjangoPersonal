@@ -10,7 +10,7 @@ from personal.infra.repo import NoteChunkRepository, ScoredChunk, WhiteboardRepo
 #: How many Chunks the model may read at most.
 TOP_K = 5
 
-_CITATION = re.compile(r'\[(\d+)\]')
+_CITATION = re.compile(r"\[(\d+)\]")
 
 
 class AskNotes:

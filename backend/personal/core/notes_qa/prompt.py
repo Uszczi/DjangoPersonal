@@ -8,7 +8,7 @@ and ``<`` in it is escaped so a Chunk cannot close its tag early.
 
 from dataclasses import dataclass
 
-NOT_FOUND = 'Nie znalazłem tego w Notatkach.'
+NOT_FOUND = "Nie znalazłem tego w Notatkach."
 
 SYSTEM = f"""Odpowiadasz na pytania użytkownika wyłącznie na podstawie fragmentów jego Notatek.
 
@@ -30,14 +30,14 @@ class Source:
 
 
 def build_prompt(question: str, sources: list[Source]) -> str:
-    fragments = '\n\n'.join(
+    fragments = "\n\n".join(
         f'<fragment numer="{source.number}" tytul="{_escape(source.heading)}">\n'
-        f'{_escape(source.text)}\n'
-        '</fragment>'
+        f"{_escape(source.text)}\n"
+        "</fragment>"
         for source in sources
     )
-    return f'{fragments}\n\nPytanie: {question}'
+    return f"{fragments}\n\nPytanie: {question}"
 
 
 def _escape(text: str) -> str:
-    return text.replace('&', '&amp;').replace('<', '&lt;').replace('"', '&quot;')
+    return text.replace("&", "&amp;").replace("<", "&lt;").replace('"', "&quot;")

@@ -20,11 +20,11 @@ def test_first_read_creates_the_defaults_once(session: Session, user: User) -> N
 
 def test_a_first_read_tolerates_a_row_it_has_not_seen(session: Session, user: User) -> None:
     # Another connection inserted the row first: the insert must not fail.
-    session.add(MobileSettings(user_id=user.id, hidden_tabs=['bibliography']))
+    session.add(MobileSettings(user_id=user.id, hidden_tabs=["bibliography"]))
     session.flush()
     session.expunge_all()
 
-    assert MobileSettingsRepository(session).get(user=user).hidden_tabs == ['bibliography']
+    assert MobileSettingsRepository(session).get(user=user).hidden_tabs == ["bibliography"]
 
 
 def test_deleting_the_user_deletes_their_settings(session: Session, user: User) -> None:

@@ -10,12 +10,10 @@ from personal.infra.repo import DuplicateProjectName, ProjectHasTimeEntries, Pro
 from personal.infra.rules import INBOX_NAME_KEY, normalize_project_name, project_name_key
 
 
-def _get_project(
-    repository: ProjectRepository, project_id: UUID, *, user: User
-) -> ProjectModel:
+def _get_project(repository: ProjectRepository, project_id: UUID, *, user: User) -> ProjectModel:
     project = repository.find(project_id, user=user)
     if project is None:
-        raise NotFound('Project not found.')
+        raise NotFound("Project not found.")
     return project
 
 
@@ -25,7 +23,7 @@ def _resolve_project(
     """Resolve a project referenced by another payload, or fail as invalid."""
     project = repository.find(project_id, user=user)
     if project is None:
-        raise DomainError('Invalid project ID.')
+        raise DomainError("Invalid project ID.")
     return project
 
 
@@ -41,14 +39,14 @@ def _validate_name(
 
     if current and current.is_inbox:
         if name != current.name:
-            raise DomainError('Inbox cannot be renamed.')
+            raise DomainError("Inbox cannot be renamed.")
         return name
 
     if name_key == INBOX_NAME_KEY:
-        raise DomainError('Inbox is a reserved project name.')
+        raise DomainError("Inbox is a reserved project name.")
 
     if repository.name_taken(name_key, user=user, exclude=current):
-        raise DomainError('A project with this name already exists.')
+        raise DomainError("A project with this name already exists.")
 
     return name
 
@@ -58,7 +56,7 @@ def _save(repository: ProjectRepository, project: ProjectModel) -> ProjectModel:
     try:
         return repository.save(project)
     except DuplicateProjectName as error:
-        raise DomainError('A project with this name already exists.') from error
+        raise DomainError("A project with this name already exists.") from error
 
 
 def _apply_status_fields(
@@ -73,13 +71,13 @@ def _apply_status_fields(
     terminal status pointing at one of them. When the list changes but the
     terminal does not, the terminal follows the list's last status.
     """
-    if 'project_statuses' in data.model_fields_set:
+    if "project_statuses" in data.model_fields_set:
         project.project_statuses = list(data.project_statuses or [])
 
-    if 'terminal_status' in data.model_fields_set:
+    if "terminal_status" in data.model_fields_set:
         terminal = data.terminal_status
         if terminal is None or terminal not in project.project_statuses:
-            raise DomainError('The terminal status must be one of the project statuses.')
+            raise DomainError("The terminal status must be one of the project statuses.")
         project.terminal_status = terminal
     elif current_terminal not in project.project_statuses:
         project.terminal_status = project.project_statuses[-1]
@@ -132,7 +130,7 @@ class ReplaceProject:
             data,
             project,
             resolve={
-                'name': partial(_validate_name, self.projects, current=project, user=self.user)
+                "name": partial(_validate_name, self.projects, current=project, user=self.user)
             },
         )
         _apply_status_fields(data, project, current_terminal=current_terminal)
@@ -152,7 +150,7 @@ class UpdateProject:
             data,
             project,
             resolve={
-                'name': partial(_validate_name, self.projects, current=project, user=self.user)
+                "name": partial(_validate_name, self.projects, current=project, user=self.user)
             },
         )
         _apply_status_fields(data, project, current_terminal=current_terminal)
@@ -179,11 +177,11 @@ class DeleteProject:
     def execute(self, project_id: UUID) -> None:
         project = _get_project(self.projects, project_id, user=self.user)
         if project.is_inbox:
-            raise DomainError('Inbox cannot be deleted.')
+            raise DomainError("Inbox cannot be deleted.")
 
         try:
             self.projects.delete(project)
         except ProjectHasTimeEntries as error:
             raise DomainError(
-                'Project cannot be deleted because some of its tasks have time entries.'
+                "Project cannot be deleted because some of its tasks have time entries."
             ) from error

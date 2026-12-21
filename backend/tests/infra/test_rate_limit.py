@@ -32,14 +32,14 @@ def _redis() -> RateLimiter:
     return RedisRateLimiter(fakeredis.FakeRedis())
 
 
-@pytest.fixture(params=[_in_memory, _redis], ids=['memory', 'redis'])
+@pytest.fixture(params=[_in_memory, _redis], ids=["memory", "redis"])
 def limiter(request: pytest.FixtureRequest) -> RateLimiter:
     factory: Callable[[], RateLimiter] = request.param
     return factory()
 
 
 def test_an_unseen_key_has_no_hits(limiter: RateLimiter) -> None:
-    window = limiter.window('login:1.2.3.4:alice')
+    window = limiter.window("login:1.2.3.4:alice")
 
     assert window.hits == 0
     assert window.seconds_left == 0
@@ -47,56 +47,56 @@ def test_an_unseen_key_has_no_hits(limiter: RateLimiter) -> None:
 
 def test_hits_count_within_the_window_the_first_hit_opens(limiter: RateLimiter) -> None:
     for _ in range(3):
-        limiter.hit('key', window=WINDOW)
+        limiter.hit("key", window=WINDOW)
 
-    window = limiter.window('key')
+    window = limiter.window("key")
     assert window.hits == 3
     assert 0 < window.seconds_left <= 15 * 60
 
 
 def test_a_hit_returns_the_window_it_counted_in(limiter: RateLimiter) -> None:
-    limiter.hit('key', window=WINDOW)
+    limiter.hit("key", window=WINDOW)
 
-    window = limiter.hit('key', window=WINDOW)
+    window = limiter.hit("key", window=WINDOW)
 
     assert window.hits == 2
     assert 0 < window.seconds_left <= 15 * 60
 
 
 def test_keys_are_counted_separately(limiter: RateLimiter) -> None:
-    limiter.hit('one', window=WINDOW)
+    limiter.hit("one", window=WINDOW)
 
-    assert limiter.window('two').hits == 0
+    assert limiter.window("two").hits == 0
 
 
 def test_reset_forgets_a_key(limiter: RateLimiter) -> None:
-    limiter.hit('key', window=WINDOW)
+    limiter.hit("key", window=WINDOW)
 
-    limiter.reset('key')
+    limiter.reset("key")
 
-    assert limiter.window('key').hits == 0
+    assert limiter.window("key").hits == 0
 
 
 def test_in_memory_window_expires_after_its_length() -> None:
     clock = FakeClock()
     limiter = InMemoryRateLimiter(clock=clock)
-    limiter.hit('key', window=WINDOW)
+    limiter.hit("key", window=WINDOW)
 
     clock.now += 15 * 60 - 1
-    assert limiter.window('key') == (1, 1)
+    assert limiter.window("key") == (1, 1)
 
     clock.now += 1
-    assert limiter.window('key').hits == 0
-    limiter.hit('key', window=WINDOW)
-    assert limiter.window('key') == (1, 15 * 60)
+    assert limiter.window("key").hits == 0
+    limiter.hit("key", window=WINDOW)
+    assert limiter.window("key") == (1, 15 * 60)
 
 
 def test_later_hits_do_not_extend_the_window() -> None:
     clock = FakeClock()
     limiter = InMemoryRateLimiter(clock=clock)
-    limiter.hit('key', window=WINDOW)
+    limiter.hit("key", window=WINDOW)
 
     clock.now += 60
-    limiter.hit('key', window=WINDOW)
+    limiter.hit("key", window=WINDOW)
 
-    assert limiter.window('key') == (2, 14 * 60)
+    assert limiter.window("key") == (2, 14 * 60)

@@ -83,7 +83,7 @@ from .content import (
     WalletSeed,
 )
 
-__all__ = ['USERS', 'DatabaseNotEmpty', 'main', 'seed']
+__all__ = ["USERS", "DatabaseNotEmpty", "main", "seed"]
 
 TIME_ENTRY_DAYS = 14
 COUNTER_DAYS = 30
@@ -103,23 +103,23 @@ def ensure_empty(session: Session) -> None:
     counts = {
         name: session.scalar(select(func.count()).select_from(model)) or 0
         for name, model in (
-            ('users', User),
-            ('projects', Project),
-            ('tasks', Task),
-            ('time entries', TimeEntry),
-            ('folders', Folder),
-            ('whiteboards', Whiteboard),
-            ('counters', Counter),
-            ('counter entries', CounterEntry),
-            ('wallets', Wallet),
-            ('transactions', Transaction),
+            ("users", User),
+            ("projects", Project),
+            ("tasks", Task),
+            ("time entries", TimeEntry),
+            ("folders", Folder),
+            ("whiteboards", Whiteboard),
+            ("counters", Counter),
+            ("counter entries", CounterEntry),
+            ("wallets", Wallet),
+            ("transactions", Transaction),
         )
     }
     if any(counts.values()):
-        found = ', '.join(f'{count} {name}' for name, count in counts.items() if count)
+        found = ", ".join(f"{count} {name}" for name, count in counts.items() if count)
         raise DatabaseNotEmpty(
-            f'Database is not empty (found {found}). '
-            'Recreate it (alembic downgrade base && alembic upgrade head) to start over.'
+            f"Database is not empty (found {found}). "
+            "Recreate it (alembic downgrade base && alembic upgrade head) to start over."
         )
 
 
@@ -185,7 +185,7 @@ class _UserSeeder:
             name: TagFactory.create(user=self.user, name=name, color=color)
             for name, color in TAGS.items()
         }
-        self.stats['tags'] += len(self.tags)
+        self.stats["tags"] += len(self.tags)
         tasks: list[Task] = []
         for position, project_seed in enumerate(self._some(PROJECTS, 3, 3), start=1):
             project = ProjectFactory.create(
@@ -196,7 +196,7 @@ class _UserSeeder:
                 project_statuses=list(project_seed.statuses),
                 terminal_status=project_seed.statuses[-1],
             )
-            self.stats['projects'] += 1
+            self.stats["projects"] += 1
             tasks += self._seed_tasks(project, project_seed)
         inbox = ProjectRepository(self.session).get_inbox(user=self.user)
         tasks += self._seed_tasks(inbox, None)
@@ -224,7 +224,7 @@ class _UserSeeder:
                 )
             )
             positions[status] += 1
-            self.stats['tasks'] += 1
+            self.stats["tasks"] += 1
         return tasks
 
     def _seed_time_entries(self, tasks: list[Task]) -> None:
@@ -235,16 +235,14 @@ class _UserSeeder:
         for days in range(TIME_ENTRY_DAYS, 0, -1):
             if self.rng.random() >= 0.8:
                 continue
-            start = self._ago(
-                days=days, hour=WORKDAY_START_HOUR, minutes=self.rng.randint(0, 90)
-            )
+            start = self._ago(days=days, hour=WORKDAY_START_HOUR, minutes=self.rng.randint(0, 90))
             day_end = self._ago(days=days, hour=WORKDAY_END_HOUR)
             for _ in range(self.rng.randint(1, 3)):
                 end = start + timedelta(minutes=self.rng.randint(15, 180))
                 if end > day_end:
                     break
                 TimeEntryFactory.create(task=self.rng.choice(worked_on), start=start, end=end)
-                self.stats['time_entries'] += 1
+                self.stats["time_entries"] += 1
                 start = end + timedelta(minutes=self.rng.randint(10, 60))
 
     def _seed_running_entry(self, tasks: list[Task]) -> None:
@@ -265,28 +263,28 @@ class _UserSeeder:
             task = self.rng.choice(candidates)
             minutes = self.rng.randint(5, 120)
         TimeEntryFactory.create(task=task, start=self.now - timedelta(minutes=minutes), end=None)
-        self.stats['time_entries'] += 1
+        self.stats["time_entries"] += 1
 
     # -- Notatnik ---------------------------------------------------------
 
     def _seed_notatnik(self) -> None:
         folders: dict[str, Folder] = {}
         for path in FOLDERS:
-            parent_path, _, name = path.rpartition('/')
+            parent_path, _, name = path.rpartition("/")
             folders[path] = FolderFactory.create(
                 user=self.user, name=name, parent=folders[parent_path] if parent_path else None
             )
-            self.stats['folders'] += 1
+            self.stats["folders"] += 1
 
         notes: tuple[NoteSeed, ...] = NOTES
         for note in self._some(notes, 2, 4):
             self._create_whiteboard(
                 note.name,
                 Whiteboard.KIND_MARKDOWN,
-                {'markdown': note.markdown},
+                {"markdown": note.markdown},
                 folders.get(note.folder) if note.folder else None,
             )
-            self.stats['notes'] += 1
+            self.stats["notes"] += 1
 
         board: BoardSeed = BOARD
         if self.full or self.rng.random() < 0.5:
@@ -296,7 +294,7 @@ class _UserSeeder:
                 board.content,
                 folders.get(board.folder) if board.folder else None,
             )
-            self.stats['whiteboards'] += 1
+            self.stats["whiteboards"] += 1
 
     def _create_whiteboard(
         self, name: str, kind: str, content: dict[str, object], folder: Folder | None
@@ -320,24 +318,26 @@ class _UserSeeder:
             counter = CounterFactory.create(
                 user=self.user, name=counter_seed.name, color=counter_seed.color
             )
-            self.stats['counters'] += 1
+            self.stats["counters"] += 1
             notes = list(counter_seed.notes)
             for occurred_at in self._counter_moments(counter_seed):
                 CounterEntryFactory.create(
                     counter=counter,
                     value=self.rng.randint(counter_seed.min_value, counter_seed.max_value),
                     occurred_at=occurred_at,
-                    note=notes.pop(0) if notes else '',
+                    note=notes.pop(0) if notes else "",
                 )
-                self.stats['counter_entries'] += 1
+                self.stats["counter_entries"] += 1
             if counter_seed.name == CORRECTION_COUNTER:
                 CounterEntryFactory.create(
                     counter=counter,
                     value=-1,
-                    occurred_at=self._ago(days=self.rng.randint(1, 5), hour=self.rng.randint(8, 16)),
+                    occurred_at=self._ago(
+                        days=self.rng.randint(1, 5), hour=self.rng.randint(8, 16)
+                    ),
                     note=CORRECTION_NOTE,
                 )
-                self.stats['counter_entries'] += 1
+                self.stats["counter_entries"] += 1
 
     def _counter_moments(self, counter_seed: CounterSeed) -> list[datetime]:
         """When the entries happened, oldest first, never in the future."""
@@ -375,14 +375,16 @@ class _UserSeeder:
                     title=item.title,
                     category=categories[item.category],
                     amount=self._amount(item),
-                    date=(self.now - timedelta(days=self.rng.randint(0, TRANSACTION_DAYS - 1))).date(),
+                    date=(
+                        self.now - timedelta(days=self.rng.randint(0, TRANSACTION_DAYS - 1))
+                    ).date(),
                 )
-                self.stats['transactions'] += 1
+                self.stats["transactions"] += 1
 
     def _random_spending(self, balance: Decimal) -> list[SpendingSeed]:
         """10–25 everyday purchases, stopping before they would eat most of the balance."""
         picked: list[SpendingSeed] = []
-        budget = balance * Decimal('0.9')
+        budget = balance * Decimal("0.9")
         for _ in range(self.rng.randint(10, 25)):
             item = self.rng.choice(EVERYDAY_SPENDING)
             if item.max_amount > budget:
@@ -410,7 +412,7 @@ class _UserSeeder:
                 initial_balance=balance,
             )
         )
-        self.stats['wallets'] += 1
+        self.stats["wallets"] += 1
         # The handler dates the opening balance today; move it before the spending.
         opening = self.session.scalar(
             select(Transaction).where(
@@ -434,12 +436,12 @@ def _summary(username: str, stats: Tally[str]) -> str:
 
 
 def main(argv: list[str] | None = None) -> None:
-    parser = argparse.ArgumentParser(description='Seed the development database with demo data.')
+    parser = argparse.ArgumentParser(description="Seed the development database with demo data.")
     parser.add_argument(
-        '--seed',
+        "--seed",
         type=int,
         default=None,
-        help='Fix the random seed, so the demo data is reproducible.',
+        help="Fix the random seed, so the demo data is reproducible.",
     )
     args = parser.parse_args(argv)
 
@@ -458,7 +460,7 @@ def main(argv: list[str] | None = None) -> None:
     finally:
         database.dispose()
 
-    print(f'Log in as {DEMO_USER} / {DEV_PASSWORD} to see the demo account.')
-    print(f'Seeded {len(stats)} users (password for every one: {DEV_PASSWORD}):')
+    print(f"Log in as {DEMO_USER} / {DEV_PASSWORD} to see the demo account.")
+    print(f"Seeded {len(stats)} users (password for every one: {DEV_PASSWORD}):")
     for username, user_stats in stats.items():
         print(_summary(username, user_stats))

@@ -12,30 +12,30 @@ import sqlalchemy as sa
 from alembic import op
 from sqlalchemy.dialects import postgresql
 
-revision: str = '0021'
-down_revision: str | None = '0020'
+revision: str = "0021"
+down_revision: str | None = "0020"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 
 
 def upgrade() -> None:
     op.create_table(
-        'mobile_settings',
-        sa.Column('user_id', sa.Integer(), nullable=False),
+        "mobile_settings",
+        sa.Column("user_id", sa.Integer(), nullable=False),
         sa.Column(
-            'hidden_tabs',
-            sa.JSON().with_variant(postgresql.JSONB(astext_type=sa.Text()), 'postgresql'),
+            "hidden_tabs",
+            sa.JSON().with_variant(postgresql.JSONB(astext_type=sa.Text()), "postgresql"),
             nullable=False,
         ),
         sa.ForeignKeyConstraint(
-            ['user_id'],
-            ['users.id'],
-            name=op.f('fk_mobile_settings_user_id_users'),
-            ondelete='CASCADE',
+            ["user_id"],
+            ["users.id"],
+            name=op.f("fk_mobile_settings_user_id_users"),
+            ondelete="CASCADE",
         ),
-        sa.PrimaryKeyConstraint('user_id', name=op.f('pk_mobile_settings')),
+        sa.PrimaryKeyConstraint("user_id", name=op.f("pk_mobile_settings")),
     )
 
 
 def downgrade() -> None:
-    op.drop_table('mobile_settings')
+    op.drop_table("mobile_settings")

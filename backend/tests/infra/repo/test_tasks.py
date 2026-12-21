@@ -17,15 +17,15 @@ from personal.infra.repo import (
 
 def test_task_listings_are_scoped_to_the_user_and_ordered(session: Session, user: User) -> None:
     projects, tasks = ProjectRepository(session), TaskRepository(session)
-    other = UserRepository(session).create(username='other', password_hash='hash')
-    work = projects.save(Project(user_id=user.id, name='Work'))
-    foreign = projects.save(Project(user_id=other.id, name='Foreign'))
+    other = UserRepository(session).create(username="other", password_hash="hash")
+    work = projects.save(Project(user_id=user.id, name="Work"))
+    foreign = projects.save(Project(user_id=other.id, name="Foreign"))
     inbox = projects.get_inbox(user=user)
-    second = tasks.create(title='2', description='', project=work, status='Todo', position=1)
-    first = tasks.create(title='1', description='', project=work, status='Todo', position=0)
-    done = tasks.create(title='d', description='', project=work, status='Zrobione')
-    in_inbox = tasks.create(title='i', description='', project=inbox, status='Todo')
-    tasks.create(title='x', description='', project=foreign, status='Todo')
+    second = tasks.create(title="2", description="", project=work, status="Todo", position=1)
+    first = tasks.create(title="1", description="", project=work, status="Todo", position=0)
+    done = tasks.create(title="d", description="", project=work, status="Zrobione")
+    in_inbox = tasks.create(title="i", description="", project=inbox, status="Todo")
+    tasks.create(title="x", description="", project=foreign, status="Todo")
 
     assert tasks.list_all(user=user) == [first, in_inbox, second, done]
     assert tasks.list_inbox(user=user) == [in_inbox]
@@ -41,25 +41,23 @@ def _project(session: Session, user: User, name: str, position: int) -> Project:
 
 def _open_task(session: Session, project: Project, title: str, position: int) -> Task:
     return TaskRepository(session).create(
-        title=title, description='', project=project, status='Todo', position=position
+        title=title, description="", project=project, status="Todo", position=position
     )
 
 
 def _done_task(session: Session, project: Project, title: str, position: int) -> Task:
     return TaskRepository(session).create(
-        title=title, description='', project=project, status='Zrobione', position=position
+        title=title, description="", project=project, status="Zrobione", position=position
     )
 
 
-def test_task_reorder_scopes_siblings_to_project_and_status(
-    session: Session, user: User
-) -> None:
-    work = _project(session, user, 'Work', 0)
-    home = _project(session, user, 'Home', 1)
-    open_a = _open_task(session, work, 'A', 0)
-    open_b = _open_task(session, work, 'B', 1)
-    done_a = _done_task(session, work, 'Done', 0)
-    other = _open_task(session, home, 'Other', 0)
+def test_task_reorder_scopes_siblings_to_project_and_status(session: Session, user: User) -> None:
+    work = _project(session, user, "Work", 0)
+    home = _project(session, user, "Home", 1)
+    open_a = _open_task(session, work, "A", 0)
+    open_b = _open_task(session, work, "B", 1)
+    done_a = _done_task(session, work, "Done", 0)
+    other = _open_task(session, home, "Other", 0)
 
     TaskRepository(session).reorder(open_b, index=0)
 
@@ -75,9 +73,9 @@ def test_task_reorder_scopes_siblings_to_project_and_status(
 def test_task_reorder_appends_at_the_end_of_its_scope_when_index_is_none(
     session: Session, user: User
 ) -> None:
-    work = _project(session, user, 'Work', 0)
-    open_a = _open_task(session, work, 'A', 0)
-    open_b = _open_task(session, work, 'B', 1)
+    work = _project(session, user, "Work", 0)
+    open_a = _open_task(session, work, "A", 0)
+    open_b = _open_task(session, work, "B", 1)
 
     TaskRepository(session).reorder(open_a, index=None)
 
@@ -86,14 +84,14 @@ def test_task_reorder_appends_at_the_end_of_its_scope_when_index_is_none(
     assert open_a.position == 1
     assert open_b.position == 0
     listing = [t.title for t in TaskRepository(session).list_for_project(work.id, user=user)]
-    assert listing == ['B', 'A']
+    assert listing == ["B", "A"]
 
 
 def test_task_reorder_clamps_the_index_at_both_ends(session: Session, user: User) -> None:
-    work = _project(session, user, 'Work', 0)
-    open_a = _open_task(session, work, 'A', 0)
-    open_b = _open_task(session, work, 'B', 1)
-    open_c = _open_task(session, work, 'C', 2)
+    work = _project(session, user, "Work", 0)
+    open_a = _open_task(session, work, "A", 0)
+    open_b = _open_task(session, work, "B", 1)
+    open_c = _open_task(session, work, "C", 2)
     tasks = TaskRepository(session)
 
     def positions() -> list[int]:
@@ -111,25 +109,25 @@ def test_task_reorder_clamps_the_index_at_both_ends(session: Session, user: User
 def test_next_position_places_a_new_task_after_the_last_open_one(
     session: Session, user: User
 ) -> None:
-    work = _project(session, user, 'Work', 0)
-    _open_task(session, work, 'A', 0)
-    _done_task(session, work, 'Done B', 5)
-    _done_task(session, work, 'Done C', 6)
+    work = _project(session, user, "Work", 0)
+    _open_task(session, work, "A", 0)
+    _done_task(session, work, "Done B", 5)
+    _done_task(session, work, "Done C", 6)
 
-    assert TaskRepository(session).next_position(project=work, status='Todo') == 1
+    assert TaskRepository(session).next_position(project=work, status="Todo") == 1
 
 
 def test_next_position_is_zero_for_an_empty_project(session: Session, user: User) -> None:
-    work = _project(session, user, 'Work', 0)
+    work = _project(session, user, "Work", 0)
 
-    assert TaskRepository(session).next_position(project=work, status='Todo') == 0
+    assert TaskRepository(session).next_position(project=work, status="Todo") == 0
 
 
 def test_task_counts_its_comments(session: Session, user: User) -> None:
     tasks = TaskRepository(session)
     inbox = ProjectRepository(session).get_inbox(user=user)
-    commented = tasks.create(title='c', description='', project=inbox, status='Todo')
-    quiet = tasks.create(title='q', description='', project=inbox, status='Todo')
+    commented = tasks.create(title="c", description="", project=inbox, status="Todo")
+    quiet = tasks.create(title="q", description="", project=inbox, status="Todo")
     session.add_all(
         [TaskComment(user_id=user.id, task_id=commented.id, body=str(n)) for n in range(2)]
     )

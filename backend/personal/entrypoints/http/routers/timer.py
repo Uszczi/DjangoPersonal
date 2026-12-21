@@ -12,7 +12,7 @@ from personal.core.work.contracts import (
 from personal.entrypoints.http.deps import CurrentUser, TaskRepositoryDep, TimeEntryRepositoryDep
 from personal.infra.models import TimeEntry as TimeEntryModel
 
-router = APIRouter(tags=['personal'])
+router = APIRouter(tags=["personal"])
 
 
 def _state(entry: TimeEntryModel | None) -> TimerResponse:
@@ -23,7 +23,7 @@ def _state(entry: TimeEntryModel | None) -> TimerResponse:
     )
 
 
-@router.post('/timer/start/', operation_id='timer_start')
+@router.post("/timer/start/", operation_id="timer_start")
 def start_timer(
     payload: TimerStartRequest,
     user: CurrentUser,
@@ -34,12 +34,12 @@ def start_timer(
     return _state(handler.execute(payload))
 
 
-@router.get('/timer/', operation_id='timer_retrieve')
+@router.get("/timer/", operation_id="timer_retrieve")
 def get_timer(user: CurrentUser, time_entries: TimeEntryRepositoryDep) -> TimerResponse:
     return _state(handlers.GetRunningEntry(time_entries, user).execute())
 
 
-@router.post('/timer/stop/', operation_id='timer_stop')
+@router.post("/timer/stop/", operation_id="timer_stop")
 def stop_timer(
     user: CurrentUser,
     time_entries: TimeEntryRepositoryDep,

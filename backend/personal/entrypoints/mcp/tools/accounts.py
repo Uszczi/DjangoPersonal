@@ -26,7 +26,7 @@ def register_user(username: str, password: str, password_confirm: str) -> dict[s
             wiring.password_policy(),
             runtime.tokens,
         )
-        return handler.execute(payload).model_dump(mode='json')
+        return handler.execute(payload).model_dump(mode="json")
 
 
 @tool
@@ -41,7 +41,7 @@ def login_user(ctx: ToolContext, username: str, password: str) -> dict[str, Any]
             runtime.limiter,
             client=client_address(ctx),
         )
-        return handler.execute(payload).model_dump(mode='json')
+        return handler.execute(payload).model_dump(mode="json")
 
 
 @tool
@@ -49,7 +49,7 @@ def refresh_access_token(refresh: str) -> dict[str, Any]:
     """Exchange a refresh token for a new access token."""
     payload = RefreshRequest(refresh=refresh)
     result = accounts_handlers.RefreshAccessToken(runtime.tokens).execute(payload)
-    return result.model_dump(mode='json')
+    return result.model_dump(mode="json")
 
 
 @tool

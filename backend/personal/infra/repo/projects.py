@@ -48,9 +48,7 @@ class ProjectRepository:
         )
         return self.session.scalars(query).one()
 
-    def name_taken(
-        self, name_key: str, *, user: User, exclude: ProjectModel | None = None
-    ) -> bool:
+    def name_taken(self, name_key: str, *, user: User, exclude: ProjectModel | None = None) -> bool:
         duplicates = exists().where(
             ProjectModel.normalized_name == name_key, ProjectModel.user_id == user.id
         )
@@ -76,7 +74,7 @@ class ProjectRepository:
             update(TaskModel)
             .where(TaskModel.project_id == project.id, TaskModel.status.not_in(valid_statuses))
             .values(status=fallback)
-            .execution_options(synchronize_session='fetch')
+            .execution_options(synchronize_session="fetch")
         )
         return int(result.rowcount)  # type: ignore[attr-defined]
 

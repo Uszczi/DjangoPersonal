@@ -27,7 +27,7 @@ def list_folders(ctx: ToolContext) -> list[dict[str, Any]]:
 @tool
 def create_folder(ctx: ToolContext, name: str, parent_id: UUID | None = None) -> dict[str, Any]:
     """Create a Folder, inside ``parent_id`` or at the top level."""
-    payload = FolderRequest.model_validate({'name': name, 'parent_id': parent_id})
+    payload = FolderRequest.model_validate({"name": name, "parent_id": parent_id})
     with unit_of_work(ctx) as (session, user):
         handler = whiteboard_handlers.CreateFolder(wiring.folder_repository(session), user)
         return folder(handler.execute(payload))
@@ -44,7 +44,7 @@ def update_folder(
     """Rename a Folder or move it into ``parent_id`` (or to the top level)."""
     fields = provided(name=name, parent_id=parent_id)
     if move_to_top_level:
-        fields['parent_id'] = None
+        fields["parent_id"] = None
     payload = PatchedFolderRequest.model_validate(fields)
     with unit_of_work(ctx) as (session, user):
         handler = whiteboard_handlers.UpdateFolder(wiring.folder_repository(session), user)
@@ -56,7 +56,7 @@ def delete_folder(ctx: ToolContext, folder_id: UUID) -> str:
     """Delete a Folder with its subfolders and every whiteboard and Notatka in them."""
     with unit_of_work(ctx) as (session, user):
         whiteboard_handlers.DeleteFolder(wiring.folder_repository(session), user).execute(folder_id)
-        return 'deleted'
+        return "deleted"
 
 
 @tool
@@ -77,7 +77,8 @@ def search_notatnik(ctx: ToolContext, query: str) -> list[dict[str, Any]]:
     returned — use ``get_whiteboard`` for the whole text."""
     with unit_of_work(ctx) as (session, user):
         handler = whiteboard_handlers.SearchWhiteboards(wiring.whiteboard_repository(session), user)
-        return [result.model_dump(mode='json') for result in handler.execute(query)]
+        return [result.model_dump(mode="json") for result in handler.execute(query)]
+
 
 @tool
 def get_whiteboard(ctx: ToolContext, whiteboard_id: UUID) -> dict[str, Any]:
@@ -91,15 +92,15 @@ def get_whiteboard(ctx: ToolContext, whiteboard_id: UUID) -> dict[str, Any]:
 def _content(markdown: str | None, content: dict[str, Any] | None) -> dict[str, Any] | None:
     """``markdown`` is shorthand for a Notatka's ``{"markdown": ...}`` content."""
     if markdown is not None and content is not None:
-        raise ValueError('Pass either markdown or content, not both.')
-    return {'markdown': markdown} if markdown is not None else content
+        raise ValueError("Pass either markdown or content, not both.")
+    return {"markdown": markdown} if markdown is not None else content
 
 
 @tool
 def create_whiteboard(
     ctx: ToolContext,
     name: str | None = None,
-    kind: str = 'whiteboard',
+    kind: str = "whiteboard",
     markdown: str | None = None,
     content: dict[str, Any] | None = None,
     folder_id: UUID | None = None,
@@ -108,8 +109,8 @@ def create_whiteboard(
     in ``markdown``. ``content`` is the raw document, for whiteboards."""
     payload = WhiteboardRequest.model_validate(
         {
-            'kind': kind,
-            'folder_id': folder_id,
+            "kind": kind,
+            "folder_id": folder_id,
             **provided(name=name, content=_content(markdown, content)),
         }
     )
@@ -134,7 +135,7 @@ def update_whiteboard(
     Notatka's text; ``remove_from_folder`` moves it to the top level."""
     fields = provided(name=name, content=_content(markdown, content), folder_id=folder_id)
     if remove_from_folder:
-        fields['folder_id'] = None
+        fields["folder_id"] = None
     payload = PatchedWhiteboardRequest.model_validate(fields)
     with unit_of_work(ctx) as (session, user):
         handler = whiteboard_handlers.UpdateWhiteboard(
@@ -149,4 +150,4 @@ def delete_whiteboard(ctx: ToolContext, whiteboard_id: UUID) -> str:
     with unit_of_work(ctx) as (session, user):
         handler = whiteboard_handlers.DeleteWhiteboard(wiring.whiteboard_repository(session), user)
         handler.execute(whiteboard_id)
-        return 'deleted'
+        return "deleted"

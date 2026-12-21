@@ -34,10 +34,14 @@ class TaskRepository:
         return list(self.session.scalars(self._owned_by(user)))
 
     def list_inbox(self, *, user: User) -> list[TaskModel]:
-        return list(self.session.scalars(self._owned_by(user).where(ProjectModel.is_inbox.is_(True))))
+        return list(
+            self.session.scalars(self._owned_by(user).where(ProjectModel.is_inbox.is_(True)))
+        )
 
     def list_for_project(self, project_id: UUID, *, user: User) -> list[TaskModel]:
-        return list(self.session.scalars(self._owned_by(user).where(TaskModel.project_id == project_id)))
+        return list(
+            self.session.scalars(self._owned_by(user).where(TaskModel.project_id == project_id))
+        )
 
     def find(self, task_id: UUID, *, user: User) -> TaskModel | None:
         return self.session.scalars(self._owned_by(user).where(TaskModel.id == task_id)).first()
