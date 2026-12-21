@@ -25,8 +25,7 @@ from personal.entrypoints.http.errors import register_fastapi_error_handlers
 from personal.entrypoints.http.idempotency import IdempotencyMiddleware
 from personal.entrypoints.http.metrics import BUILD_INFO
 from personal.entrypoints.http.routers import router as api_router
-from personal.infra import tracing
-from personal.infra import schema
+from personal.infra import schema, tracing
 from personal.infra.db import Database
 from personal.log_config import configure_logging
 from personal.settings import Settings

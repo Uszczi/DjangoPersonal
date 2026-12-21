@@ -18,9 +18,9 @@ from personal.core.expenses.contracts import (
 from personal.core.expenses.handlers import TransactionPage
 from personal.core.whiteboard.contracts import FolderResponse, WhiteboardResponse
 from personal.core.work.contracts import (
-    TaskCommentResponse,
     ProjectResponse,
     TagResponse,
+    TaskCommentResponse,
     TaskResponse,
     TimeEntryResponse,
     TimerResponse,

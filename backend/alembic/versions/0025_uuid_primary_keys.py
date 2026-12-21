@@ -20,10 +20,9 @@ from typing import Any
 from uuid import UUID, uuid7
 
 import sqlalchemy as sa
+from alembic import op
 from pgvector.sqlalchemy import VECTOR
 from sqlalchemy.dialects import postgresql
-
-from alembic import op
 
 revision: str = '0025'
 down_revision: str | None = '0024'

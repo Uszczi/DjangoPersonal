@@ -35,6 +35,7 @@ dev = [
     "pytest>=9.1.1",
     "pytest-xdist>=3.8.0",
     "pyyaml>=6.0.3",
+    "ruff>=0.17.8",
 ]
 
 [tool.pytest.ini_options]
@@ -53,3 +54,18 @@ show_error_codes = true
 [[tool.mypy.overrides]]
 module = ["personal.infra.factories"]
 disallow_untyped_calls = false
+
+[tool.ruff]
+target-version = "py314"
+line-length = 100
+
+# Lint only: pyflakes (unused and duplicate imports, undefined names) and import
+# order. No `ruff format`: the code mixes quote styles on purpose (see AGENTS.md).
+[tool.ruff.lint]
+select = ["F", "I"]
+
+[tool.ruff.lint.isort]
+# backend/alembic/ is the migrations folder, not the package, so ruff would
+# otherwise take `alembic` for first-party code.
+known-third-party = ["alembic"]
+known-first-party = ["personal", "tests"]

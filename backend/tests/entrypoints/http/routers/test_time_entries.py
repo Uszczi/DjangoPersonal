@@ -120,7 +120,7 @@ def test_manual_entry_rejects_out_of_range_duration(post_json: Any, fixed_clock:
 
 
 def test_time_entry_endpoints_reject_unknown_tasks(post_json: Any, fixed_clock: Any) -> None:
-    task = create_task(post_json)
+    create_task(post_json)
 
     manual = post_json(
         '/api/v1/time-entries/',

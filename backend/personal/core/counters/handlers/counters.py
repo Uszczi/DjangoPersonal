@@ -3,8 +3,8 @@ from uuid import UUID
 
 from personal.core.counters.recency import recency
 from personal.core.shared.errors import NotFound
-from personal.core.work import clock
 from personal.core.shared.patch import apply_provided
+from personal.core.work import clock
 from personal.infra.models import Counter as CounterModel
 from personal.infra.models import CounterEntry as CounterEntryModel
 from personal.infra.models import User

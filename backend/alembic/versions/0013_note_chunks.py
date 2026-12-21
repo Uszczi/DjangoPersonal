@@ -7,9 +7,8 @@ Revises: 0012
 from collections.abc import Sequence
 
 import sqlalchemy as sa
-from pgvector.sqlalchemy import VECTOR
-
 from alembic import op
+from pgvector.sqlalchemy import VECTOR
 
 revision: str = '0013'
 down_revision: str | None = '0012'

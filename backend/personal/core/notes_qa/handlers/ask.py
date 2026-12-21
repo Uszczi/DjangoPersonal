@@ -1,6 +1,6 @@
 import re
 
-from personal.core.notes_qa.contracts import AskNotesRequest, NoteSource, NotesAnswer
+from personal.core.notes_qa.contracts import AskNotesRequest, NotesAnswer, NoteSource
 from personal.core.notes_qa.handlers.index import IndexNote
 from personal.core.notes_qa.ports import AnswerGenerator, Embedder
 from personal.core.notes_qa.prompt import NOT_FOUND, SYSTEM, Source, build_prompt

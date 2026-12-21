@@ -10,6 +10,7 @@ from personal.infra.rules import DEFAULT_WALLET_COLOR, normalize_wallet_name
 from .icons import IconName
 from .transactions import Amount
 
+
 class _WalletPayload(BaseModel):
     """Name and balance rules shared by the create and the partial payloads.
 

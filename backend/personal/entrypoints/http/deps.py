@@ -26,6 +26,8 @@ from personal.core.notes_qa.ports import AnswerGenerator, Embedder
 from personal.infra.db import Database
 from personal.infra.models import User
 from personal.infra.repo import (
+    AttemptRepository,
+    BibliographyItemRepository,
     CategoryRepository,
     CommentAttachmentRepository,
     CounterEntryRepository,
@@ -33,11 +35,9 @@ from personal.infra.repo import (
     FolderRepository,
     MobileSettingsRepository,
     NoteChunkRepository,
-    AttemptRepository,
-    BibliographyItemRepository,
     ProjectRepository,
-    TaskCommentRepository,
     TagRepository,
+    TaskCommentRepository,
     TaskRepository,
     TimeEntryRepository,
     TransactionRepository,

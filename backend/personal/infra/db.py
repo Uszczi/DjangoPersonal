@@ -19,7 +19,6 @@ from sqlalchemy.orm import Session, sessionmaker
 from personal.infra.tracing import instrument_engine
 from personal.settings import Settings
 
-
 #: How long a SQLite writer waits for another one to finish before failing.
 SQLITE_BUSY_TIMEOUT_MS = 5000
 

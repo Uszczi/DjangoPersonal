@@ -7,7 +7,7 @@ from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
 from pydantic import AnyUrl
 
-from personal.entrypoints.mcp import oauth, runtime
+from personal.entrypoints.mcp import runtime
 from personal.entrypoints.mcp.asgi import create_app
 from personal.entrypoints.mcp.clients import InMemoryClientStore
 from personal.infra.db import Database

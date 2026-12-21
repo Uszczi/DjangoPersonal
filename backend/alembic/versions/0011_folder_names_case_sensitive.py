@@ -13,9 +13,8 @@ import re
 from collections.abc import Sequence
 
 import sqlalchemy as sa
-from alembic.operations import BatchOperations
-
 from alembic import op
+from alembic.operations import BatchOperations
 
 revision: str = '0011'
 down_revision: str | None = '0010'

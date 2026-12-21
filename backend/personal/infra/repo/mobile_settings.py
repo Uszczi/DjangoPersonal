@@ -2,8 +2,8 @@ from sqlalchemy import select
 from sqlalchemy.dialects import postgresql, sqlite
 from sqlalchemy.orm import Session
 
-from personal.infra.models import User
 from personal.infra.models import MobileSettings as MobileSettingsModel
+from personal.infra.models import User
 from personal.infra.models.mobile_settings import default_hidden_tabs
 
 

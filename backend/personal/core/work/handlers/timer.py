@@ -22,7 +22,6 @@ from personal.infra.repo.errors import DuplicateTimeEntryId
 
 from .tasks import _resolve_task
 
-
 #: How long a client may hold a Start or Stop before sending it: a phone
 #: offline for up to a week still records the time it meant.
 MAX_DELAY = timedelta(days=7)
