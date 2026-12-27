@@ -60,10 +60,9 @@ class EventLogRepository:
     def claim_undispatched(self, *, limit: int) -> list[DomainEventModel]:
         """The oldest events not yet handed on, across all users, at most ``limit``.
 
-        On Postgres the rows stay locked until the transaction ends and rows
-        another relay holds are skipped (``FOR UPDATE SKIP LOCKED``), so two
-        relays never claim the same event. SQLite has no row locks: its
-        ``BEGIN IMMEDIATE`` write lock already lets only one relay in at a time.
+        The rows stay locked until the transaction ends and rows another relay
+        holds are skipped (``FOR UPDATE SKIP LOCKED``), so two relays never
+        claim the same event.
         The ``dispatched_at IS NULL`` condition matches the partial index
         ``ix_domain_events_undispatched``, which is why the planner can use it.
         """

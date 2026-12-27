@@ -1,6 +1,6 @@
 from uuid import UUID
 
-from sqlalchemy import JSON, ForeignKey
+from sqlalchemy import ForeignKey
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -30,9 +30,7 @@ class MobileSettings(Base):
     )
     #: The bottom-bar tabs the account has hidden; every other tab is visible.
     #: The clients pin ``account`` themselves — the server never enforces it.
-    hidden_tabs: Mapped[list[str]] = mapped_column(
-        JSON().with_variant(JSONB(), "postgresql"), default=default_hidden_tabs
-    )
+    hidden_tabs: Mapped[list[str]] = mapped_column(JSONB(), default=default_hidden_tabs)
 
     user: Mapped[User] = relationship()
 

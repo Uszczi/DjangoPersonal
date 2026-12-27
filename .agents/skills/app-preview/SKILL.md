@@ -5,7 +5,7 @@ description: Run DjangoPersonal's web app in an isolated copy and screenshot its
 
 # App preview
 
-An isolated copy of the web app runs beside the user's own dev servers: API on :8010, Vite on :5180, its own SQLite database in `.proto/` seeded with demo data. Both servers reload on code changes, so edit, then screenshot again; no restart needed.
+An isolated copy of the web app runs beside the user's own dev servers: API on :8010, Vite on :5180, its own database (`djangopersonal_proto` on the development Postgres, `scripts/pg.sh dev`) seeded with demo data. Both servers reload on code changes, so edit, then screenshot again; no restart needed.
 
 ## Run
 
@@ -42,6 +42,6 @@ Lines starting with `!` under a screenshot are browser console errors/warnings a
 ## Notes
 
 - Routes are the files in `frontend/src/routes/` (`/`, `/tasks`, `/projects`, `/timer`, `/whiteboard`, `/expenses`, `/counters`, `/bibliography`, `/user`).
-- Data you create while prototyping stays in `.proto/db.sqlite3`; `just proto-reset` for a clean slate.
+- Data you create while prototyping stays in the `djangopersonal_proto` database; `just proto-reset` drops it for a clean slate.
 - Only the web client; `--viewport mobile` shows the web's narrow layout. For the Expo app use the `mobile-preview` skill.
 - `.proto/` is gitignored. Share a screenshot with the user by its absolute path.

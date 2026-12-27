@@ -2,7 +2,7 @@ from datetime import datetime
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import JSON, ForeignKey, Index, String, text
+from sqlalchemy import ForeignKey, Index, String, text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -29,7 +29,6 @@ class DomainEvent(Base):
         Index(
             "ix_domain_events_undispatched",
             "occurred_at",
-            sqlite_where=text("dispatched_at IS NULL"),
             postgresql_where=text("dispatched_at IS NULL"),
         ),
         Index("ix_domain_events_aggregate", "aggregate_type", "aggregate_id"),
@@ -40,7 +39,7 @@ class DomainEvent(Base):
     aggregate_id: Mapped[UUID]
     aggregate_type: Mapped[str] = mapped_column(String(length=50))
     user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
-    payload: Mapped[dict[str, Any]] = mapped_column(JSON().with_variant(JSONB(), "postgresql"))
+    payload: Mapped[dict[str, Any]] = mapped_column(JSONB())
 
     occurred_at: Mapped[datetime] = mapped_column(UTCDateTime)
     dispatched_at: Mapped[datetime | None] = mapped_column(UTCDateTime)

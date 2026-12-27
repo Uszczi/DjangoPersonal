@@ -55,12 +55,13 @@ class Settings(BaseSettings):
         validation_alias="ALLOWED_HOSTS",
     )
 
-    postgres_host: str | None = Field(default=None, validation_alias="POSTGRES_HOST")
-    postgres_port: int = Field(default=5432, validation_alias="POSTGRES_PORT")
+    # The defaults are the development server ``just db`` starts (``scripts/pg.sh dev``);
+    # Docker Compose sets every one of them for the deployed services.
+    postgres_host: str = Field(default="127.0.0.1", validation_alias="POSTGRES_HOST")
+    postgres_port: int = Field(default=5433, validation_alias="POSTGRES_PORT")
     postgres_db: str = Field(default="djangopersonal_db", validation_alias="POSTGRES_DB")
     postgres_user: str = Field(default="app_user", validation_alias="POSTGRES_USER")
     postgres_password: str = Field(default="supersecret", validation_alias="POSTGRES_PASSWORD")
-    sqlite_path: Path = Field(default=BASE_DIR / "db.sqlite3", validation_alias="SQLITE_PATH")
 
     #: Shared state such as the login rate limits (``redis://host:6379/0``).
     #: Unset, each process counts in its own memory.
@@ -103,22 +104,15 @@ class Settings(BaseSettings):
     refresh_token_lifetime: timedelta = timedelta(days=14)
 
     @property
-    def uses_postgres(self) -> bool:
-        return bool(self.postgres_host)
-
-    @property
     def database_url(self) -> URL:
-        """Postgres when ``POSTGRES_HOST`` is set, the local SQLite file otherwise."""
-        if self.postgres_host:
-            return URL.create(
-                "postgresql+psycopg",
-                username=self.postgres_user,
-                password=self.postgres_password,
-                host=self.postgres_host,
-                port=self.postgres_port,
-                database=self.postgres_db,
-            )
-        return URL.create("sqlite+pysqlite", database=str(self.sqlite_path))
+        return URL.create(
+            "postgresql+psycopg",
+            username=self.postgres_user,
+            password=self.postgres_password,
+            host=self.postgres_host,
+            port=self.postgres_port,
+            database=self.postgres_db,
+        )
 
     @property
     def trusted_hosts(self) -> list[str]:

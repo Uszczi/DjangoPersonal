@@ -19,7 +19,7 @@ class FolderRepository:
     def list_all(self, *, user: User) -> list[FolderModel]:
         """Every folder for ``user``, by name character by character (so case matters).
 
-        Sorted here, not in SQL: Postgres collations ignore case and SQLite's don't,
+        Sorted here, not in SQL: Postgres collations ignore case,
         and the frontend keeps the same order after its own edits.
         """
         query = select(FolderModel).where(FolderModel.user_id == user.id)

@@ -46,7 +46,7 @@ def test_a_failed_request_is_rolled_back(probe_client: ApiClient, probe_app: Fas
 
 
 def test_the_commit_happens_before_the_response(probe_client: ApiClient) -> None:
-    """A commit that fails (here: SQLite enforcing a deferred FK) is not a 2xx."""
+    """A commit that fails (here: a deferred foreign key checked at commit) is not a 2xx."""
     response = probe_client.post(f"{PROBE_PREFIX}/orphans/")
 
     assert response.status_code == HTTPStatus.INTERNAL_SERVER_ERROR

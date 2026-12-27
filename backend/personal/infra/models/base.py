@@ -32,8 +32,9 @@ def new_id() -> UUID:
 class UTCDateTime(TypeDecorator[datetime]):
     """Timezone-aware datetimes, always handed back in UTC.
 
-    Postgres stores ``timestamptz``; SQLite has no time zones and returns naive
-    values, which are UTC because that is all this type ever writes.
+    Postgres stores ``timestamptz`` and hands it back in the connection's time
+    zone; it is converted to UTC, so every value the models carry compares and
+    serializes the same way.
     """
 
     impl = DateTime(timezone=True)
@@ -47,9 +48,9 @@ class UTCDateTime(TypeDecorator[datetime]):
         return value.astimezone(UTC)
 
     def process_result_value(self, value: datetime | None, dialect: Any) -> datetime | None:
-        if value is not None and value.tzinfo is None:
-            return value.replace(tzinfo=UTC)
-        return value
+        if value is None:
+            return None
+        return value.astimezone(UTC)
 
 
 class Base(DeclarativeBase):

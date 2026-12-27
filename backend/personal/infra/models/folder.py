@@ -26,7 +26,6 @@ class Folder(Base):
             "user_id",
             "name",
             unique=True,
-            sqlite_where=text("parent_id IS NULL"),
             postgresql_where=text("parent_id IS NULL"),
         ),
         Index(
@@ -34,7 +33,6 @@ class Folder(Base):
             "parent_id",
             "name",
             unique=True,
-            sqlite_where=text("parent_id IS NOT NULL"),
             postgresql_where=text("parent_id IS NOT NULL"),
         ),
     )

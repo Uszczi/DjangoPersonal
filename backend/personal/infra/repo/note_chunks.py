@@ -1,9 +1,8 @@
 import math
 from dataclasses import dataclass
 
-import numpy as np
 from pgvector.sqlalchemy import VECTOR
-from sqlalchemy import ColumnElement, Float, bindparam, delete, select
+from sqlalchemy import Float, bindparam, delete, select
 from sqlalchemy.orm import Session
 
 from personal.infra.models import NoteChunk as NoteChunkModel
@@ -20,9 +19,7 @@ class ScoredChunk:
 class NoteChunkRepository:
     """Every database access answering questions about Notatki needs.
 
-    :meth:`search` ranks in the database on Postgres (pgvector), so only the ``k`` best
-    chunks leave it. SQLite (local dev, tests) has no vectors: there it loads the user's
-    chunks and computes the same cosine in numpy.
+    :meth:`search` ranks in the database (pgvector), so only the ``k`` best chunks leave it.
     """
 
     def __init__(self, session: Session) -> None:
@@ -76,14 +73,6 @@ class NoteChunkRepository:
         """
         if not any(vector):
             return []
-        mine = (NoteChunkModel.user_id == user.id, NoteChunkModel.embedding_model == model)
-        if self.session.get_bind().dialect.name == "postgresql":
-            return self._search_in_postgres(mine, vector, k)
-        return self._search_in_memory(mine, vector, k)
-
-    def _search_in_postgres(
-        self, mine: tuple[ColumnElement[bool], ...], vector: list[float], k: int
-    ) -> list[ScoredChunk]:
         # ``<=>`` is the cosine distance, 1 - cosine; NaN for a zero chunk vector, which
         # sorts last. Filtering by model first matters: vectors of different dimensions
         # make the operator fail.
@@ -91,26 +80,10 @@ class NoteChunkRepository:
         distance = NoteChunkModel.embedding.op("<=>", return_type=Float)(query)
         rows = self.session.execute(
             select(NoteChunkModel, distance)
-            .where(*mine)
+            .where(NoteChunkModel.user_id == user.id, NoteChunkModel.embedding_model == model)
             .order_by(distance, NoteChunkModel.id)
             .limit(k)
         )
         return [
             ScoredChunk(chunk=chunk, score=0.0 if math.isnan(d) else 1.0 - d) for chunk, d in rows
         ]
-
-    def _search_in_memory(
-        self, mine: tuple[ColumnElement[bool], ...], vector: list[float], k: int
-    ) -> list[ScoredChunk]:
-        candidates = list(
-            self.session.scalars(select(NoteChunkModel).where(*mine).order_by(NoteChunkModel.id))
-        )
-        if not candidates:
-            return []
-        query_vector = np.asarray(vector, dtype=np.float64)
-        matrix = np.asarray([chunk.embedding for chunk in candidates], dtype=np.float64)
-        norms = np.linalg.norm(matrix, axis=1)
-        norms[norms == 0] = np.inf
-        scores = matrix @ query_vector / (norms * np.linalg.norm(query_vector))
-        best = np.argsort(-scores, kind="stable")[:k]
-        return [ScoredChunk(chunk=candidates[i], score=float(scores[i])) for i in best]

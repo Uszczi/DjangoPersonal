@@ -62,8 +62,8 @@ class SuggestTimeEntryTitles:
     def execute(
         self, search: str = "", limit: int = DEFAULT_TITLE_SUGGESTIONS
     ) -> Sequence[tuple[str, datetime]]:
-        # The database's case folding is ASCII-only on SQLite, so match here;
-        # one user's distinct titles are few.
+        # Matched here with Unicode case folding (``casefold``: "Straße" finds
+        # "STRASSE"), which SQL's ``lower`` lacks; one user's distinct titles are few.
         needle = search.strip().casefold()
         titles = self.time_entries.titles(user=self.user)
         if needle:

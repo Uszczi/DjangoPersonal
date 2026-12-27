@@ -9,8 +9,22 @@ install:
     npm install
     cd backend && uv sync
 
+# Start the development Postgres (127.0.0.1:5433, data in the
+# djangopersonal-dev-db volume); Settings' defaults point at it.
+db:
+    ./scripts/pg.sh dev
+
+# Delete the development database with all its data (`just migrate` recreates the schema).
+db-reset:
+    docker rm -f djangopersonal-dev-db
+    docker volume rm djangopersonal-dev-db
+
+# Start the test Postgres (127.0.0.1:5434, in tmpfs); pytest also starts it on demand.
+test-db:
+    ./scripts/pg.sh test
+
 # Run the API (FastAPI) on port 8000 with auto-reload. Every server recipe
-# applies pending migrations first, so the database never lags the code.
+# applies pending migrations first (starting the database), so it never lags the code.
 backend: migrate
     cd backend && uv run uvicorn --factory personal.entrypoints.http.app:create_served_app --reload --port 8000
 
@@ -44,15 +58,15 @@ createsuperuser username *flags:
     cd backend && uv run python -m personal.entrypoints.admin.create_superuser {{username}} {{flags}}
 
 # Create an Alembic revision from model changes, e.g. `just makemigrations "add due dates"`.
-makemigrations message:
+makemigrations message: migrate
     cd backend && uv run alembic revision --autogenerate -m "{{message}}"
 
 # Apply pending Alembic migrations to the database.
-migrate:
+migrate: db
     cd backend && uv run alembic upgrade head
 
 # Seed the dev database with demo data (refuses if the database is not empty).
-seed:
+seed: migrate
     cd backend && uv run python -m personal.entrypoints.seed_dev
 
 # Generate the OpenAPI schema and the TypeScript API client (into packages/shared).
@@ -131,7 +145,8 @@ mobile-apk-local:
 
 # --- Prototyping (isolated app copy + screenshots) ---------------------------
 
-# Start an isolated web app (API :8010, Vite :5180, own seeded SQLite in .proto/).
+# Start an isolated web app (API :8010, Vite :5180, its own seeded database
+# djangopersonal_proto on the development Postgres).
 proto-up:
     ./scripts/proto.sh up
 
@@ -285,7 +300,7 @@ local-createsuperuser username:
 
 # Seed the local stack's database with demo data (refuses if it is not empty).
 # The image has no dev dependencies, so the throwaway container installs factory-boy first.
-local-seed:
+local-seed: migrate
     {{compose-local}} run --rm app sh -c "uv pip install --quiet factory-boy==3.3.3 && python -m personal.entrypoints.seed_dev"
 
 # Wipe the local stack including volumes (destroys the database).

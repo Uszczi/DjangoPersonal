@@ -1,8 +1,6 @@
 """The schema revisions the API reports at startup."""
 
-from pathlib import Path
-
-from sqlalchemy import create_engine
+from sqlalchemy import URL, create_engine
 
 from personal.infra import schema
 
@@ -13,7 +11,8 @@ def test_the_code_revision_is_the_newest_migration() -> None:
     assert schema.code_revision() == newest
 
 
-def test_an_unmigrated_database_has_no_revision(tmp_path: Path) -> None:
-    engine = create_engine(f"sqlite:///{tmp_path / 'empty.sqlite3'}")
+def test_an_unmigrated_database_has_no_revision(empty_database_url: URL) -> None:
+    engine = create_engine(empty_database_url)
 
     assert schema.database_revision(engine) == schema.UNKNOWN
+    engine.dispose()
