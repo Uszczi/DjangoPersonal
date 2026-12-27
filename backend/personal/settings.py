@@ -75,6 +75,14 @@ class Settings(BaseSettings):
         default=None, validation_alias="OTEL_EXPORTER_OTLP_ENDPOINT"
     )
 
+    #: Temporal frontend (``host:port``) for the event relay and the delivery
+    #: worker. Unset means off: Domain events are still recorded and simply
+    #: wait in the event log, so local development and the tests need no
+    #: Temporal server.
+    temporal_address: str | None = Field(default=None, validation_alias="TEMPORAL_ADDRESS")
+    temporal_namespace: str = Field(default="default", validation_alias="TEMPORAL_NAMESPACE")
+    temporal_task_queue: str = Field(default="webhooks", validation_alias="TEMPORAL_TASK_QUEUE")
+
     ollama_url: str = Field(default="http://localhost:11434", validation_alias="OLLAMA_URL")
     embedding_model: str = Field(
         default="embeddinggemma-2:270m", validation_alias="EMBEDDING_MODEL"

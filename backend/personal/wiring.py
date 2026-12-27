@@ -12,6 +12,7 @@ implementation: a fake in a unit test, a caching wrapper in production.
 import httpx2
 import redis
 from sqlalchemy.orm import Session
+from temporalio.client import Client as TemporalClient
 
 from personal.core.accounts.ports import (
     InvalidToken,
@@ -178,6 +179,19 @@ def answer_generator(settings: Settings) -> AnswerGenerator:
         base_url=settings.llm_base_url, headers=headers, timeout=settings.llm_timeout_seconds
     )
     return OpenAICompatibleGenerator(client, model=settings.llm_model)
+
+
+class TemporalNotConfigured(RuntimeError):
+    """``TEMPORAL_ADDRESS`` is unset, so nothing can be handed to Temporal."""
+
+
+async def temporal_client(settings: Settings) -> TemporalClient:
+    """A connection to Temporal for the relay and the worker, one per process."""
+    if settings.temporal_address is None:
+        raise TemporalNotConfigured("Set TEMPORAL_ADDRESS to run the relay or the worker.")
+    return await TemporalClient.connect(
+        settings.temporal_address, namespace=settings.temporal_namespace
+    )
 
 
 def authenticate(access_token: str, *, tokens: TokenService, session: Session) -> User:

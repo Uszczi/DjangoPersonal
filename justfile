@@ -27,6 +27,18 @@ mcp: migrate
 admin: migrate
     cd backend && uv run uvicorn --factory personal.entrypoints.admin.app:create_served_app --reload --port 8002
 
+# Run a throwaway Temporal dev server (gRPC on :7233, UI on http://localhost:8233).
+temporal:
+    docker run --rm --name djangopersonal-temporal -p 127.0.0.1:7233:7233 -p 127.0.0.1:8233:8233 temporalio/temporal:latest server start-dev --ip 0.0.0.0
+
+# Run the Temporal worker that delivers Domain events (start `just temporal` first).
+worker: migrate
+    cd backend && TEMPORAL_ADDRESS="${TEMPORAL_ADDRESS:-localhost:7233}" uv run python -m personal.entrypoints.temporal
+
+# Run the relay that hands recorded Domain events to Temporal.
+relay: migrate
+    cd backend && TEMPORAL_ADDRESS="${TEMPORAL_ADDRESS:-localhost:7233}" uv run python -m personal.entrypoints.relay
+
 # Create a staff account for the admin panel, or promote an existing one.
 createsuperuser username *flags:
     cd backend && uv run python -m personal.entrypoints.admin.create_superuser {{username}} {{flags}}
