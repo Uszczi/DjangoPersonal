@@ -23,7 +23,6 @@ from mcp.server.auth.provider import (
     AccessToken,
     AuthorizationCode,
     AuthorizationParams,
-    OAuthAuthorizationServerProvider,
     RefreshToken,
 )
 from mcp.shared.auth import OAuthClientInformationFull, OAuthToken
@@ -58,7 +57,9 @@ class OAuthProvider:
     async def register_client(self, client_info: OAuthClientInformationFull) -> None:
         await anyio.to_thread.run_sync(runtime.clients.add, client_info)
 
-    async def authorize(self, client: OAuthClientInformationFull, params: AuthorizationParams) -> str:
+    async def authorize(
+        self, client: OAuthClientInformationFull, params: AuthorizationParams
+    ) -> str:
         query = urlencode(
             {
                 "client_id": client.client_id,
@@ -266,7 +267,9 @@ def _login_sync(data: dict[str, str], *, client_address: str) -> Response:
             headers={"Retry-After": str(error.retry_after)},
         )
     if user_id is None:
-        return HTMLResponse(_login_page(data, error=_error("Invalid credentials.")), status_code=401)
+        return HTMLResponse(
+            _login_page(data, error=_error("Invalid credentials.")), status_code=401
+        )
 
     code = secrets.token_urlsafe(48)
     _AUTH_CODES[code] = AuthorizationCode(

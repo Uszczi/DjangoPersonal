@@ -11,11 +11,10 @@ Revises: 0009
 from collections.abc import Sequence
 
 import sqlalchemy as sa
-
 from alembic import op
 
-revision: str = '0010'
-down_revision: str | None = '0009'
+revision: str = "0010"
+down_revision: str | None = "0009"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 
@@ -26,11 +25,11 @@ def _unique_names() -> None:
     """Rename duplicates so the unique indexes can be built."""
     connection = op.get_bind()
     boards = sa.table(
-        'whiteboards',
-        sa.column('id', sa.Integer),
-        sa.column('user_id', sa.Integer),
-        sa.column('folder_id', sa.Integer),
-        sa.column('name', sa.String),
+        "whiteboards",
+        sa.column("id", sa.Integer),
+        sa.column("user_id", sa.Integer),
+        sa.column("folder_id", sa.Integer),
+        sa.column("name", sa.String),
     )
     rows = connection.execute(
         sa.select(boards.c.id, boards.c.user_id, boards.c.folder_id, boards.c.name).order_by(
@@ -39,7 +38,7 @@ def _unique_names() -> None:
     ).all()
 
     def clean(name: str | None) -> str:
-        return (name or '').strip() or 'Bez tytułu'
+        return (name or "").strip() or "Bez tytułu"
 
     # Every name already in use stays reserved, so a new number never steals one.
     taken: dict[tuple[int, int | None], set[str]] = {}
@@ -53,7 +52,7 @@ def _unique_names() -> None:
             number = 1
             while candidate in used:
                 number += 1
-                suffix = f' {number}'
+                suffix = f" {number}"
                 candidate = base[: NAME_LENGTH - len(suffix)] + suffix
             used.add(candidate)
         kept.add((user_id, folder_id, candidate))
@@ -65,25 +64,25 @@ def _unique_names() -> None:
 
 def upgrade() -> None:
     _unique_names()
-    with op.batch_alter_table('whiteboards', schema=None) as batch_op:
+    with op.batch_alter_table("whiteboards", schema=None) as batch_op:
         batch_op.create_index(
-            'whiteboard_name_unique_at_top_level',
-            ['user_id', 'name'],
+            "whiteboard_name_unique_at_top_level",
+            ["user_id", "name"],
             unique=True,
-            sqlite_where=sa.text('folder_id IS NULL'),
-            postgresql_where=sa.text('folder_id IS NULL'),
+            sqlite_where=sa.text("folder_id IS NULL"),
+            postgresql_where=sa.text("folder_id IS NULL"),
         )
         batch_op.create_index(
-            'whiteboard_name_unique_per_folder',
-            ['folder_id', 'name'],
+            "whiteboard_name_unique_per_folder",
+            ["folder_id", "name"],
             unique=True,
-            sqlite_where=sa.text('folder_id IS NOT NULL'),
-            postgresql_where=sa.text('folder_id IS NOT NULL'),
+            sqlite_where=sa.text("folder_id IS NOT NULL"),
+            postgresql_where=sa.text("folder_id IS NOT NULL"),
         )
 
 
 def downgrade() -> None:
     # Renamed duplicates keep their new names.
-    with op.batch_alter_table('whiteboards', schema=None) as batch_op:
-        batch_op.drop_index('whiteboard_name_unique_per_folder')
-        batch_op.drop_index('whiteboard_name_unique_at_top_level')
+    with op.batch_alter_table("whiteboards", schema=None) as batch_op:
+        batch_op.drop_index("whiteboard_name_unique_per_folder")
+        batch_op.drop_index("whiteboard_name_unique_at_top_level")

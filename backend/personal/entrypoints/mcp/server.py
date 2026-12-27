@@ -17,4 +17,4 @@ registered.
 from . import tools
 from .instance import mcp
 
-__all__ = ['mcp', 'tools']
+__all__ = ["mcp", "tools"]

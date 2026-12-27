@@ -19,10 +19,10 @@ from personal.entrypoints.http.deps import (
     TaskRepositoryDep,
 )
 
-router = APIRouter(tags=['personal'])
+router = APIRouter(tags=["personal"])
 
 
-@router.get('/task-comments/', operation_id='task_comments_list')
+@router.get("/task-comments/", operation_id="task_comments_list")
 def list_task_comments(
     task: UUID,
     user: CurrentUser,
@@ -34,9 +34,9 @@ def list_task_comments(
 
 
 @router.post(
-    '/task-comments/',
+    "/task-comments/",
     status_code=status.HTTP_201_CREATED,
-    operation_id='task_comments_create',
+    operation_id="task_comments_create",
 )
 def create_task_comment(
     payload: TaskCommentCreateRequest,
@@ -48,7 +48,7 @@ def create_task_comment(
     return TaskCommentResponse.model_validate(comment)
 
 
-@router.patch('/task-comments/{id}/', operation_id='task_comments_partial_update')
+@router.patch("/task-comments/{id}/", operation_id="task_comments_partial_update")
 def update_task_comment(
     id: UUID,
     payload: PatchedTaskCommentRequest,
@@ -60,23 +60,23 @@ def update_task_comment(
 
 
 @router.delete(
-    '/task-comments/{id}/',
+    "/task-comments/{id}/",
     status_code=status.HTTP_204_NO_CONTENT,
     response_class=Response,
-    operation_id='task_comments_destroy',
+    operation_id="task_comments_destroy",
 )
 def delete_task_comment(id: UUID, user: CurrentUser, comments: TaskCommentRepositoryDep) -> None:
     handlers.DeleteTaskComment(comments, user).execute(id)
 
 
 @router.post(
-    '/task-comments/{id}/attachments/',
+    "/task-comments/{id}/attachments/",
     status_code=status.HTTP_201_CREATED,
-    operation_id='task_comments_attachments_create',
+    operation_id="task_comments_attachments_create",
 )
 def add_comment_attachment(
     id: UUID,
-    file: Annotated[UploadFile, File(description='The file, stored exactly as sent.')],
+    file: Annotated[UploadFile, File(description="The file, stored exactly as sent.")],
     user: CurrentUser,
     comments: TaskCommentRepositoryDep,
     attachments: CommentAttachmentRepositoryDep,
@@ -84,19 +84,21 @@ def add_comment_attachment(
     # One byte past the limit is enough for the use case to refuse the file
     # without reading an oversized upload into memory.
     data = file.file.read(MAX_ATTACHMENT_BYTES + 1)
-    upload = NewAttachment(file_name=file.filename or '', content_type=file.content_type, data=data)
+    upload = NewAttachment(file_name=file.filename or "", content_type=file.content_type, data=data)
     attachment = handlers.AddCommentAttachment(comments, attachments, user).execute(id, upload)
     return CommentAttachmentResponse.model_validate(attachment)
 
 
 @router.get(
-    '/comment-attachments/{id}/',
-    operation_id='comment_attachments_retrieve',
+    "/comment-attachments/{id}/",
+    operation_id="comment_attachments_retrieve",
     response_class=Response,
     responses={
         200: {
-            'description': 'The file as it was uploaded.',
-            'content': {'application/octet-stream': {'schema': {'type': 'string', 'format': 'binary'}}},
+            "description": "The file as it was uploaded.",
+            "content": {
+                "application/octet-stream": {"schema": {"type": "string", "format": "binary"}}
+            },
         }
     },
 )
@@ -106,24 +108,24 @@ def download_comment_attachment(
     attachment = handlers.GetCommentAttachment(attachments, user).execute(id)
     # Only pictures may render in place; anything else is a download, so a
     # stored HTML file never runs in the app's origin.
-    disposition = 'inline' if attachment.is_image else 'attachment'
+    disposition = "inline" if attachment.is_image else "attachment"
     return Response(
         content=attachment.data,
         media_type=attachment.content_type,
         headers={
-            'Content-Disposition': f"{disposition}; filename*=UTF-8''{quote(attachment.file_name)}",
-            'X-Content-Type-Options': 'nosniff',
+            "Content-Disposition": f"{disposition}; filename*=UTF-8''{quote(attachment.file_name)}",
+            "X-Content-Type-Options": "nosniff",
             # Attachments never change: a new file is a new attachment.
-            'Cache-Control': 'private, max-age=31536000, immutable',
+            "Cache-Control": "private, max-age=31536000, immutable",
         },
     )
 
 
 @router.delete(
-    '/comment-attachments/{id}/',
+    "/comment-attachments/{id}/",
     status_code=status.HTTP_204_NO_CONTENT,
     response_class=Response,
-    operation_id='comment_attachments_destroy',
+    operation_id="comment_attachments_destroy",
 )
 def delete_comment_attachment(
     id: UUID, user: CurrentUser, attachments: CommentAttachmentRepositoryDep

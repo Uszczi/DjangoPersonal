@@ -30,7 +30,7 @@ def _get_comment(
 ) -> TaskCommentModel:
     comment = repository.find(comment_id, user=user)
     if comment is None:
-        raise NotFound('Comment not found.')
+        raise NotFound("Comment not found.")
     return comment
 
 
@@ -43,7 +43,7 @@ def _get_attachment(
 ) -> CommentAttachmentModel:
     attachment = repository.find(attachment_id, user=user, with_data=with_data)
     if attachment is None:
-        raise NotFound('Attachment not found.')
+        raise NotFound("Attachment not found.")
     return attachment
 
 
@@ -114,11 +114,11 @@ class AddCommentAttachment:
     def execute(self, comment_id: UUID, upload: NewAttachment) -> CommentAttachmentModel:
         comment = _get_comment(self.comments, comment_id, user=self.user)
         if not upload.data:
-            raise DomainError('The file is empty.')
+            raise DomainError("The file is empty.")
         if len(upload.data) > MAX_ATTACHMENT_BYTES:
             raise DomainError(
-                f'The file is larger than {MAX_ATTACHMENT_BYTES // (1024 * 1024)} MB.',
-                code='too_large',
+                f"The file is larger than {MAX_ATTACHMENT_BYTES // (1024 * 1024)} MB.",
+                code="too_large",
                 status=HTTPStatus.REQUEST_ENTITY_TOO_LARGE,
             )
         attachment = CommentAttachmentModel(

@@ -1,13 +1,17 @@
 from functools import partial
 from uuid import UUID
 
+from personal.core.events import log as event_log
+from personal.core.events.contracts import ProjectRef, TaskRef, TaskStatusChanged
 from personal.core.shared.errors import DomainError, NotFound
 from personal.core.shared.patch import apply_provided
+from personal.core.work import clock
 from personal.core.work.contracts import PatchedTaskUpdateRequest, TaskCreateRequest
 from personal.infra.models import Project as ProjectModel
 from personal.infra.models import Task as TaskModel
 from personal.infra.models import User
 from personal.infra.repo import (
+    EventLogRepository,
     ProjectRepository,
     TagRepository,
     TaskHasTimeEntries,
@@ -21,7 +25,7 @@ from .tags import resolve_tags
 def _get_task(repository: TaskRepository, task_id: UUID, *, user: User) -> TaskModel:
     task = repository.find(task_id, user=user)
     if task is None:
-        raise NotFound('Task not found.')
+        raise NotFound("Task not found.")
     return task
 
 
@@ -33,7 +37,7 @@ def _resolve_task(
         return None
     task = repository.find(task_id, user=user)
     if task is None:
-        raise DomainError('Invalid task ID.')
+        raise DomainError("Invalid task ID.")
     return task
 
 
@@ -42,7 +46,7 @@ def _resolve_status(project: ProjectModel, status: str | None) -> str:
     if status is None:
         return project.first_status
     if status not in project.project_statuses:
-        raise DomainError('Invalid status for this project.')
+        raise DomainError("Invalid status for this project.")
     return status
 
 
@@ -124,16 +128,25 @@ class CreateTask:
 
 
 class UpdateTask:
+    """Apply a partial update to a task.
+
+    A move to another status or Project records ``task.status_changed`` in the
+    event log, in the same unit of work as the change: either both commit or
+    neither does.
+    """
+
     def __init__(
         self,
         projects: ProjectRepository,
         tasks: TaskRepository,
         tags: TagRepository,
+        events: EventLogRepository,
         user: User,
     ):
         self.projects = projects
         self.tasks = tasks
         self.tags = tags
+        self.events = events
         self.user = user
 
     def execute(self, task_id: UUID, data: PatchedTaskUpdateRequest) -> TaskModel:
@@ -146,13 +159,13 @@ class UpdateTask:
             data,
             task,
             resolve={
-                'project': partial(_resolve_project, self.projects, user=self.user),
-                'tags': partial(resolve_tags, self.tags, user=self.user),
+                "project": partial(_resolve_project, self.projects, user=self.user),
+                "tags": partial(resolve_tags, self.tags, user=self.user),
             },
         )
 
         if task.status not in task.project.project_statuses:
-            raise DomainError('Invalid status for this project.')
+            raise DomainError("Invalid status for this project.")
 
         provided_position = data.position
         # Compared through the relationship: ``project_id`` only follows a
@@ -166,7 +179,19 @@ class UpdateTask:
         elif provided_position is not None or project_changed or status_changed:
             self.tasks.reorder(task, index=provided_position)
 
-        return self.tasks.save(task)
+        task = self.tasks.save(task)
+        if status_changed or project_changed:
+            # After the save: the mapper events normalize the title on flush,
+            # and the event carries the title as stored.
+            event = TaskStatusChanged(
+                task=TaskRef(id=task.id, title=task.title),
+                project=ProjectRef(id=task.project.id, name=task.project.name),
+                from_status=old_status,
+                to_status=task.status,
+                completed=task.is_done,
+            )
+            event_log.record(self.events, event, user=self.user, at=clock.now())
+        return task
 
 
 class DeleteTask:
@@ -181,6 +206,4 @@ class DeleteTask:
         try:
             self.tasks.delete(task)
         except TaskHasTimeEntries as error:
-            raise DomainError(
-                'A task with recorded time entries cannot be deleted.'
-            ) from error
+            raise DomainError("A task with recorded time entries cannot be deleted.") from error

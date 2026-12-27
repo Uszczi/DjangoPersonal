@@ -25,12 +25,12 @@ def test_a_sign_in_is_traced_with_its_sql_queries(
     make_user: Callable[..., User],
 ) -> None:
     factories.bind_session(session, commit=True)
-    make_user('boss', is_staff=True)
+    make_user("boss", is_staff=True)
 
     with TestClient(create_app(settings, tracer_provider), follow_redirects=False) as panel:
-        assert sign_in(panel, 'boss').status_code == 302
+        assert sign_in(panel, "boss").status_code == 302
 
     recorded = recorded_trace(span_exporter)
-    assert recorded.request == 'POST /admin/login'
-    assert any('FROM users' in statement for statement in recorded.statements)
+    assert recorded.request == "POST /admin/login"
+    assert any("FROM users" in statement for statement in recorded.statements)
     assert recorded.stray_statements == []

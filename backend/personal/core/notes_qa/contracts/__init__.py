@@ -1,3 +1,3 @@
-from .ask import AskNotesRequest, NoteSource, NotesAnswer
+from .ask import AskNotesRequest, NotesAnswer, NoteSource
 
-__all__ = ['AskNotesRequest', 'NoteSource', 'NotesAnswer']
+__all__ = ["AskNotesRequest", "NoteSource", "NotesAnswer"]

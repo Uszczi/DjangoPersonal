@@ -16,13 +16,13 @@ class TimeEntry(Base):
     user (enforced by the timer use cases, not the schema).
     """
 
-    __tablename__ = 'time_entries'
+    __tablename__ = "time_entries"
 
     id: Mapped[UUID] = mapped_column(primary_key=True, default=new_id)
-    user_id: Mapped[UUID] = mapped_column(ForeignKey('users.id', ondelete='CASCADE'), index=True)
+    user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     #: No ``ON DELETE`` action: recorded time keeps its task (and project) alive.
-    task_id: Mapped[UUID | None] = mapped_column(ForeignKey('tasks.id'), index=True)
-    title: Mapped[str] = mapped_column(String(200), default='')
+    task_id: Mapped[UUID | None] = mapped_column(ForeignKey("tasks.id"), index=True)
+    title: Mapped[str] = mapped_column(String(200), default="")
     start: Mapped[datetime] = mapped_column(UTCDateTime)
     end: Mapped[datetime | None] = mapped_column(UTCDateTime, default=None)
     #: When a timer started with a limit stops by itself; ``None`` runs until stopped.
@@ -32,4 +32,4 @@ class TimeEntry(Base):
     task: Mapped[Task | None] = relationship()
 
     def __repr__(self) -> str:
-        return f'<TimeEntry {self.id} {self.start} - {self.end}>'
+        return f"<TimeEntry {self.id} {self.start} - {self.end}>"

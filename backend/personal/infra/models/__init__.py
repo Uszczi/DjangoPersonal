@@ -11,6 +11,7 @@ from .bibliography_attempt import Attempt
 from .bibliography_item import BibliographyItem
 from .category import Category
 from .counter import Counter, CounterEntry
+from .domain_event import DomainEvent
 from .folder import Folder
 from .idempotency_key import IdempotencyKey
 from .mobile_settings import MobileSettings
@@ -27,26 +28,27 @@ from .wallet import Wallet
 from .whiteboard import Whiteboard
 
 __all__ = [
-    'Attempt',
-    'Base',
-    'BibliographyItem',
-    'Category',
-    'CommentAttachment',
-    'Counter',
-    'CounterEntry',
-    'Folder',
-    'IdempotencyKey',
-    'MobileSettings',
-    'NoteChunk',
-    'Project',
-    'INLINE_IMAGE_TYPES',
-    'Tag',
-    'Task',
-    'TaskComment',
-    'TimeEntry',
-    'Transaction',
-    'User',
-    'UserSettings',
-    'Wallet',
-    'Whiteboard',
+    "Attempt",
+    "Base",
+    "BibliographyItem",
+    "Category",
+    "CommentAttachment",
+    "Counter",
+    "CounterEntry",
+    "DomainEvent",
+    "Folder",
+    "IdempotencyKey",
+    "MobileSettings",
+    "NoteChunk",
+    "Project",
+    "INLINE_IMAGE_TYPES",
+    "Tag",
+    "Task",
+    "TaskComment",
+    "TimeEntry",
+    "Transaction",
+    "User",
+    "UserSettings",
+    "Wallet",
+    "Whiteboard",
 ]

@@ -19,7 +19,7 @@ from personal.infra.rules import (
 
 from .folders import get_folder
 
-DUPLICATE_NAME = 'A whiteboard or note with this name already exists in this folder.'
+DUPLICATE_NAME = "A whiteboard or note with this name already exists in this folder."
 
 
 def _get_whiteboard(
@@ -27,7 +27,7 @@ def _get_whiteboard(
 ) -> WhiteboardModel:
     whiteboard = repository.find(whiteboard_id, user=user)
     if whiteboard is None:
-        raise NotFound('Whiteboard not found.')
+        raise NotFound("Whiteboard not found.")
     return whiteboard
 
 
@@ -60,7 +60,7 @@ def _untitled_name(repository: WhiteboardRepository, folder_id: UUID | None, *, 
     number = 1
     while name in taken:
         number += 1
-        name = f'{UNTITLED_WHITEBOARD_NAME} {number}'
+        name = f"{UNTITLED_WHITEBOARD_NAME} {number}"
     return name
 
 
@@ -111,9 +111,9 @@ class SearchWhiteboards:
 def _markdown(whiteboard: WhiteboardModel) -> str:
     """A Notatka's text; empty for a drawing."""
     if whiteboard.kind != WhiteboardModel.KIND_MARKDOWN:
-        return ''
-    markdown = whiteboard.content.get('markdown')
-    return markdown if isinstance(markdown, str) else ''
+        return ""
+    markdown = whiteboard.content.get("markdown")
+    return markdown if isinstance(markdown, str) else ""
 
 
 class GetWhiteboard:
@@ -126,9 +126,7 @@ class GetWhiteboard:
 
 
 class CreateWhiteboard:
-    def __init__(
-        self, whiteboards: WhiteboardRepository, folders: FolderRepository, user: User
-    ):
+    def __init__(self, whiteboards: WhiteboardRepository, folders: FolderRepository, user: User):
         self.whiteboards = whiteboards
         self.folders = folders
         self.user = user
@@ -136,16 +134,16 @@ class CreateWhiteboard:
     def execute(self, data: WhiteboardRequest) -> WhiteboardModel:
         """Create a board; an untitled one is numbered instead of clashing."""
         _ensure_folder(self.folders, data.folder_id, user=self.user)
-        name = normalize_whiteboard_name(data.name or '') or UNTITLED_WHITEBOARD_NAME
+        name = normalize_whiteboard_name(data.name or "") or UNTITLED_WHITEBOARD_NAME
         if name == UNTITLED_WHITEBOARD_NAME:
             name = _untitled_name(self.whiteboards, data.folder_id, user=self.user)
         else:
             name = _validate_name(self.whiteboards, name, data.folder_id, user=self.user)
-        kind = data.kind or 'whiteboard'
+        kind = data.kind or "whiteboard"
         content = data.content
         if content is None:
-            if kind == 'markdown':
-                content = {'markdown': ''}
+            if kind == "markdown":
+                content = {"markdown": ""}
             else:
                 content = default_board_content()
         try:
@@ -157,9 +155,7 @@ class CreateWhiteboard:
 
 
 class UpdateWhiteboard:
-    def __init__(
-        self, whiteboards: WhiteboardRepository, folders: FolderRepository, user: User
-    ):
+    def __init__(self, whiteboards: WhiteboardRepository, folders: FolderRepository, user: User):
         self.whiteboards = whiteboards
         self.folders = folders
         self.user = user
@@ -168,14 +164,14 @@ class UpdateWhiteboard:
         whiteboard = _get_whiteboard(self.whiteboards, whiteboard_id, user=self.user)
         # ``null`` is meaningful here (no Folder), so presence decides.
         folder_id = whiteboard.folder_id
-        if 'folder_id' in data.model_fields_set:
+        if "folder_id" in data.model_fields_set:
             _ensure_folder(self.folders, data.folder_id, user=self.user)
             folder_id = data.folder_id
         name = whiteboard.name
         if data.name is not None:
             name = data.name.strip()
             if not name:
-                raise DomainError('Name may not be blank.')
+                raise DomainError("Name may not be blank.")
         if name != whiteboard.name or folder_id != whiteboard.folder_id:
             # Check against the new neighbours before touching the row, so a
             # query's autoflush can't hit the unique index first.
@@ -186,7 +182,7 @@ class UpdateWhiteboard:
             whiteboard.kind = data.kind
         whiteboard.name = name
         whiteboard.folder_id = folder_id
-        if 'content' in data.model_fields_set and data.content is not None:
+        if "content" in data.model_fields_set and data.content is not None:
             whiteboard.content = data.content
         try:
             return self.whiteboards.save(whiteboard)

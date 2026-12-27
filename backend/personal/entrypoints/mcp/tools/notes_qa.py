@@ -27,4 +27,4 @@ def ask_notes(ctx: ToolContext, question: str) -> dict[str, Any]:
             user,
             min_score=runtime.settings.notes_min_score,
         )
-        return handler.execute(AskNotesRequest(question=question)).model_dump(mode='json')
+        return handler.execute(AskNotesRequest(question=question)).model_dump(mode="json")

@@ -10,10 +10,10 @@ class RegisterRequest(BaseModel):
     password: str = Field(min_length=1)
     password_confirm: str = Field(min_length=1)
 
-    @model_validator(mode='after')
-    def passwords_match(self) -> 'RegisterRequest':
+    @model_validator(mode="after")
+    def passwords_match(self) -> "RegisterRequest":
         if self.password != self.password_confirm:
-            raise ValueError('Passwords do not match.')
+            raise ValueError("Passwords do not match.")
         return self
 
 

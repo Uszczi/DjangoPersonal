@@ -27,12 +27,12 @@ def default_project_statuses() -> list[str]:
 
 
 def default_board_content() -> dict[str, object]:
-    return {'version': 1, 'elements': [], 'viewport': {'x': 0, 'y': 0, 'zoom': 1}}
+    return {"version": 1, "elements": [], "viewport": {"x": 0, "y": 0, "zoom": 1}}
 
 
 def normalize_username(username: str) -> str:
     """Compatibility-normalize a username, so look-alike spellings collide."""
-    return unicodedata.normalize('NFKC', username)
+    return unicodedata.normalize("NFKC", username)
 
 
 def normalize_project_statuses(statuses: Any) -> list[str]:
@@ -72,13 +72,13 @@ def project_name_key(name: str) -> str:
 def ensure_inbox_keeps_its_name(*, is_inbox: bool, name: str) -> None:
     """The Inbox is always called :data:`INBOX_NAME`; renaming it is refused."""
     if is_inbox and name != INBOX_NAME:
-        raise InboxProtected('Inbox cannot be renamed.')
+        raise InboxProtected("Inbox cannot be renamed.")
 
 
 def ensure_not_inbox(*, is_inbox: bool) -> None:
     """The Inbox is permanent; deleting it is refused."""
     if is_inbox:
-        raise InboxProtected('Inbox cannot be deleted.')
+        raise InboxProtected("Inbox cannot be deleted.")
 
 
 def normalize_wallet_name(name: str) -> str:
@@ -87,7 +87,7 @@ def normalize_wallet_name(name: str) -> str:
 
 #: The colour a wallet gets when none is chosen (and the one existing wallets
 #: were given when the column was added).
-DEFAULT_WALLET_COLOR = '#477c7c'
+DEFAULT_WALLET_COLOR = "#477c7c"
 
 
 def normalize_color(color: str) -> str:
@@ -103,7 +103,7 @@ def wallet_name_key(name: str) -> str:
 #: The icon a category gets when none is chosen (and the one existing
 #: categories were given when the column was added). Icons are lucide icon
 #: names, which the frontend renders from ``lucide-react``.
-DEFAULT_CATEGORY_ICON = 'tag'
+DEFAULT_CATEGORY_ICON = "tag"
 
 
 def normalize_category_name(name: str) -> str:
@@ -123,7 +123,7 @@ def tag_name_key(name: str) -> str:
 
 
 #: The colour a Tag gets when none is chosen.
-DEFAULT_TAG_COLOR = '#477c7c'
+DEFAULT_TAG_COLOR = "#477c7c"
 MAX_TAG_NAME_LENGTH = 50
 
 
@@ -133,7 +133,7 @@ def normalize_counter_name(name: str) -> str:
 
 #: The colour a counter gets when none is chosen (and the one existing
 #: counters were given when the column was added).
-DEFAULT_COUNTER_COLOR = '#477c7c'
+DEFAULT_COUNTER_COLOR = "#477c7c"
 
 
 def normalize_bibliography_item_text(text: str) -> str:
@@ -150,12 +150,12 @@ INVALID_FOLDER_NAME = 'A folder name may not contain spaces or "/".'
 
 def ensure_valid_folder_name(name: str) -> None:
     """A folder name is one word: no spaces (or other whitespace) and no ``/``."""
-    if '/' in name or any(character.isspace() for character in name):
+    if "/" in name or any(character.isspace() for character in name):
         raise InvalidFolderName(INVALID_FOLDER_NAME)
 
 
 #: The name a Whiteboard or Notatka gets when none is given; repeats are numbered.
-UNTITLED_WHITEBOARD_NAME = 'Bez tytułu'
+UNTITLED_WHITEBOARD_NAME = "Bez tytułu"
 
 
 def normalize_whiteboard_name(name: str) -> str:

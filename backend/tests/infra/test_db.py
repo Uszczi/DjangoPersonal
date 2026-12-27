@@ -14,8 +14,8 @@ from personal.wiring import user_repository
 def test_concurrent_writes_wait_for_each_other(database: Database) -> None:
     """Each request writes in its own thread; none may fail with "database is locked"."""
     with database.transaction() as session:
-        user = user_repository(session).create(username='u', password_hash='x')
-        counter = Counter(user=user, name='Kawa')
+        user = user_repository(session).create(username="u", password_hash="x")
+        counter = Counter(user=user, name="Kawa")
         session.add(counter)
         session.flush()
         user_id, counter_id = user.id, counter.id

@@ -79,8 +79,8 @@ class InMemoryTokenStore:
 class RedisTokenStore:
     """Each token stored as JSON under its own key, expiring with the token."""
 
-    ACCESS_PREFIX = 'mcp:oauth-access:'
-    REFRESH_PREFIX = 'mcp:oauth-refresh:'
+    ACCESS_PREFIX = "mcp:oauth-access:"
+    REFRESH_PREFIX = "mcp:oauth-refresh:"
 
     def __init__(self, client: redis.asyncio.Redis) -> None:
         self._client = client

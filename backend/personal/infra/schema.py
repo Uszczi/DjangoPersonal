@@ -14,9 +14,9 @@ from sqlalchemy import Engine
 
 from personal.settings import BASE_DIR
 
-ALEMBIC_DIR: Path = BASE_DIR / 'alembic'
+ALEMBIC_DIR: Path = BASE_DIR / "alembic"
 
-UNKNOWN = 'unknown'
+UNKNOWN = "unknown"
 
 
 def code_revision() -> str:

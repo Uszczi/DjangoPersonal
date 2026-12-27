@@ -69,9 +69,7 @@ class TransactionRepository:
         query = (
             select(TransactionModel)
             .options(joinedload(TransactionModel.category))
-            .where(
-                TransactionModel.id == transaction_id, TransactionModel.user_id == user.id
-            )
+            .where(TransactionModel.id == transaction_id, TransactionModel.user_id == user.id)
         )
         return self.session.scalars(query).first()
 

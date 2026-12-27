@@ -32,7 +32,7 @@ def _vector(text: str) -> list[float]:
 class FakeAnswerGenerator:
     """Replies with ``reply`` and records every prompt it was given."""
 
-    def __init__(self, reply: str = 'Odpowiedź [1].') -> None:
+    def __init__(self, reply: str = "Odpowiedź [1].") -> None:
         self.reply = reply
         self.calls: list[tuple[str, str]] = []
 

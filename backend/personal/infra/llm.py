@@ -31,23 +31,23 @@ class OpenAICompatibleGenerator:
     def generate(self, *, system: str, prompt: str) -> str:
         try:
             response = self._client.post(
-                '/chat/completions',
+                "/chat/completions",
                 json={
-                    'model': self._model,
-                    'messages': [
-                        {'role': 'system', 'content': system},
-                        {'role': 'user', 'content': prompt},
+                    "model": self._model,
+                    "messages": [
+                        {"role": "system", "content": system},
+                        {"role": "user", "content": prompt},
                     ],
-                    'temperature': self._temperature,
-                    'stream': False,
+                    "temperature": self._temperature,
+                    "stream": False,
                 },
             )
             response.raise_for_status()
             completion = _Completion.model_validate(response.json())
         except (httpx2.HTTPError, ValidationError, ValueError) as error:
-            raise ModelUnavailable(f'The answer model failed: {error}') from error
+            raise ModelUnavailable(f"The answer model failed: {error}") from error
         if not completion.choices:
-            raise ModelUnavailable('The answer model returned no answer.')
+            raise ModelUnavailable("The answer model returned no answer.")
         return completion.choices[0].message.content
 
 
@@ -56,4 +56,4 @@ class UnconfiguredGenerator:
     there is nothing to write the answer."""
 
     def generate(self, *, system: str, prompt: str) -> str:
-        raise ModelUnavailable('No answer model is configured (LLM_MODEL).')
+        raise ModelUnavailable("No answer model is configured (LLM_MODEL).")

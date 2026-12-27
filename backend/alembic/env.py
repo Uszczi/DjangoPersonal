@@ -11,7 +11,7 @@ config = context.config
 
 def database_url() -> str:
     """``sqlalchemy.url`` when given (tests, ``-x``), otherwise the application's database."""
-    configured = config.get_main_option('sqlalchemy.url')
+    configured = config.get_main_option("sqlalchemy.url")
     if configured:
         return configured
     return Settings().database_url.render_as_string(hide_password=False)

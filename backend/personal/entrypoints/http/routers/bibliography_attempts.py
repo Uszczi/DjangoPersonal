@@ -14,10 +14,10 @@ from personal.entrypoints.http.deps import (
     CurrentUser,
 )
 
-router = APIRouter(tags=['personal'])
+router = APIRouter(tags=["personal"])
 
 
-@router.get('/bibliography-attempts/', operation_id='bibliography_attempts_list')
+@router.get("/bibliography-attempts/", operation_id="bibliography_attempts_list")
 def list_attempts(
     user: CurrentUser,
     attempts: AttemptRepositoryDep,
@@ -33,9 +33,9 @@ def list_attempts(
 
 
 @router.post(
-    '/bibliography-attempts/',
+    "/bibliography-attempts/",
     status_code=status.HTTP_201_CREATED,
-    operation_id='bibliography_attempts_create',
+    operation_id="bibliography_attempts_create",
 )
 def create_attempt(
     payload: AttemptRequest,
@@ -47,14 +47,12 @@ def create_attempt(
     return AttemptResponse.model_validate(attempt)
 
 
-@router.get('/bibliography-attempts/{id}/', operation_id='bibliography_attempts_retrieve')
-def get_attempt(
-    id: UUID, user: CurrentUser, attempts: AttemptRepositoryDep
-) -> AttemptResponse:
+@router.get("/bibliography-attempts/{id}/", operation_id="bibliography_attempts_retrieve")
+def get_attempt(id: UUID, user: CurrentUser, attempts: AttemptRepositoryDep) -> AttemptResponse:
     return AttemptResponse.model_validate(handlers.GetAttempt(attempts, user).execute(id))
 
 
-@router.patch('/bibliography-attempts/{id}/', operation_id='bibliography_attempts_partial_update')
+@router.patch("/bibliography-attempts/{id}/", operation_id="bibliography_attempts_partial_update")
 def update_attempt(
     id: UUID,
     payload: PatchedAttemptRequest,
@@ -66,10 +64,10 @@ def update_attempt(
 
 
 @router.delete(
-    '/bibliography-attempts/{id}/',
+    "/bibliography-attempts/{id}/",
     status_code=status.HTTP_204_NO_CONTENT,
     response_class=Response,
-    operation_id='bibliography_attempts_destroy',
+    operation_id="bibliography_attempts_destroy",
 )
 def delete_attempt(id: UUID, user: CurrentUser, attempts: AttemptRepositoryDep) -> None:
     handlers.DeleteAttempt(attempts, user).execute(id)

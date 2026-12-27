@@ -6,15 +6,16 @@ from personal.core.work import handlers
 from personal.core.work.contracts import PatchedTaskUpdateRequest, TaskCreateRequest, TaskResponse
 from personal.entrypoints.http.deps import (
     CurrentUser,
+    EventLogRepositoryDep,
     ProjectRepositoryDep,
     TagRepositoryDep,
     TaskRepositoryDep,
 )
 
-router = APIRouter(tags=['personal'])
+router = APIRouter(tags=["personal"])
 
 
-@router.get('/tasks/', operation_id='tasks_list')
+@router.get("/tasks/", operation_id="tasks_list")
 def list_tasks(
     user: CurrentUser,
     tasks: TaskRepositoryDep,
@@ -26,9 +27,9 @@ def list_tasks(
 
 
 @router.post(
-    '/tasks/',
+    "/tasks/",
     status_code=status.HTTP_201_CREATED,
-    operation_id='tasks_create',
+    operation_id="tasks_create",
 )
 def create_task(
     payload: TaskCreateRequest,
@@ -41,7 +42,7 @@ def create_task(
     return TaskResponse.model_validate(handler.execute(payload))
 
 
-@router.patch('/tasks/{id}/', operation_id='tasks_partial_update')
+@router.patch("/tasks/{id}/", operation_id="tasks_partial_update")
 def update_task(
     id: UUID,
     payload: PatchedTaskUpdateRequest,
@@ -49,16 +50,19 @@ def update_task(
     projects: ProjectRepositoryDep,
     tasks: TaskRepositoryDep,
     tags: TagRepositoryDep,
+    events: EventLogRepositoryDep,
 ) -> TaskResponse:
-    handler = handlers.UpdateTask(projects=projects, tasks=tasks, tags=tags, user=user)
+    handler = handlers.UpdateTask(
+        projects=projects, tasks=tasks, tags=tags, events=events, user=user
+    )
     return TaskResponse.model_validate(handler.execute(id, payload))
 
 
 @router.delete(
-    '/tasks/{id}/',
+    "/tasks/{id}/",
     status_code=status.HTTP_204_NO_CONTENT,
     response_class=Response,
-    operation_id='tasks_destroy',
+    operation_id="tasks_destroy",
 )
 def delete_task(id: UUID, user: CurrentUser, tasks: TaskRepositoryDep) -> None:
     handlers.DeleteTask(tasks, user).execute(id)

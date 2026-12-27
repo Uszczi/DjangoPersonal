@@ -47,7 +47,7 @@ class RedisClientStore:
     dropped. Refresh tokens last 37 days, so the expiry is set well past that.
     """
 
-    PREFIX = 'mcp:oauth-client:'
+    PREFIX = "mcp:oauth-client:"
     TTL = timedelta(days=90)
 
     def __init__(self, client: redis.Redis) -> None:

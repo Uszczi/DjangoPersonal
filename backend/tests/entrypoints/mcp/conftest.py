@@ -21,9 +21,9 @@ def mcp_user(
 ) -> User:
     """The user stdio tool calls act for, on the test database."""
     factories.bind_session(session, commit=True)
-    user = make_user('mcp-user')
-    monkeypatch.setattr(runtime, 'database', database)
-    monkeypatch.setattr(runtime, 'default_user_id', user.id)
+    user = make_user("mcp-user")
+    monkeypatch.setattr(runtime, "database", database)
+    monkeypatch.setattr(runtime, "default_user_id", user.id)
     # Fresh counts per test: the process-wide limiter would carry them over.
-    monkeypatch.setattr(runtime, 'limiter', InMemoryRateLimiter())
+    monkeypatch.setattr(runtime, "limiter", InMemoryRateLimiter())
     return user

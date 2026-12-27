@@ -16,15 +16,15 @@ from ..progress import check_progress_within_length
 from ..status import is_in_progress
 from .items import get_bibliography_item
 
-ALREADY_IN_PROGRESS = 'This bibliography item already has an Attempt in progress.'
-PROGRESS_ONLY_IN_PROGRESS = 'Progress is set only on an Attempt in progress.'
-NO_REOPENING = 'An ended Attempt cannot be put back in progress; start a new Attempt instead.'
+ALREADY_IN_PROGRESS = "This bibliography item already has an Attempt in progress."
+PROGRESS_ONLY_IN_PROGRESS = "Progress is set only on an Attempt in progress."
+NO_REOPENING = "An ended Attempt cannot be put back in progress; start a new Attempt instead."
 
 
 def _get_attempt(repository: AttemptRepository, attempt_id: UUID, *, user: User) -> AttemptModel:
     attempt = repository.find(attempt_id, user=user)
     if attempt is None:
-        raise NotFound('Attempt not found.')
+        raise NotFound("Attempt not found.")
     return attempt
 
 
@@ -32,15 +32,15 @@ def _check_dates(attempt: AttemptModel) -> None:
     """An end date exactly once it has ended, and never before the start."""
     in_progress = is_in_progress(attempt)
     if in_progress and attempt.ended_on is not None:
-        raise DomainError('An Attempt in progress has no end date.')
+        raise DomainError("An Attempt in progress has no end date.")
     if not in_progress and attempt.ended_on is None:
-        raise DomainError('A finished or abandoned Attempt needs an end date.')
+        raise DomainError("A finished or abandoned Attempt needs an end date.")
     if (
         attempt.started_on is not None
         and attempt.ended_on is not None
         and attempt.ended_on < attempt.started_on
     ):
-        raise DomainError('The end date cannot be before the start date.')
+        raise DomainError("The end date cannot be before the start date.")
 
 
 def _settle_progress(attempt: AttemptModel, *, progress_given: bool) -> None:
@@ -101,9 +101,7 @@ def history_order(attempts: list[AttemptModel]) -> list[AttemptModel]:
 class ListAttempts:
     """The history of one BibliographyItem's Attempts, latest first."""
 
-    def __init__(
-        self, attempts: AttemptRepository, items: BibliographyItemRepository, user: User
-    ):
+    def __init__(self, attempts: AttemptRepository, items: BibliographyItemRepository, user: User):
         self.attempts = attempts
         self.items = items
         self.user = user
@@ -136,9 +134,7 @@ class GetAttempt:
 class CreateAttempt:
     """Start an Attempt, or record one that has already ended in one step."""
 
-    def __init__(
-        self, attempts: AttemptRepository, items: BibliographyItemRepository, user: User
-    ):
+    def __init__(self, attempts: AttemptRepository, items: BibliographyItemRepository, user: User):
         self.attempts = attempts
         self.items = items
         self.user = user
@@ -189,6 +185,6 @@ class UpdateAttempt:
         apply_provided(data, attempt)
         _check_not_reopened(attempt, was_ended=was_ended)
         _check_dates(attempt)
-        _settle_progress(attempt, progress_given='progress' in data.model_fields_set)
+        _settle_progress(attempt, progress_given="progress" in data.model_fields_set)
         _check_one_in_progress(attempt, others)
         return _save(self.attempts, attempt)

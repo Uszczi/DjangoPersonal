@@ -4,6 +4,6 @@ Importing a module registers its tools on :data:`personal.entrypoints.mcp.instan
 the import order is the order clients list the tools in.
 """
 
-from . import work, accounts, expenses, counters, bibliography, whiteboard, notes_qa
+from . import accounts, bibliography, counters, expenses, notes_qa, whiteboard, work
 
-__all__ = ['work', 'accounts', 'expenses', 'counters', 'bibliography', 'whiteboard', 'notes_qa']
+__all__ = ["work", "accounts", "expenses", "counters", "bibliography", "whiteboard", "notes_qa"]

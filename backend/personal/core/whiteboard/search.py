@@ -10,9 +10,9 @@ import unicodedata
 
 def search_key(text: str) -> str:
     """Lowercase and without diacritics (``ł`` has none to strip, so it is mapped)."""
-    decomposed = unicodedata.normalize('NFD', text)
-    stripped = ''.join(c for c in decomposed if not unicodedata.combining(c))
-    return stripped.replace('ł', 'l').replace('Ł', 'L').lower()
+    decomposed = unicodedata.normalize("NFD", text)
+    stripped = "".join(c for c in decomposed if not unicodedata.combining(c))
+    return stripped.replace("ł", "l").replace("Ł", "L").lower()
 
 
 def query_words(query: str) -> list[str]:
@@ -31,6 +31,6 @@ def matching_lines(text: str, words: list[str]) -> list[tuple[int, str]]:
         return []
     return [
         (number, line.strip())
-        for number, line in enumerate(re.split(r'\r?\n', text), start=1)
+        for number, line in enumerate(re.split(r"\r?\n", text), start=1)
         if matches(line, words)
     ]

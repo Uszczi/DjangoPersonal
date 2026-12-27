@@ -63,7 +63,7 @@ class RedisRateLimiter:
     report the window) and later hits never extend the window.
     """
 
-    PREFIX = 'ratelimit:'
+    PREFIX = "ratelimit:"
 
     def __init__(self, client: redis.Redis) -> None:
         self._client = client

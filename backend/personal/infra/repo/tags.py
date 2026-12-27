@@ -20,9 +20,7 @@ class TagRepository:
     def list_all(self, *, user: User) -> list[TagModel]:
         """Every Tag of ``user``, alphabetically."""
         query = (
-            select(TagModel)
-            .where(TagModel.user_id == user.id)
-            .order_by(TagModel.normalized_name)
+            select(TagModel).where(TagModel.user_id == user.id).order_by(TagModel.normalized_name)
         )
         return list(self.session.scalars(query))
 

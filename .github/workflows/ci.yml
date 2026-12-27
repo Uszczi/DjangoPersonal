@@ -37,6 +37,12 @@ jobs:
     - name: Type-check (mypy strict)
       run: uv run mypy .
 
+    - name: Lint (ruff)
+      run: uv run ruff check .
+
+    - name: Format check (ruff)
+      run: uv run ruff format --check .
+
     - name: Test (pytest)
       run: uv run pytest
 

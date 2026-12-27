@@ -2,8 +2,8 @@ from sqlalchemy import select
 from sqlalchemy.dialects import postgresql, sqlite
 from sqlalchemy.orm import Session
 
-from personal.infra.models import User
 from personal.infra.models import MobileSettings as MobileSettingsModel
+from personal.infra.models import User
 from personal.infra.models.mobile_settings import default_hidden_tabs
 
 
@@ -30,13 +30,13 @@ class MobileSettingsRepository:
             return found
         insert = (
             postgresql.insert
-            if self.session.get_bind().dialect.name == 'postgresql'
+            if self.session.get_bind().dialect.name == "postgresql"
             else sqlite.insert
         )
         self.session.execute(
             insert(MobileSettingsModel)
             .values(user_id=user.id, hidden_tabs=default_hidden_tabs())
-            .on_conflict_do_nothing(index_elements=['user_id'])
+            .on_conflict_do_nothing(index_elements=["user_id"])
         )
         query = select(MobileSettingsModel).where(MobileSettingsModel.user_id == user.id)
         return self.session.scalars(query).one()

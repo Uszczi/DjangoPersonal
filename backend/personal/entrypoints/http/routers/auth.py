@@ -21,13 +21,13 @@ from personal.entrypoints.http.deps import (
     UserRepositoryDep,
 )
 
-router = APIRouter(tags=['personal'])
+router = APIRouter(tags=["personal"])
 
 
 @router.post(
-    '/auth/register/',
+    "/auth/register/",
     status_code=status.HTTP_201_CREATED,
-    operation_id='auth_register',
+    operation_id="auth_register",
 )
 def register(
     payload: RegisterRequest,
@@ -41,7 +41,7 @@ def register(
     return handler.execute(payload)
 
 
-@router.post('/auth/login/', operation_id='auth_login')
+@router.post("/auth/login/", operation_id="auth_login")
 def login(
     payload: LoginRequest,
     users: UserRepositoryDep,
@@ -54,21 +54,21 @@ def login(
     return handler.execute(payload)
 
 
-@router.post('/auth/refresh/', operation_id='auth_refresh')
+@router.post("/auth/refresh/", operation_id="auth_refresh")
 def refresh(payload: RefreshRequest, tokens: TokenServiceDep) -> RefreshResponse:
     return handlers.RefreshAccessToken(tokens).execute(payload)
 
 
-@router.get('/auth/me/', operation_id='auth_me')
+@router.get("/auth/me/", operation_id="auth_me")
 def me(user: CurrentUser) -> UserResponse:
     return UserResponse.model_validate(user)
 
 
 @router.delete(
-    '/auth/me/',
+    "/auth/me/",
     status_code=status.HTTP_204_NO_CONTENT,
     response_class=Response,
-    operation_id='auth_destroy',
+    operation_id="auth_destroy",
 )
 def destroy(user: CurrentUser, users: UserRepositoryDep) -> None:
     handlers.DeleteUser(users).execute(user)

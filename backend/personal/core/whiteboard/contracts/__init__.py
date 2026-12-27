@@ -8,12 +8,12 @@ from .whiteboards import (
 )
 
 __all__ = [
-    'FolderRequest',
-    'FolderResponse',
-    'MatchingLine',
-    'PatchedFolderRequest',
-    'PatchedWhiteboardRequest',
-    'WhiteboardRequest',
-    'WhiteboardResponse',
-    'WhiteboardSearchResult',
+    "FolderRequest",
+    "FolderResponse",
+    "MatchingLine",
+    "PatchedFolderRequest",
+    "PatchedWhiteboardRequest",
+    "WhiteboardRequest",
+    "WhiteboardResponse",
+    "WhiteboardSearchResult",
 ]

@@ -21,17 +21,17 @@ from personal.settings import Settings
 
 
 def _ask_password() -> str:
-    password = getpass.getpass('Password: ')
-    if password != getpass.getpass('Password (again): '):
-        raise SystemExit('Passwords do not match.')
+    password = getpass.getpass("Password: ")
+    if password != getpass.getpass("Password (again): "):
+        raise SystemExit("Passwords do not match.")
     return password
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0] if __doc__ else None)
-    parser.add_argument('username')
+    parser.add_argument("username")
     parser.add_argument(
-        '--set-password', action='store_true', help='also set a new password for an existing user'
+        "--set-password", action="store_true", help="also set a new password for an existing user"
     )
     args = parser.parse_args(argv)
 
@@ -56,15 +56,15 @@ def main(argv: list[str] | None = None) -> int:
                 )
                 user = users.get_by_username(args.username)
                 assert user is not None
-                action = 'Created'
+                action = "Created"
             else:
                 if args.set_password:
                     password = _ask_password()
                     problems = wiring.password_policy().problems(password, username=user.username)
                     if problems:
-                        raise DomainError('; '.join(problems))
+                        raise DomainError("; ".join(problems))
                     users.set_password_hash(user, wiring.password_hasher().hash(password))
-                action = 'Promoted'
+                action = "Promoted"
             user.is_active = True
             user.is_staff = True
     except DomainError as error:
@@ -72,9 +72,9 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     finally:
         database.dispose()
-    print(f'{action} staff user {args.username!r}.')
+    print(f"{action} staff user {args.username!r}.")
     return 0
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     raise SystemExit(main())

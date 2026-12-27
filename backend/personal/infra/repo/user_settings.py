@@ -30,13 +30,13 @@ class UserSettingsRepository:
             return found
         insert = (
             postgresql.insert
-            if self.session.get_bind().dialect.name == 'postgresql'
+            if self.session.get_bind().dialect.name == "postgresql"
             else sqlite.insert
         )
         self.session.execute(
             insert(UserSettingsModel)
             .values(user_id=user.id, theme=DEFAULT_THEME)
-            .on_conflict_do_nothing(index_elements=['user_id'])
+            .on_conflict_do_nothing(index_elements=["user_id"])
         )
         query = select(UserSettingsModel).where(UserSettingsModel.user_id == user.id)
         return self.session.scalars(query).one()

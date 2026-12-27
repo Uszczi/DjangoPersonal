@@ -12,11 +12,11 @@ from sqlalchemy.types import TypeDecorator
 #: Names for the constraints and indexes nobody names by hand, so Alembic can
 #: refer to (and later drop) them by a predictable name on every backend.
 NAMING_CONVENTION = {
-    'ix': 'ix_%(table_name)s_%(column_0_N_name)s',
-    'uq': 'uq_%(table_name)s_%(column_0_N_name)s',
-    'ck': 'ck_%(table_name)s_%(constraint_name)s',
-    'fk': 'fk_%(table_name)s_%(column_0_name)s_%(referred_table_name)s',
-    'pk': 'pk_%(table_name)s',
+    "ix": "ix_%(table_name)s_%(column_0_N_name)s",
+    "uq": "uq_%(table_name)s_%(column_0_N_name)s",
+    "ck": "ck_%(table_name)s_%(constraint_name)s",
+    "fk": "fk_%(table_name)s_%(column_0_name)s_%(referred_table_name)s",
+    "pk": "pk_%(table_name)s",
 }
 
 
@@ -43,7 +43,7 @@ class UTCDateTime(TypeDecorator[datetime]):
         if value is None:
             return None
         if value.tzinfo is None:
-            raise ValueError('Naive datetimes are not stored; pass an aware datetime.')
+            raise ValueError("Naive datetimes are not stored; pass an aware datetime.")
         return value.astimezone(UTC)
 
     def process_result_value(self, value: datetime | None, dialect: Any) -> datetime | None:
@@ -79,5 +79,5 @@ class Base(DeclarativeBase):
                 setattr(self, attribute.key, default.arg)
         for key, value in kwargs.items():
             if not hasattr(cls, key):
-                raise TypeError(f'{key!r} is an invalid keyword argument for {cls.__name__}')
+                raise TypeError(f"{key!r} is an invalid keyword argument for {cls.__name__}")
             setattr(self, key, value)

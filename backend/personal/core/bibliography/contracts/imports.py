@@ -16,7 +16,7 @@ MAX_IMPORTED_ATTEMPTS = 100
 class ImportedAttempt(BaseModel):
     """An Attempt that ended in the past; an import records history, nothing in progress."""
 
-    outcome: Literal['finished', 'abandoned'] = 'finished'
+    outcome: Literal["finished", "abandoned"] = "finished"
     started_on: date | None = None
     ended_on: date
 
@@ -24,9 +24,7 @@ class ImportedAttempt(BaseModel):
 class ImportedBibliographyItem(BibliographyItemRequest):
     """A BibliographyItem together with the Attempts already made at it."""
 
-    attempts: list[ImportedAttempt] = Field(
-        default_factory=list, max_length=MAX_IMPORTED_ATTEMPTS
-    )
+    attempts: list[ImportedAttempt] = Field(default_factory=list, max_length=MAX_IMPORTED_ATTEMPTS)
 
 
 class BibliographyImportRequest(BaseModel):

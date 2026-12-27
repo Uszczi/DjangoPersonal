@@ -36,8 +36,8 @@ from personal.infra.repo import DuplicateIdempotencyKey
 
 logger = logging.getLogger(__name__)
 
-HEADER = b'idempotency-key'
-WRITE_METHODS = frozenset({'POST', 'PUT', 'PATCH', 'DELETE'})
+HEADER = b"idempotency-key"
+WRITE_METHODS = frozenset({"POST", "PUT", "PATCH", "DELETE"})
 MAX_KEY_LENGTH = 255
 #: As long as a queued timer action may wait before it is sent.
 KEY_LIFETIME = MAX_DELAY
@@ -86,15 +86,15 @@ def _claim(
             return _Claimed(keys.claim(key, user=user, method=method, path=path, at=now).id)
         if (found.method, found.path) != (method, path):
             return _Refused(
-                422, 'idempotency_key_reused', 'This Idempotency-Key was used for another request.'
+                422, "idempotency_key_reused", "This Idempotency-Key was used for another request."
             )
         if found.status_code is not None:
             return _Replay(found.status_code, found.content_type, found.body)
         if found.created_at > now - CLAIM_TIMEOUT:
             return _Refused(
                 409,
-                'idempotency_key_in_progress',
-                'A request with this Idempotency-Key is still running.',
+                "idempotency_key_in_progress",
+                "A request with this Idempotency-Key is still running.",
             )
         found.created_at = now  # abandoned by a crash: run it again
         return _Claimed(found.id)
@@ -116,18 +116,18 @@ def _finish(
 
 
 def _header(scope: Scope, name: bytes) -> str | None:
-    for key, value in scope['headers']:
+    for key, value in scope["headers"]:
         if key == name:
-            return str(value.decode('latin-1'))
+            return str(value.decode("latin-1"))
     return None
 
 
 def _bearer(scope: Scope) -> str | None:
-    authorization = _header(scope, b'authorization')
+    authorization = _header(scope, b"authorization")
     if authorization is None:
         return None
-    scheme, _, token = authorization.partition(' ')
-    if scheme.lower() != 'bearer':
+    scheme, _, token = authorization.partition(" ")
+    if scheme.lower() != "bearer":
         return None
     return token.strip() or None
 
@@ -136,14 +136,14 @@ async def _respond(
     send: Send, status_code: int, content_type: str, body: bytes, replayed: bool = False
 ) -> None:
     headers = [
-        (b'content-length', str(len(body)).encode()),
+        (b"content-length", str(len(body)).encode()),
     ]
     if content_type:
-        headers.append((b'content-type', content_type.encode('latin-1')))
+        headers.append((b"content-type", content_type.encode("latin-1")))
     if replayed:
-        headers.append((b'idempotent-replayed', b'true'))
-    await send({'type': 'http.response.start', 'status': status_code, 'headers': headers})
-    await send({'type': 'http.response.body', 'body': body})
+        headers.append((b"idempotent-replayed", b"true"))
+    await send({"type": "http.response.start", "status": status_code, "headers": headers})
+    await send({"type": "http.response.body", "body": body})
 
 
 class IdempotencyMiddleware:
@@ -153,7 +153,7 @@ class IdempotencyMiddleware:
         self.app = app
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
-        if scope['type'] != 'http' or scope['method'] not in WRITE_METHODS:
+        if scope["type"] != "http" or scope["method"] not in WRITE_METHODS:
             await self.app(scope, receive, send)
             return
         key = _header(scope, HEADER)
@@ -162,15 +162,21 @@ class IdempotencyMiddleware:
             await self.app(scope, receive, send)
             return
 
-        method, path = scope['method'], scope['path']
+        method, path = scope["method"], scope["path"]
         if not key or len(key) > MAX_KEY_LENGTH:
-            await self._refuse(send, method, path, _Refused(
-                400, 'idempotency_key_invalid',
-                f'The Idempotency-Key must be 1 to {MAX_KEY_LENGTH} characters.',
-            ))
+            await self._refuse(
+                send,
+                method,
+                path,
+                _Refused(
+                    400,
+                    "idempotency_key_invalid",
+                    f"The Idempotency-Key must be 1 to {MAX_KEY_LENGTH} characters.",
+                ),
+            )
             return
 
-        state = scope['app'].state
+        state = scope["app"].state
         database: Database = state.database
         tokens = wiring.token_service(state.settings)
         try:
@@ -193,19 +199,19 @@ class IdempotencyMiddleware:
     ) -> None:
         """Run the request, collecting its answer to store once it is sent."""
         status_code = 500
-        content_type = ''
+        content_type = ""
         chunks: list[bytes] = []
         size = 0
 
         async def send_wrapper(message: Message) -> None:
             nonlocal status_code, content_type, size
-            if message['type'] == 'http.response.start':
-                status_code = message['status']
-                for name, value in message.get('headers', []):
-                    if name.lower() == b'content-type':
-                        content_type = value.decode('latin-1')
-            elif message['type'] == 'http.response.body':
-                chunk = message.get('body', b'')
+            if message["type"] == "http.response.start":
+                status_code = message["status"]
+                for name, value in message.get("headers", []):
+                    if name.lower() == b"content-type":
+                        content_type = value.decode("latin-1")
+            elif message["type"] == "http.response.body":
+                chunk = message.get("body", b"")
                 size += len(chunk)
                 if size <= MAX_STORED_BODY:
                     chunks.append(chunk)
@@ -214,18 +220,18 @@ class IdempotencyMiddleware:
         try:
             await self.app(scope, receive, send_wrapper)
         except BaseException:
-            await run_in_threadpool(_finish, database, record_id, 500, '', None)
+            await run_in_threadpool(_finish, database, record_id, 500, "", None)
             raise
-        body = b''.join(chunks) if size <= MAX_STORED_BODY else None
+        body = b"".join(chunks) if size <= MAX_STORED_BODY else None
         await run_in_threadpool(_finish, database, record_id, status_code, content_type, body)
 
     async def _refuse(self, send: Send, method: str, path: str, refused: _Refused) -> None:
         logger.warning(
-            'client_error status=%d method=%s path=%s reason=%s',
+            "client_error status=%d method=%s path=%s reason=%s",
             refused.status_code,
             method,
             path,
             refused.reason,
         )
-        body = json.dumps({'detail': refused.detail}).encode()
-        await _respond(send, refused.status_code, 'application/json', body)
+        body = json.dumps({"detail": refused.detail}).encode()
+        await _respond(send, refused.status_code, "application/json", body)

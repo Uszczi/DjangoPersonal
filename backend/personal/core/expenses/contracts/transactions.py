@@ -17,10 +17,8 @@ from .categories import CategoryKind
 #: accepts a JSON number, it just is not the documented shape.
 Amount = Annotated[
     Decimal,
-    PlainSerializer(
-        lambda value: str(value.quantize(Decimal('0.01'))), return_type=str
-    ),
-    WithJsonSchema({'type': 'string', 'title': 'Amount'}),
+    PlainSerializer(lambda value: str(value.quantize(Decimal("0.01"))), return_type=str),
+    WithJsonSchema({"type": "string", "title": "Amount"}),
 ]
 
 
@@ -30,16 +28,16 @@ class _TransactionPayload(BaseModel):
     ``check_fields=False`` because this base declares no fields itself.
     """
 
-    @field_validator('title', mode='before', check_fields=False)
+    @field_validator("title", mode="before", check_fields=False)
     @classmethod
     def trim_title(cls, value: object) -> object:
         if isinstance(value, str):
             value = value.strip()
             if not value:
-                raise ValueError('This field may not be blank.')
+                raise ValueError("This field may not be blank.")
         return value
 
-    @field_validator('title', 'amount', 'date', 'description', 'wallet', check_fields=False)
+    @field_validator("title", "amount", "date", "description", "wallet", check_fields=False)
     @classmethod
     def reject_null(cls, value: object) -> object:
         """An explicit ``null`` is not "leave it alone" — it is a 400.
@@ -48,16 +46,16 @@ class _TransactionPayload(BaseModel):
         genuinely uncategorizes the transaction.
         """
         if value is None:
-            raise ValueError('This field may not be null.')
+            raise ValueError("This field may not be null.")
         return value
 
-    @field_validator('amount', check_fields=False)
+    @field_validator("amount", check_fields=False)
     @classmethod
     def validate_amount(cls, value: Decimal) -> Decimal:
         if value <= 0:
-            raise ValueError('Amount must be positive.')
-        if value != value.quantize(Decimal('0.01')):
-            raise ValueError('Amount must have at most 2 decimal places.')
+            raise ValueError("Amount must be positive.")
+        if value != value.quantize(Decimal("0.01")):
+            raise ValueError("Amount must have at most 2 decimal places.")
         return value
 
 
@@ -65,7 +63,7 @@ class TransactionRequest(_TransactionPayload):
     title: str = Field(min_length=1, max_length=200)
     amount: Amount = Field(gt=0)
     date: datetime_date
-    description: str = ''
+    description: str = ""
     category: UUID | None = None
     wallet: UUID
 
@@ -80,16 +78,16 @@ class PatchedTransactionRequest(_TransactionPayload):
 
 
 class TransactionResponse(BaseModel):
-    id: UUID = Field(..., json_schema_extra={'readOnly': True})
+    id: UUID = Field(..., json_schema_extra={"readOnly": True})
     title: str
     amount: Amount
     date: datetime_date
     description: str
-    category_id: UUID | None = Field(..., json_schema_extra={'readOnly': True})
-    wallet_id: UUID = Field(..., json_schema_extra={'readOnly': True})
+    category_id: UUID | None = Field(..., json_schema_extra={"readOnly": True})
+    wallet_id: UUID = Field(..., json_schema_extra={"readOnly": True})
     #: The direction, derived from the category (none gives ``expense``);
     #: ``null`` for a System entry, whose signed amount tells the direction.
-    kind: CategoryKind | None = Field(..., json_schema_extra={'readOnly': True})
+    kind: CategoryKind | None = Field(..., json_schema_extra={"readOnly": True})
 
 
 class TransactionPageResponse(BaseModel):

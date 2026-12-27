@@ -6,7 +6,7 @@ from .base import _AppView
 
 
 class WalletView(_AppView, model=Wallet):
-    icon = 'fa-solid fa-wallet'
+    icon = "fa-solid fa-wallet"
     column_list = [Wallet.id, Wallet.user, Wallet.name, Wallet.color]
     column_searchable_list = [Wallet.name]
     column_sortable_list = [Wallet.id, Wallet.name]
@@ -14,8 +14,8 @@ class WalletView(_AppView, model=Wallet):
 
 
 class CategoryView(_AppView, model=Category):
-    name_plural = 'Categories'
-    icon = 'fa-solid fa-tags'
+    name_plural = "Categories"
+    icon = "fa-solid fa-tags"
     can_edit = False
     can_delete = False
     column_list = [Category.id, Category.user, Category.name, Category.is_system]
@@ -24,7 +24,7 @@ class CategoryView(_AppView, model=Category):
 
 
 class TransactionView(_AppView, model=Transaction):
-    icon = 'fa-solid fa-receipt'
+    icon = "fa-solid fa-receipt"
     can_edit = False
     column_list = [
         Transaction.id,

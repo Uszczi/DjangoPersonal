@@ -14,4 +14,4 @@ def call(tool: str, /, **arguments: Any) -> Any:
     """
     outcome: Any = asyncio.run(mcp.call_tool(tool, arguments))
     _, structured = outcome
-    return structured['result'] if set(structured) == {'result'} else structured
+    return structured["result"] if set(structured) == {"result"} else structured

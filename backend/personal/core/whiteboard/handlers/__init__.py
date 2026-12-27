@@ -11,16 +11,16 @@ from .whiteboards import (
 )
 
 __all__ = [
-    'CreateFolder',
-    'CreateWhiteboard',
-    'DeleteFolder',
-    'DeleteWhiteboard',
-    'DomainError',
-    'GetWhiteboard',
-    'ListFolders',
-    'ListWhiteboards',
-    'NotFound',
-    'SearchWhiteboards',
-    'UpdateFolder',
-    'UpdateWhiteboard',
+    "CreateFolder",
+    "CreateWhiteboard",
+    "DeleteFolder",
+    "DeleteWhiteboard",
+    "DomainError",
+    "GetWhiteboard",
+    "ListFolders",
+    "ListWhiteboards",
+    "NotFound",
+    "SearchWhiteboards",
+    "UpdateFolder",
+    "UpdateWhiteboard",
 ]

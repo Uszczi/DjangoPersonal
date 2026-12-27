@@ -7,10 +7,10 @@ from personal.core.mobile_settings.contracts import (
 )
 from personal.entrypoints.http.deps import CurrentUser, MobileSettingsRepositoryDep
 
-router = APIRouter(tags=['personal'])
+router = APIRouter(tags=["personal"])
 
 
-@router.get('/mobile-settings/', operation_id='mobile_settings_retrieve')
+@router.get("/mobile-settings/", operation_id="mobile_settings_retrieve")
 def get_mobile_settings(
     user: CurrentUser, settings: MobileSettingsRepositoryDep
 ) -> MobileSettingsResponse:
@@ -19,7 +19,7 @@ def get_mobile_settings(
     )
 
 
-@router.patch('/mobile-settings/', operation_id='mobile_settings_partial_update')
+@router.patch("/mobile-settings/", operation_id="mobile_settings_partial_update")
 def update_mobile_settings(
     payload: PatchedMobileSettingsRequest,
     user: CurrentUser,

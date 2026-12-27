@@ -17,7 +17,7 @@ class AttemptLike(Protocol):
     def ended_on(self) -> date | None: ...
 
 
-IN_PROGRESS: AttemptOutcome = 'in_progress'
+IN_PROGRESS: AttemptOutcome = "in_progress"
 
 
 def is_in_progress(attempt: AttemptLike) -> bool:
@@ -45,7 +45,7 @@ def item_status(attempts: Iterable[AttemptLike]) -> ItemStatus:
     """``planned`` with no Attempts, else the latest Attempt's outcome."""
     latest = latest_attempt(attempts)
     if latest is None:
-        return 'planned'
+        return "planned"
     return cast(AttemptOutcome, latest.outcome)
 
 

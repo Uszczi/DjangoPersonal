@@ -27,7 +27,11 @@ class FakeOllama:
         start = self._seen
         self._seen += len(body["input"])
         return httpx2.Response(
-            200, json={"model": body["model"], "embeddings": [[float(start + i)] for i in range(len(body["input"]))]}
+            200,
+            json={
+                "model": body["model"],
+                "embeddings": [[float(start + i)] for i in range(len(body["input"]))],
+            },
         )
 
     def client(self) -> httpx2.Client:
@@ -42,7 +46,9 @@ def ollama() -> FakeOllama:
 def test_a_chunk_is_sent_with_the_title_and_text_prefix(ollama: FakeOllama) -> None:
     embedder = OllamaEmbedder(ollama.client(), model=MODEL)
 
-    embedder.embed_documents([SplitResult(heading_path="Samochód / Opony", text="Zimowe w listopadzie.")])
+    embedder.embed_documents(
+        [SplitResult(heading_path="Samochód / Opony", text="Zimowe w listopadzie.")]
+    )
 
     assert ollama.requests[0]["input"] == ["title: Samochód / Opony | text: Zimowe w listopadzie."]
 
@@ -84,7 +90,9 @@ def test_no_chunks_means_no_request(ollama: FakeOllama) -> None:
 def test_every_request_names_the_model_and_never_truncates(ollama: FakeOllama) -> None:
     embedder = OllamaEmbedder(ollama.client(), model=MODEL, batch_size=1)
 
-    embedder.embed_documents([SplitResult(heading_path="N", text="a"), SplitResult(heading_path="N", text="b")])
+    embedder.embed_documents(
+        [SplitResult(heading_path="N", text="a"), SplitResult(heading_path="N", text="b")]
+    )
     embedder.embed_query("q")
 
     assert len(ollama.requests) == 3

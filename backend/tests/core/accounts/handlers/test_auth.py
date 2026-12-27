@@ -13,7 +13,7 @@ from personal.core.shared.errors import DomainError, RateLimited
 from personal.infra.models import User
 from personal.infra.rate_limit import InMemoryRateLimiter
 
-PASSWORD = 'StrongPass123!'
+PASSWORD = "StrongPass123!"
 
 
 def _authenticate(
@@ -28,29 +28,29 @@ def _authenticate(
 def _fail_five_times(session: Session, limiter: RateLimiter, client: str, username: str) -> None:
     for _ in range(5):
         with pytest.raises(DomainError):
-            _authenticate(session, limiter, client, username, 'wrong')
+            _authenticate(session, limiter, client, username, "wrong")
 
 
 def test_failures_from_one_client_do_not_block_another(
     session: Session, make_user: Callable[..., User]
 ) -> None:
-    make_user('target')
+    make_user("target")
     limiter = InMemoryRateLimiter()
-    _fail_five_times(session, limiter, '203.0.113.7', 'target')
+    _fail_five_times(session, limiter, "203.0.113.7", "target")
 
     with pytest.raises(RateLimited):
-        _authenticate(session, limiter, '203.0.113.7', 'target', PASSWORD)
-    assert _authenticate(session, limiter, '198.51.100.2', 'target', PASSWORD).username == 'target'
+        _authenticate(session, limiter, "203.0.113.7", "target", PASSWORD)
+    assert _authenticate(session, limiter, "198.51.100.2", "target", PASSWORD).username == "target"
 
 
 def test_the_username_is_counted_regardless_of_case(
     session: Session, make_user: Callable[..., User]
 ) -> None:
     limiter = InMemoryRateLimiter()
-    _fail_five_times(session, limiter, '203.0.113.7', 'Target')
+    _fail_five_times(session, limiter, "203.0.113.7", "Target")
 
     with pytest.raises(RateLimited) as refused:
-        _authenticate(session, limiter, '203.0.113.7', 'target', 'wrong')
+        _authenticate(session, limiter, "203.0.113.7", "target", "wrong")
     assert 0 < refused.value.retry_after <= 15 * 60
 
 
@@ -81,14 +81,14 @@ class _HasherRunningAttemptsDuringVerify:
 def test_attempts_in_flight_count_against_the_limit(
     session: Session, make_user: Callable[..., User]
 ) -> None:
-    make_user('target')
+    make_user("target")
     limiter = InMemoryRateLimiter()
     refused: list[RateLimited] = []
 
     def five_more_failures() -> None:
         for _ in range(5):
             try:
-                _authenticate(session, limiter, '203.0.113.7', 'target', 'wrong')
+                _authenticate(session, limiter, "203.0.113.7", "target", "wrong")
             except RateLimited as error:
                 refused.append(error)
             except DomainError:
@@ -98,22 +98,22 @@ def test_attempts_in_flight_count_against_the_limit(
         wiring.user_repository(session),
         _HasherRunningAttemptsDuringVerify(five_more_failures),
         limiter,
-        client='203.0.113.7',
+        client="203.0.113.7",
     )
     with pytest.raises(DomainError):
-        handler.execute(LoginRequest(username='target', password='wrong'))
+        handler.execute(LoginRequest(username="target", password="wrong"))
 
     assert len(refused) == 1
 
 
 def test_a_success_clears_the_count(session: Session, make_user: Callable[..., User]) -> None:
-    make_user('target')
+    make_user("target")
     limiter = InMemoryRateLimiter()
     for _ in range(4):
         with pytest.raises(DomainError):
-            _authenticate(session, limiter, '203.0.113.7', 'target', 'wrong')
-    _authenticate(session, limiter, '203.0.113.7', 'target', PASSWORD)
+            _authenticate(session, limiter, "203.0.113.7", "target", "wrong")
+    _authenticate(session, limiter, "203.0.113.7", "target", PASSWORD)
 
-    _fail_five_times(session, limiter, '203.0.113.7', 'target')
+    _fail_five_times(session, limiter, "203.0.113.7", "target")
     with pytest.raises(RateLimited):
-        _authenticate(session, limiter, '203.0.113.7', 'target', PASSWORD)
+        _authenticate(session, limiter, "203.0.113.7", "target", PASSWORD)

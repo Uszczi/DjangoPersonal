@@ -1,6 +1,6 @@
 from personal.core.shared.patch import apply_provided
-from personal.infra.models import User
 from personal.infra.models import MobileSettings as MobileSettingsModel
+from personal.infra.models import User
 from personal.infra.repo import MobileSettingsRepository
 
 from ..contracts import PatchedMobileSettingsRequest

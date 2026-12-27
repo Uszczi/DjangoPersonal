@@ -13,7 +13,7 @@ class TimerStartRequest(BaseModel):
     #: be referred to (stopped, discarded) before the server has seen it.
     id: UUID | None = None
     task: UUID | None = None
-    title: str = ''
+    title: str = ""
     #: Stop the timer by itself after this many minutes; omitted runs until stopped.
     duration_minutes: int | None = Field(default=None, ge=1, le=MAX_ENTRY_DURATION_MINUTES)
     #: When the user pressed Start, for a Start sent later (offline); omitted means now.

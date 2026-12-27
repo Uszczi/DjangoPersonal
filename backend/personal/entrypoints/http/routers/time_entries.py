@@ -13,10 +13,10 @@ from personal.core.work.contracts import (
 )
 from personal.entrypoints.http.deps import CurrentUser, TaskRepositoryDep, TimeEntryRepositoryDep
 
-router = APIRouter(tags=['personal'])
+router = APIRouter(tags=["personal"])
 
 
-@router.get('/time-entries/', operation_id='time_entries_list')
+@router.get("/time-entries/", operation_id="time_entries_list")
 def list_time_entries(
     user: CurrentUser,
     time_entries: TimeEntryRepositoryDep,
@@ -27,11 +27,11 @@ def list_time_entries(
     return [TimeEntryResponse.model_validate(entry) for entry in found]
 
 
-@router.get('/time-entries/titles/', operation_id='time_entries_titles')
+@router.get("/time-entries/titles/", operation_id="time_entries_titles")
 def list_time_entry_titles(
     user: CurrentUser,
     time_entries: TimeEntryRepositoryDep,
-    search: Annotated[str, Query(max_length=200)] = '',
+    search: Annotated[str, Query(max_length=200)] = "",
     limit: Annotated[int, Query(ge=1, le=50)] = handlers.DEFAULT_TITLE_SUGGESTIONS,
 ) -> list[TimeEntryTitleResponse]:
     """Titles of past entries matching ``search``, to suggest when naming a new one."""
@@ -40,9 +40,9 @@ def list_time_entry_titles(
 
 
 @router.post(
-    '/time-entries/',
+    "/time-entries/",
     status_code=status.HTTP_201_CREATED,
-    operation_id='time_entries_create',
+    operation_id="time_entries_create",
 )
 def create_time_entry(
     payload: TimeEntryCreateRequest,
@@ -54,7 +54,7 @@ def create_time_entry(
     return TimeEntryResponse.model_validate(handler.execute(payload))
 
 
-@router.patch('/time-entries/{id}/', operation_id='time_entries_partial_update')
+@router.patch("/time-entries/{id}/", operation_id="time_entries_partial_update")
 def update_time_entry(
     id: UUID,
     payload: PatchedTimeEntryRequest,
@@ -67,10 +67,10 @@ def update_time_entry(
 
 
 @router.delete(
-    '/time-entries/{id}/',
+    "/time-entries/{id}/",
     status_code=status.HTTP_204_NO_CONTENT,
     response_class=Response,
-    operation_id='time_entries_destroy',
+    operation_id="time_entries_destroy",
 )
 def delete_time_entry(id: UUID, user: CurrentUser, time_entries: TimeEntryRepositoryDep) -> None:
     handlers.DeleteTimeEntry(time_entries, user).execute(id)

@@ -13,15 +13,15 @@ class _FolderPayload(BaseModel):
     ``check_fields=False`` because this base declares no fields itself.
     """
 
-    @field_validator('name', mode='before', check_fields=False)
+    @field_validator("name", mode="before", check_fields=False)
     @classmethod
     def trim_name(cls, value: object) -> object:
         if value is None:
-            raise ValueError('This field may not be null.')
+            raise ValueError("This field may not be null.")
         if isinstance(value, str):
             value = normalize_folder_name(value)
             if not value:
-                raise ValueError('This field may not be blank.')
+                raise ValueError("This field may not be blank.")
         return value
 
 
@@ -38,7 +38,7 @@ class PatchedFolderRequest(_FolderPayload):
 
 
 class FolderResponse(BaseModel):
-    id: UUID = Field(..., json_schema_extra={'readOnly': True})
+    id: UUID = Field(..., json_schema_extra={"readOnly": True})
     name: str
     parent_id: UUID | None = None
-    created_at: datetime = Field(..., json_schema_extra={'readOnly': True})
+    created_at: datetime = Field(..., json_schema_extra={"readOnly": True})

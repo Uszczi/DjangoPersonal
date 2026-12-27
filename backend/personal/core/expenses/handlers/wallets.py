@@ -21,16 +21,14 @@ from .categories import ensure_system_category
 
 #: The two entries the balance ledger writes itself: the opening balance the
 #: wallet is created with, and the correction when the current balance is set.
-OPENING_BALANCE_TITLE = 'Stan początkowy'
-BALANCE_CORRECTION_TITLE = 'Korekta stanu'
+OPENING_BALANCE_TITLE = "Stan początkowy"
+BALANCE_CORRECTION_TITLE = "Korekta stanu"
 
 
-def _get_wallet(
-    repository: WalletRepository, wallet_id: UUID, *, user: User
-) -> WalletModel:
+def _get_wallet(repository: WalletRepository, wallet_id: UUID, *, user: User) -> WalletModel:
     wallet = repository.find(wallet_id, user=user)
     if wallet is None:
-        raise NotFound('Wallet not found.')
+        raise NotFound("Wallet not found.")
     return wallet
 
 
@@ -45,7 +43,7 @@ def _validate_name(
     name_key = wallet_name_key(name)
 
     if repository.name_taken(name_key, user=user, exclude=current):
-        raise DomainError('A wallet with this name already exists.')
+        raise DomainError("A wallet with this name already exists.")
 
     return name
 
@@ -55,7 +53,7 @@ def _save(repository: WalletRepository, wallet: WalletModel) -> WalletModel:
     try:
         return repository.save(wallet)
     except DuplicateWalletName as error:
-        raise DomainError('A wallet with this name already exists.') from error
+        raise DomainError("A wallet with this name already exists.") from error
 
 
 class ListWallets:
@@ -139,9 +137,7 @@ class ReplaceWallet:
         apply_provided(
             data,
             wallet,
-            resolve={
-                'name': partial(_validate_name, self.wallets, current=wallet, user=self.user)
-            },
+            resolve={"name": partial(_validate_name, self.wallets, current=wallet, user=self.user)},
         )
         return _save(self.wallets, wallet)
 
@@ -170,13 +166,11 @@ class UpdateWallet:
         wallet = _get_wallet(self.wallets, wallet_id, user=self.user)
 
         if data.name is not None:
-            wallet.name = _validate_name(
-                self.wallets, data.name, current=wallet, user=self.user
-            )
+            wallet.name = _validate_name(self.wallets, data.name, current=wallet, user=self.user)
         if data.color is not None:
             wallet.color = data.color
         # ``null`` is meaningful here (remove the icon), so presence decides.
-        if 'icon' in data.model_fields_set:
+        if "icon" in data.model_fields_set:
             wallet.icon = data.icon
         saved = _save(self.wallets, wallet)
         if data.position is not None:

@@ -11,7 +11,7 @@ MCP toolserver can map the same codes onto tool errors later.
 class DomainError(Exception):
     """The request was understood but breaks a domain rule."""
 
-    code: str = 'invalid'
+    code: str = "invalid"
 
     def __init__(
         self,
@@ -30,13 +30,13 @@ class DomainError(Exception):
 class NotFound(DomainError):
     """The addressed resource does not exist."""
 
-    code = 'not_found'
+    code = "not_found"
 
 
 class RateLimited(DomainError):
     """Too many attempts; the caller may try again after :attr:`retry_after` seconds."""
 
-    code = 'rate_limited'
+    code = "rate_limited"
 
     def __init__(self, message: str, *, retry_after: int) -> None:
         super().__init__(message)

@@ -9,11 +9,11 @@ from .auth import (
 )
 
 __all__ = [
-    'AuthResponse',
-    'LoginRequest',
-    'LoginResponse',
-    'RefreshRequest',
-    'RefreshResponse',
-    'RegisterRequest',
-    'UserResponse',
+    "AuthResponse",
+    "LoginRequest",
+    "LoginResponse",
+    "RefreshRequest",
+    "RefreshResponse",
+    "RegisterRequest",
+    "UserResponse",
 ]

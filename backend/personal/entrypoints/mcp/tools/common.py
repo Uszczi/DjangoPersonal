@@ -62,5 +62,5 @@ def provided(**fields: Any) -> dict[str, Any]:
 def zone(name: str) -> ZoneInfo:
     try:
         return ZoneInfo(name)
-    except (ZoneInfoNotFoundError, ValueError):
-        raise ValueError(f'Unknown time zone: {name!r}.') from None
+    except ZoneInfoNotFoundError, ValueError:
+        raise ValueError(f"Unknown time zone: {name!r}.") from None

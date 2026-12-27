@@ -16,10 +16,10 @@ from personal.entrypoints.http.deps import (
     WalletRepositoryDep,
 )
 
-router = APIRouter(tags=['personal'])
+router = APIRouter(tags=["personal"])
 
 
-@router.get('/wallets/', operation_id='wallets_list')
+@router.get("/wallets/", operation_id="wallets_list")
 def list_wallets(user: CurrentUser, wallets: WalletRepositoryDep) -> list[WalletResponse]:
     return [
         WalletResponse.model_validate(wallet)
@@ -28,9 +28,9 @@ def list_wallets(user: CurrentUser, wallets: WalletRepositoryDep) -> list[Wallet
 
 
 @router.post(
-    '/wallets/',
+    "/wallets/",
     status_code=status.HTTP_201_CREATED,
-    operation_id='wallets_create',
+    operation_id="wallets_create",
 )
 def create_wallet(
     payload: WalletCreateRequest,
@@ -43,19 +43,19 @@ def create_wallet(
     return WalletResponse.model_validate(handler.execute(payload))
 
 
-@router.get('/wallets/{id}/', operation_id='wallets_retrieve')
+@router.get("/wallets/{id}/", operation_id="wallets_retrieve")
 def get_wallet(id: UUID, user: CurrentUser, wallets: WalletRepositoryDep) -> WalletResponse:
     return WalletResponse.model_validate(handlers.GetWallet(wallets, user).execute(id))
 
 
-@router.put('/wallets/{id}/', operation_id='wallets_update')
+@router.put("/wallets/{id}/", operation_id="wallets_update")
 def replace_wallet(
     id: UUID, payload: WalletRequest, user: CurrentUser, wallets: WalletRepositoryDep
 ) -> WalletResponse:
     return WalletResponse.model_validate(handlers.ReplaceWallet(wallets, user).execute(id, payload))
 
 
-@router.patch('/wallets/{id}/', operation_id='wallets_partial_update')
+@router.patch("/wallets/{id}/", operation_id="wallets_partial_update")
 def update_wallet(
     id: UUID,
     payload: PatchedWalletRequest,
@@ -69,10 +69,10 @@ def update_wallet(
 
 
 @router.delete(
-    '/wallets/{id}/',
+    "/wallets/{id}/",
     status_code=status.HTTP_204_NO_CONTENT,
     response_class=Response,
-    operation_id='wallets_destroy',
+    operation_id="wallets_destroy",
 )
 def delete_wallet(id: UUID, user: CurrentUser, wallets: WalletRepositoryDep) -> None:
     handlers.DeleteWallet(wallets, user).execute(id)

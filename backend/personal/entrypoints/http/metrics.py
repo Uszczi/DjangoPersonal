@@ -20,42 +20,42 @@ from prometheus_client import (
     multiprocess,
 )
 
-PROMETHEUS_MULTIPROC_DIR = os.environ.get('PROMETHEUS_MULTIPROC_DIR')
+PROMETHEUS_MULTIPROC_DIR = os.environ.get("PROMETHEUS_MULTIPROC_DIR")
 MULTIPROCESS_MODE = bool(PROMETHEUS_MULTIPROC_DIR)
 
 # Probes and scraping are infrastructure, not user traffic - keep them out of
 # the request counters so dashboards stay readable.
-UNMETERED_PATHS = ('/metrics', '/health', '/health/ready')
+UNMETERED_PATHS = ("/metrics", "/health", "/health/ready")
 
 REQUEST_COUNT = Counter(
-    'app_http_requests_total',
-    'Total HTTP requests handled by the app.',
-    ['method', 'route', 'status'],
+    "app_http_requests_total",
+    "Total HTTP requests handled by the app.",
+    ["method", "route", "status"],
 )
 
 REQUEST_LATENCY = Histogram(
-    'app_http_request_duration_seconds',
-    'HTTP request latency in seconds.',
-    ['method', 'route'],
+    "app_http_request_duration_seconds",
+    "HTTP request latency in seconds.",
+    ["method", "route"],
 )
 
 #: Always 1; the labels carry the information. ``max`` keeps one series across
 #: workers (they all report the same build).
 BUILD_INFO = Gauge(
-    'app_build_info',
-    'The running build: commit, and the schema revision the code expects vs the database has.',
-    ['version', 'code_schema', 'db_schema'],
-    multiprocess_mode='max',
+    "app_build_info",
+    "The running build: commit, and the schema revision the code expects vs the database has.",
+    ["version", "code_schema", "db_schema"],
+    multiprocess_mode="max",
 )
 
 __all__ = [
-    'BUILD_INFO',
-    'CONTENT_TYPE_LATEST',
-    'MULTIPROCESS_MODE',
-    'REQUEST_COUNT',
-    'REQUEST_LATENCY',
-    'UNMETERED_PATHS',
-    'render_metrics',
+    "BUILD_INFO",
+    "CONTENT_TYPE_LATEST",
+    "MULTIPROCESS_MODE",
+    "REQUEST_COUNT",
+    "REQUEST_LATENCY",
+    "UNMETERED_PATHS",
+    "render_metrics",
 ]
 
 

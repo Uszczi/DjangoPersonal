@@ -14,7 +14,7 @@ BEGAN = datetime(2026, 10, 20, 9, 0, tzinfo=UTC)
 
 @pytest.fixture
 def user(session: Session) -> User:
-    return UserRepository(session).create(username='timer-user', password_hash='hash')
+    return UserRepository(session).create(username="timer-user", password_hash="hash")
 
 
 def _log(session: Session, user: User, *titles: str) -> None:
@@ -25,25 +25,21 @@ def _log(session: Session, user: User, *titles: str) -> None:
         entries.create(user=user, title=title, start=start, end=start + timedelta(minutes=5))
 
 
-def _suggest(session: Session, user: User, search: str = '', limit: int = 10) -> list[str]:
+def _suggest(session: Session, user: User, search: str = "", limit: int = 10) -> list[str]:
     found = SuggestTimeEntryTitles(TimeEntryRepository(session), user).execute(search, limit)
     return [title for title, _ in found]
 
 
-def test_empty_search_returns_the_most_recently_used_titles(
-    session: Session, user: User
-) -> None:
-    _log(session, user, 'Raport', 'Mejle', 'Raport', 'Code review')
+def test_empty_search_returns_the_most_recently_used_titles(session: Session, user: User) -> None:
+    _log(session, user, "Raport", "Mejle", "Raport", "Code review")
 
-    assert _suggest(session, user) == ['Code review', 'Raport', 'Mejle']
-    assert _suggest(session, user, limit=2) == ['Code review', 'Raport']
+    assert _suggest(session, user) == ["Code review", "Raport", "Mejle"]
+    assert _suggest(session, user, limit=2) == ["Code review", "Raport"]
 
 
-def test_search_ignores_case_and_puts_prefix_matches_first(
-    session: Session, user: User
-) -> None:
-    _log(session, user, 'Łódź: spotkanie', 'Przegląd kodu', 'Kod źródłowy', 'Mejle')
+def test_search_ignores_case_and_puts_prefix_matches_first(session: Session, user: User) -> None:
+    _log(session, user, "Łódź: spotkanie", "Przegląd kodu", "Kod źródłowy", "Mejle")
 
-    assert _suggest(session, user, 'KOD') == ['Kod źródłowy', 'Przegląd kodu']
-    assert _suggest(session, user, '  łÓ ') == ['Łódź: spotkanie']
-    assert _suggest(session, user, 'nic') == []
+    assert _suggest(session, user, "KOD") == ["Kod źródłowy", "Przegląd kodu"]
+    assert _suggest(session, user, "  łÓ ") == ["Łódź: spotkanie"]
+    assert _suggest(session, user, "nic") == []

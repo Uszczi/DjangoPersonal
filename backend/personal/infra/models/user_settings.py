@@ -7,7 +7,7 @@ from .base import Base
 from .user import User
 
 #: The theme a new account starts with: follow the device's light/dark scheme.
-DEFAULT_THEME = 'system'
+DEFAULT_THEME = "system"
 
 
 class UserSettings(Base):
@@ -18,10 +18,10 @@ class UserSettings(Base):
     every way of creating a user (API, admin, factories) gets one for free.
     """
 
-    __tablename__ = 'user_settings'
+    __tablename__ = "user_settings"
 
     user_id: Mapped[UUID] = mapped_column(
-        ForeignKey('users.id', ondelete='CASCADE'), primary_key=True
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
     )
     #: A theme id from the clients' palettes (``packages/shared/src/themes.ts``)
     #: or ``"system"``; ``personal.core.settings.contracts`` says why the
@@ -31,4 +31,4 @@ class UserSettings(Base):
     user: Mapped[User] = relationship()
 
     def __repr__(self) -> str:
-        return f'<UserSettings {self.user_id} theme={self.theme!r}>'
+        return f"<UserSettings {self.user_id} theme={self.theme!r}>"

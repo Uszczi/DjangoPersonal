@@ -9,14 +9,16 @@ names; where a value is not a straight copy, ``resolve`` says how to translate
 it.
 """
 
-
 from typing import Callable
 
 from pydantic import BaseModel
 
 
 def apply_provided(
-    payload: BaseModel, target: object, *, resolve: dict[str, Callable[[object], object]] | None = None
+    payload: BaseModel,
+    target: object,
+    *,
+    resolve: dict[str, Callable[[object], object]] | None = None,
 ) -> None:
     """Set the fields the payload carried on ``target``.
 

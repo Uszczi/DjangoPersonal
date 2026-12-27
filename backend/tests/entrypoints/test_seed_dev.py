@@ -14,11 +14,11 @@ from tests.helpers import count_rows
 
 def test_seed_dev_populates_an_empty_database(session: Session) -> None:
     # A fixed seed keeps the demo data (and this test) reproducible.
-    seed(session, random.Random(1), password_hash='hash')
+    seed(session, random.Random(1), password_hash="hash")
 
     users = list(session.scalars(select(User)))
     assert sorted(user.username for user in users) == sorted(USERS)
-    assert all(user.password == 'hash' for user in users)
+    assert all(user.password == "hash" for user in users)
 
     for user in users:
         projects = list(session.scalars(select(Project).where(Project.user_id == user.id)))
@@ -43,9 +43,9 @@ def test_seed_dev_populates_an_empty_database(session: Session) -> None:
 
 
 def test_seed_dev_refuses_to_seed_a_non_empty_database(session: Session) -> None:
-    UserRepository(session).create(username='existing', password_hash='hash')
+    UserRepository(session).create(username="existing", password_hash="hash")
 
-    with pytest.raises(DatabaseNotEmpty, match='Database is not empty'):
-        seed(session, random.Random(1), password_hash='hash')
+    with pytest.raises(DatabaseNotEmpty, match="Database is not empty"):
+        seed(session, random.Random(1), password_hash="hash")
 
     assert count_rows(session, User) == 1

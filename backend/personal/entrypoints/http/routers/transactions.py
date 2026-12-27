@@ -18,24 +18,22 @@ from personal.entrypoints.http.deps import (
     WalletRepositoryDep,
 )
 
-router = APIRouter(tags=['personal'])
+router = APIRouter(tags=["personal"])
 
 
-@router.get('/transactions/', operation_id='transactions_list')
+@router.get("/transactions/", operation_id="transactions_list")
 def list_transactions(
     wallet: UUID,
     user: CurrentUser,
     transactions: TransactionRepositoryDep,
     wallets: WalletRepositoryDep,
-    limit: Annotated[
-        int, Query(ge=1, le=handlers.MAX_PAGE_SIZE)
-    ] = handlers.DEFAULT_PAGE_SIZE,
+    limit: Annotated[int, Query(ge=1, le=handlers.MAX_PAGE_SIZE)] = handlers.DEFAULT_PAGE_SIZE,
     cursor: str | None = None,
     date_from: Annotated[
-        date | None, Query(description='Only transactions on or after this day.')
+        date | None, Query(description="Only transactions on or after this day.")
     ] = None,
     date_to: Annotated[
-        date | None, Query(description='Only transactions on or before this day.')
+        date | None, Query(description="Only transactions on or before this day.")
     ] = None,
 ) -> TransactionPageResponse:
     page = handlers.ListTransactions(transactions, wallets, user).execute(
@@ -48,9 +46,9 @@ def list_transactions(
 
 
 @router.post(
-    '/transactions/',
+    "/transactions/",
     status_code=status.HTTP_201_CREATED,
-    operation_id='transactions_create',
+    operation_id="transactions_create",
 )
 def create_transaction(
     payload: TransactionRequest,
@@ -63,7 +61,7 @@ def create_transaction(
     return TransactionResponse.model_validate(handler.execute(payload))
 
 
-@router.get('/transactions/{id}/', operation_id='transactions_retrieve')
+@router.get("/transactions/{id}/", operation_id="transactions_retrieve")
 def get_transaction(
     id: UUID, user: CurrentUser, transactions: TransactionRepositoryDep
 ) -> TransactionResponse:
@@ -71,7 +69,7 @@ def get_transaction(
     return TransactionResponse.model_validate(transaction)
 
 
-@router.put('/transactions/{id}/', operation_id='transactions_update')
+@router.put("/transactions/{id}/", operation_id="transactions_update")
 def replace_transaction(
     id: UUID,
     payload: TransactionRequest,
@@ -84,7 +82,7 @@ def replace_transaction(
     return TransactionResponse.model_validate(handler.execute(id, payload))
 
 
-@router.patch('/transactions/{id}/', operation_id='transactions_partial_update')
+@router.patch("/transactions/{id}/", operation_id="transactions_partial_update")
 def update_transaction(
     id: UUID,
     payload: PatchedTransactionRequest,
@@ -98,10 +96,10 @@ def update_transaction(
 
 
 @router.delete(
-    '/transactions/{id}/',
+    "/transactions/{id}/",
     status_code=status.HTTP_204_NO_CONTENT,
     response_class=Response,
-    operation_id='transactions_destroy',
+    operation_id="transactions_destroy",
 )
 def delete_transaction(id: UUID, user: CurrentUser, transactions: TransactionRepositoryDep) -> None:
     handlers.DeleteTransaction(transactions, user).execute(id)

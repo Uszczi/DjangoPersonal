@@ -20,7 +20,7 @@ from .common import ToolContext, provided, tool, unit_of_work, zone
 
 
 @tool
-def list_counters(ctx: ToolContext, time_zone: str = 'UTC') -> list[dict[str, Any]]:
+def list_counters(ctx: ToolContext, time_zone: str = "UTC") -> list[dict[str, Any]]:
     """List counters with their entry count, total, streak and days since the last entry.
 
     ``time_zone`` (IANA, e.g. ``Europe/Warsaw``) sets where days begin.
@@ -32,7 +32,7 @@ def list_counters(ctx: ToolContext, time_zone: str = 'UTC') -> list[dict[str, An
 
 
 @tool
-def get_counter(ctx: ToolContext, counter_id: UUID, time_zone: str = 'UTC') -> dict[str, Any]:
+def get_counter(ctx: ToolContext, counter_id: UUID, time_zone: str = "UTC") -> dict[str, Any]:
     """Fetch a single counter by id; ``time_zone`` as in ``list_counters``."""
     tz = zone(time_zone)
     with unit_of_work(ctx) as (session, user):
@@ -43,7 +43,7 @@ def get_counter(ctx: ToolContext, counter_id: UUID, time_zone: str = 'UTC') -> d
 @tool
 def create_counter(ctx: ToolContext, name: str, color: str | None = None) -> dict[str, Any]:
     """Create a counter. ``color`` is ``#RRGGBB``; it defaults to the app's teal."""
-    payload = CounterRequest.model_validate({'name': name, **provided(color=color)})
+    payload = CounterRequest.model_validate({"name": name, **provided(color=color)})
     with unit_of_work(ctx) as (session, user):
         handler = counter_handlers.CreateCounter(wiring.counter_repository(session), user)
         return counter(handler.execute(payload))
@@ -65,7 +65,7 @@ def delete_counter(ctx: ToolContext, counter_id: UUID) -> str:
     """Delete a counter and its entries."""
     with unit_of_work(ctx) as (session, user):
         counter_handlers.DeleteCounter(wiring.counter_repository(session), user).execute(counter_id)
-        return 'deleted'
+        return "deleted"
 
 
 @tool
@@ -84,16 +84,16 @@ def create_counter_entry(
     counter_id: UUID,
     value: int = 1,
     occurred_at: str | None = None,
-    note: str = '',
+    note: str = "",
 ) -> dict[str, Any]:
     """Add an entry to a counter (``value`` may be negative, not zero).
     ``occurred_at`` is ISO 8601 with a time zone; it defaults to now."""
     payload = CounterEntryRequest.model_validate(
         {
-            'counter': counter_id,
-            'value': value,
-            'occurred_at': occurred_at if occurred_at is not None else clock.now(),
-            'note': note,
+            "counter": counter_id,
+            "value": value,
+            "occurred_at": occurred_at if occurred_at is not None else clock.now(),
+            "note": note,
         }
     )
     with unit_of_work(ctx) as (session, user):
@@ -110,7 +110,7 @@ def create_counter_entries(
     """Add many entries to one counter at once; all are saved or none.
     Each entry is ``{"occurred_at": ISO 8601 with a time zone, "value": int = 1,
     "note": str = ""}``; at most 366 entries."""
-    payload = CounterEntryBulkRequest.model_validate({'counter': counter_id, 'entries': entries})
+    payload = CounterEntryBulkRequest.model_validate({"counter": counter_id, "entries": entries})
     with unit_of_work(ctx) as (session, user):
         handler = counter_handlers.CreateCounterEntries(
             wiring.counter_entry_repository(session), wiring.counter_repository(session), user
@@ -145,16 +145,16 @@ def delete_counter_entry(ctx: ToolContext, entry_id: UUID) -> str:
             wiring.counter_entry_repository(session), user
         )
         handler.execute(entry_id)
-        return 'deleted'
+        return "deleted"
 
 
 @tool
 def delete_counter_entries(ctx: ToolContext, entry_ids: list[UUID]) -> str:
     """Delete many counter entries at once; if any id is unknown, none is deleted."""
-    payload = CounterEntryBulkDeleteRequest.model_validate({'ids': entry_ids})
+    payload = CounterEntryBulkDeleteRequest.model_validate({"ids": entry_ids})
     with unit_of_work(ctx) as (session, user):
         handler = counter_handlers.DeleteCounterEntries(
             wiring.counter_entry_repository(session), user
         )
         handler.execute(payload)
-        return 'deleted'
+        return "deleted"

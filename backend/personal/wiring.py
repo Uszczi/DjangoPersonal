@@ -32,13 +32,14 @@ from personal.infra.repo import (
     CommentAttachmentRepository,
     CounterEntryRepository,
     CounterRepository,
+    EventLogRepository,
     FolderRepository,
     IdempotencyKeyRepository,
     MobileSettingsRepository,
     NoteChunkRepository,
     ProjectRepository,
-    TaskCommentRepository,
     TagRepository,
+    TaskCommentRepository,
     TaskRepository,
     TimeEntryRepository,
     TransactionRepository,
@@ -73,6 +74,10 @@ def task_repository(session: Session) -> TaskRepository:
 
 def tag_repository(session: Session) -> TagRepository:
     return TagRepository(session)
+
+
+def event_log_repository(session: Session) -> EventLogRepository:
+    return EventLogRepository(session)
 
 
 def task_comment_repository(session: Session) -> TaskCommentRepository:
@@ -168,7 +173,7 @@ def answer_generator(settings: Settings) -> AnswerGenerator:
     """
     if not settings.llm_model:
         return UnconfiguredGenerator()
-    headers = {'Authorization': f'Bearer {settings.llm_api_key}'} if settings.llm_api_key else {}
+    headers = {"Authorization": f"Bearer {settings.llm_api_key}"} if settings.llm_api_key else {}
     client = httpx2.Client(
         base_url=settings.llm_base_url, headers=headers, timeout=settings.llm_timeout_seconds
     )
@@ -179,5 +184,5 @@ def authenticate(access_token: str, *, tokens: TokenService, session: Session) -
     """The active user an access token belongs to, or raise :class:`InvalidToken`."""
     user = UserRepository(session).find(tokens.user_id_for(access_token))
     if user is None or not user.is_active:
-        raise InvalidToken('User not found or inactive.')
+        raise InvalidToken("User not found or inactive.")
     return user

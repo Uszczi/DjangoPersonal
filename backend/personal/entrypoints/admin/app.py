@@ -26,7 +26,7 @@ from .views import VIEWS
 
 
 async def _to_admin(request: Request) -> Response:
-    return RedirectResponse(url='/admin/')
+    return RedirectResponse(url="/admin/")
 
 
 def create_app(
@@ -41,13 +41,13 @@ def create_app(
         yield
         database.dispose()
 
-    app = Starlette(routes=[Route('/', _to_admin)], lifespan=lifespan)
+    app = Starlette(routes=[Route("/", _to_admin)], lifespan=lifespan)
     app.state.database = database
     admin = Admin(
         app,
         session_maker=database.session_factory,
-        base_url='/admin',
-        title='DjangoPersonal admin',
+        base_url="/admin",
+        title="DjangoPersonal admin",
         authentication_backend=StaffAuthentication(
             secret_key=settings.admin_secret_key,
             session_maker=database.session_factory,

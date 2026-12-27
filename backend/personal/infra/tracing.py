@@ -27,12 +27,12 @@ from sqlalchemy import Engine
 
 from personal.settings import Settings
 
-API_SERVICE = 'personal-api'
-MCP_SERVICE = 'personal-mcp'
-ADMIN_SERVICE = 'personal-admin'
+API_SERVICE = "personal-api"
+MCP_SERVICE = "personal-mcp"
+ADMIN_SERVICE = "personal-admin"
 
 #: Probes and scrapes would drown the real requests in Tempo.
-EXCLUDED_URLS = 'health,metrics'
+EXCLUDED_URLS = "health,metrics"
 
 
 def tracer_provider(settings: Settings, service_name: str) -> TracerProvider | None:
@@ -46,7 +46,7 @@ def tracer_provider(settings: Settings, service_name: str) -> TracerProvider | N
     provider = TracerProvider(resource=Resource.create({SERVICE_NAME: service_name}))
     # An explicit endpoint is used verbatim, so the OTLP/HTTP traces path is
     # appended here (the exporter only does that for the env variable).
-    endpoint = f'{settings.otel_exporter_otlp_endpoint.rstrip("/")}/v1/traces'
+    endpoint = f"{settings.otel_exporter_otlp_endpoint.rstrip('/')}/v1/traces"
     provider.add_span_processor(BatchSpanProcessor(OTLPSpanExporter(endpoint=endpoint)))
     return provider
 
@@ -59,9 +59,9 @@ def install(provider: TracerProvider | None) -> None:
 
 def instrument_engine(engine: Engine, provider: TracerProvider) -> None:
     """A child span for every SQL statement ``engine`` runs."""
-    tracer = trace.get_tracer('personal.infra.db', tracer_provider=provider)
-    connections = get_meter('personal.infra.db').create_up_down_counter(
-        'db.client.connections.usage', unit='connections'
+    tracer = trace.get_tracer("personal.infra.db", tracer_provider=provider)
+    connections = get_meter("personal.infra.db").create_up_down_counter(
+        "db.client.connections.usage", unit="connections"
     )
     # The sqlalchemy instrumentation ships no type hints.
     EngineTracer(tracer, engine, connections)  # type: ignore[no-untyped-call]
@@ -81,5 +81,5 @@ class TraceContextFilter(logging.Filter):
             record.trace_id = trace.format_trace_id(context.trace_id)
             record.span_id = trace.format_span_id(context.span_id)
         else:
-            record.trace_id = record.span_id = '-'
+            record.trace_id = record.span_id = "-"
         return True

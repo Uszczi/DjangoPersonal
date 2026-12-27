@@ -7,14 +7,14 @@ from personal.infra.models import User
 from personal.infra.repo import DuplicateFolderName, FolderRepository, InvalidFolderName
 from personal.infra.rules import ensure_valid_folder_name, normalize_folder_name
 
-DUPLICATE_NAME = 'A folder with this name already exists.'
-INTO_ITSELF = 'A folder cannot be moved into itself or one of its subfolders.'
+DUPLICATE_NAME = "A folder with this name already exists."
+INTO_ITSELF = "A folder cannot be moved into itself or one of its subfolders."
 
 
 def get_folder(repository: FolderRepository, folder_id: UUID, *, user: User) -> FolderModel:
     folder = repository.find(folder_id, user=user)
     if folder is None:
-        raise NotFound('Folder not found.')
+        raise NotFound("Folder not found.")
     return folder
 
 
@@ -102,7 +102,7 @@ class UpdateFolder:
         folder = get_folder(self.folders, folder_id, user=self.user)
         # ``null`` is meaningful here (the top level), so presence decides.
         parent_id = folder.parent_id
-        if 'parent_id' in data.model_fields_set:
+        if "parent_id" in data.model_fields_set:
             parent_id = _validate_parent(self.folders, data.parent_id, folder, user=self.user)
         # Check the name against the new siblings before touching the row, so a
         # query's autoflush can't hit the unique index first.

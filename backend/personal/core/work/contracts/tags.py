@@ -13,21 +13,21 @@ class _TagPayload(BaseModel):
     ``check_fields=False`` because this base declares no fields itself.
     """
 
-    @field_validator('name', mode='before', check_fields=False)
+    @field_validator("name", mode="before", check_fields=False)
     @classmethod
     def trim_name(cls, value: object) -> object:
         if isinstance(value, str):
             value = normalize_tag_name(value)
             if not value:
-                raise ValueError('This field may not be blank.')
+                raise ValueError("This field may not be blank.")
         return value
 
-    @field_validator('name', 'color', mode='before', check_fields=False)
+    @field_validator("name", "color", mode="before", check_fields=False)
     @classmethod
     def reject_null(cls, value: object) -> object:
         """An explicit ``null`` is not "leave it alone" — it is a 400."""
         if value is None:
-            raise ValueError('This field may not be null.')
+            raise ValueError("This field may not be null.")
         return value
 
 
@@ -42,6 +42,6 @@ class PatchedTagRequest(_TagPayload):
 
 
 class TagResponse(BaseModel):
-    id: UUID = Field(..., json_schema_extra={'readOnly': True})
+    id: UUID = Field(..., json_schema_extra={"readOnly": True})
     name: str
     color: str

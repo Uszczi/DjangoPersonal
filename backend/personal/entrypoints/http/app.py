@@ -25,13 +25,12 @@ from personal.entrypoints.http.errors import register_fastapi_error_handlers
 from personal.entrypoints.http.idempotency import IdempotencyMiddleware
 from personal.entrypoints.http.metrics import BUILD_INFO
 from personal.entrypoints.http.routers import router as api_router
-from personal.infra import tracing
-from personal.infra import schema
+from personal.infra import schema, tracing
 from personal.infra.db import Database
 from personal.log_config import configure_logging
 from personal.settings import Settings
 
-API_PREFIX = '/api/v1'
+API_PREFIX = "/api/v1"
 
 logger = logging.getLogger(__name__)
 
@@ -39,7 +38,7 @@ logger = logging.getLogger(__name__)
 # none. Keeping them would add models to the generated TypeScript client and status codes to
 # the API contract snapshot, so the schema leaves them out (the 422 responses
 # themselves are still sent - see ``personal.entrypoints.http.errors``).
-VALIDATION_ERROR_SCHEMAS = ('HTTPValidationError', 'ValidationError')
+VALIDATION_ERROR_SCHEMAS = ("HTTPValidationError", "ValidationError")
 
 
 def _without_validation_responses(app: FastAPI) -> None:
@@ -48,10 +47,10 @@ def _without_validation_responses(app: FastAPI) -> None:
     def openapi() -> dict[str, Any]:
         if app.openapi_schema is None:
             schema = generate()
-            for operations in schema.get('paths', {}).values():
+            for operations in schema.get("paths", {}).values():
                 for operation in operations.values():
-                    operation.get('responses', {}).pop('422', None)
-            schemas = schema.get('components', {}).get('schemas', {})
+                    operation.get("responses", {}).pop("422", None)
+            schemas = schema.get("components", {}).get("schemas", {})
             for name in VALIDATION_ERROR_SCHEMAS:
                 schemas.pop(name, None)
         return app.openapi_schema or {}
@@ -72,10 +71,10 @@ def create_app(
         database.dispose()
 
     app = FastAPI(
-        title='DjangoPersonal API',
-        description='API for DjangoPersonal projects, tasks, and expenses.',
-        version='1.0.0',
-        openapi_url=f'{API_PREFIX}/schema/',
+        title="DjangoPersonal API",
+        description="API for DjangoPersonal projects, tasks, and expenses.",
+        version="1.0.0",
+        openapi_url=f"{API_PREFIX}/schema/",
         docs_url=None,
         redoc_url=None,
         debug=settings.debug,
@@ -129,13 +128,10 @@ def report_build(settings: Settings, database: Database) -> None:
     BUILD_INFO.labels(settings.app_version, code_schema, db_schema).set(1)
     if code_schema != db_schema:
         logger.warning(
-            'schema_mismatch version=%s code_schema=%s db_schema=%s'
-            ' (run `alembic upgrade head`)',
+            "schema_mismatch version=%s code_schema=%s db_schema=%s (run `alembic upgrade head`)",
             settings.app_version,
             code_schema,
             db_schema,
         )
     else:
-        logger.info(
-            'build version=%s schema=%s', settings.app_version, code_schema
-        )
+        logger.info("build version=%s schema=%s", settings.app_version, code_schema)

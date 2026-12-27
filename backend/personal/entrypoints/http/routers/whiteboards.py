@@ -18,10 +18,10 @@ from personal.entrypoints.http.deps import (
     WhiteboardRepositoryDep,
 )
 
-router = APIRouter(tags=['personal'])
+router = APIRouter(tags=["personal"])
 
 
-@router.get('/whiteboards/', operation_id='whiteboards_list')
+@router.get("/whiteboards/", operation_id="whiteboards_list")
 def list_whiteboards(
     user: CurrentUser, whiteboards: WhiteboardRepositoryDep
 ) -> list[WhiteboardResponse]:
@@ -32,7 +32,7 @@ def list_whiteboards(
 
 
 # Declared before ``/whiteboards/{id}/``, which would otherwise claim "search".
-@router.get('/whiteboards/search/', operation_id='whiteboards_search')
+@router.get("/whiteboards/search/", operation_id="whiteboards_search")
 def search_whiteboards(
     q: Annotated[str, Query(max_length=200)],
     user: CurrentUser,
@@ -44,9 +44,9 @@ def search_whiteboards(
 
 
 @router.post(
-    '/whiteboards/',
+    "/whiteboards/",
     status_code=status.HTTP_201_CREATED,
-    operation_id='whiteboards_create',
+    operation_id="whiteboards_create",
 )
 def create_whiteboard(
     payload: WhiteboardRequest,
@@ -58,14 +58,14 @@ def create_whiteboard(
     return WhiteboardResponse.model_validate(whiteboard)
 
 
-@router.get('/whiteboards/{id}/', operation_id='whiteboards_retrieve')
+@router.get("/whiteboards/{id}/", operation_id="whiteboards_retrieve")
 def get_whiteboard(
     id: UUID, user: CurrentUser, whiteboards: WhiteboardRepositoryDep
 ) -> WhiteboardResponse:
     return WhiteboardResponse.model_validate(handlers.GetWhiteboard(whiteboards, user).execute(id))
 
 
-@router.patch('/whiteboards/{id}/', operation_id='whiteboards_partial_update')
+@router.patch("/whiteboards/{id}/", operation_id="whiteboards_partial_update")
 def update_whiteboard(
     id: UUID,
     payload: PatchedWhiteboardRequest,
@@ -78,10 +78,10 @@ def update_whiteboard(
 
 
 @router.delete(
-    '/whiteboards/{id}/',
+    "/whiteboards/{id}/",
     status_code=status.HTTP_204_NO_CONTENT,
     response_class=Response,
-    operation_id='whiteboards_destroy',
+    operation_id="whiteboards_destroy",
 )
 def delete_whiteboard(id: UUID, user: CurrentUser, whiteboards: WhiteboardRepositoryDep) -> None:
     handlers.DeleteWhiteboard(whiteboards, user).execute(id)

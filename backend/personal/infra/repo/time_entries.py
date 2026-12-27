@@ -42,13 +42,13 @@ class TimeEntryRepository:
         An entry on a Task without its own title counts under the Task's title.
         Each title comes with when an entry under it last started.
         """
-        title = func.coalesce(func.nullif(TimeEntryModel.title, ''), TaskModel.title)
+        title = func.coalesce(func.nullif(TimeEntryModel.title, ""), TaskModel.title)
         last_used = func.max(TimeEntryModel.start)
         query = (
             select(title, last_used)
             .select_from(TimeEntryModel)
             .outerjoin(TaskModel, TimeEntryModel.task_id == TaskModel.id)
-            .where(TimeEntryModel.user_id == user.id, title.is_not(None), title != '')
+            .where(TimeEntryModel.user_id == user.id, title.is_not(None), title != "")
             .group_by(title)
             .order_by(last_used.desc(), title)
         )
@@ -73,7 +73,7 @@ class TimeEntryRepository:
         *,
         user: User,
         task: TaskModel | None = None,
-        title: str = '',
+        title: str = "",
         start: datetime,
         end: datetime | None = None,
         planned_end: datetime | None = None,
@@ -108,7 +108,7 @@ class TimeEntryRepository:
         *,
         user: User,
         task: TaskModel | None = None,
-        title: str = '',
+        title: str = "",
         at: datetime,
         planned_end: datetime | None = None,
         entry_id: UUID | None = None,

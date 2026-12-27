@@ -53,7 +53,7 @@ class ModelUnavailable(DomainError):
     Raised by the adapters, so a question fails with a clear 503 instead of a 500.
     """
 
-    code = 'model_unavailable'
+    code = "model_unavailable"
 
     def __init__(self, message: str) -> None:
         super().__init__(message, status=503)

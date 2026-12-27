@@ -1,6 +1,6 @@
 import re
 
-from personal.core.notes_qa.contracts import AskNotesRequest, NoteSource, NotesAnswer
+from personal.core.notes_qa.contracts import AskNotesRequest, NotesAnswer, NoteSource
 from personal.core.notes_qa.handlers.index import IndexNote
 from personal.core.notes_qa.ports import AnswerGenerator, Embedder
 from personal.core.notes_qa.prompt import NOT_FOUND, SYSTEM, Source, build_prompt
@@ -10,7 +10,7 @@ from personal.infra.repo import NoteChunkRepository, ScoredChunk, WhiteboardRepo
 #: How many Chunks the model may read at most.
 TOP_K = 5
 
-_CITATION = re.compile(r'\[(\d+)\]')
+_CITATION = re.compile(r"\[(\d+)\]")
 
 
 class AskNotes:

@@ -5,29 +5,29 @@ from typing import Any
 
 # One console handler on the root logger; containers ship stdout to Loki.
 LOGGING: dict[str, Any] = {
-    'version': 1,
-    'disable_existing_loggers': False,
-    'filters': {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "filters": {
         # Adds ``trace_id``/``span_id``; Grafana's Loki derived field turns
         # ``trace_id=<hex>`` into a link to the trace in Tempo.
-        'trace_context': {'()': 'personal.infra.tracing.TraceContextFilter'},
+        "trace_context": {"()": "personal.infra.tracing.TraceContextFilter"},
     },
-    'formatters': {
-        'verbose': {
-            'format': '{levelname} {asctime} {module} trace_id={trace_id} {message}',
-            'style': '{',
+    "formatters": {
+        "verbose": {
+            "format": "{levelname} {asctime} {module} trace_id={trace_id} {message}",
+            "style": "{",
         },
     },
-    'handlers': {
-        'console': {
-            'class': 'logging.StreamHandler',
-            'formatter': 'verbose',
-            'filters': ['trace_context'],
+    "handlers": {
+        "console": {
+            "class": "logging.StreamHandler",
+            "formatter": "verbose",
+            "filters": ["trace_context"],
         },
     },
-    'root': {
-        'handlers': ['console'],
-        'level': 'INFO',
+    "root": {
+        "handlers": ["console"],
+        "level": "INFO",
     },
 }
 

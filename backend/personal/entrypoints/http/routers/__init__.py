@@ -52,4 +52,4 @@ for module in (
 ):
     router.include_router(module.router)
 
-__all__ = ['router']
+__all__ = ["router"]

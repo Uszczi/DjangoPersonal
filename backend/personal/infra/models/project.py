@@ -39,34 +39,34 @@ class Project(Base):
     deleted, and the only project allowed the name ``Inbox``.
     """
 
-    __tablename__ = 'projects'
+    __tablename__ = "projects"
     __table_args__ = (
-        UniqueConstraint('user_id', 'normalized_name', name='project_name_unique_per_user'),
+        UniqueConstraint("user_id", "normalized_name", name="project_name_unique_per_user"),
         Index(
-            'one_inbox_project_per_user',
-            'user_id',
+            "one_inbox_project_per_user",
+            "user_id",
             unique=True,
-            sqlite_where=text('is_inbox'),
-            postgresql_where=text('is_inbox'),
+            sqlite_where=text("is_inbox"),
+            postgresql_where=text("is_inbox"),
         ),
         CheckConstraint(
             f"(is_inbox AND normalized_name = '{INBOX_NAME_KEY}') "
             f"OR (NOT is_inbox AND normalized_name <> '{INBOX_NAME_KEY}')",
             # ``conv`` keeps the name as written instead of the ``ck_`` convention.
-            name=conv('inbox_project_uses_reserved_name'),
+            name=conv("inbox_project_uses_reserved_name"),
         ),
     )
 
     id: Mapped[UUID] = mapped_column(primary_key=True, default=new_id)
-    user_id: Mapped[UUID] = mapped_column(ForeignKey('users.id', ondelete='CASCADE'), index=True)
+    user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     name: Mapped[str] = mapped_column(String(100))
     #: ``name`` trimmed and case-folded; uniqueness is checked on this.
     normalized_name: Mapped[str] = mapped_column(String(100))
-    description: Mapped[str] = mapped_column(Text, default='')
+    description: Mapped[str] = mapped_column(Text, default="")
     is_inbox: Mapped[bool] = mapped_column(default=False)
     position: Mapped[int] = mapped_column(default=0)
     project_statuses: Mapped[list[str]] = mapped_column(
-        JSON().with_variant(JSONB(), 'postgresql'), default=default_project_statuses
+        JSON().with_variant(JSONB(), "postgresql"), default=default_project_statuses
     )
     terminal_status: Mapped[str] = mapped_column(
         String(MAX_STATUS_LENGTH), default=DEFAULT_TERMINAL_STATUS
@@ -95,11 +95,11 @@ class Project(Base):
         return status == self.terminal_status
 
     def __repr__(self) -> str:
-        return f'<Project {self.id} {self.name!r}>'
+        return f"<Project {self.id} {self.name!r}>"
 
 
-@event.listens_for(Project, 'before_insert')
-@event.listens_for(Project, 'before_update')
+@event.listens_for(Project, "before_insert")
+@event.listens_for(Project, "before_update")
 def _normalize_project(mapper: Any, connection: Any, project: Project) -> None:
     project.name = normalize_project_name(project.name)
     project.normalized_name = project_name_key(project.name)
@@ -109,6 +109,6 @@ def _normalize_project(mapper: Any, connection: Any, project: Project) -> None:
     ensure_inbox_keeps_its_name(is_inbox=project.is_inbox, name=project.name)
 
 
-@event.listens_for(Project, 'before_delete')
+@event.listens_for(Project, "before_delete")
 def _protect_inbox(mapper: Any, connection: Any, project: Project) -> None:
     ensure_not_inbox(is_inbox=project.is_inbox)
