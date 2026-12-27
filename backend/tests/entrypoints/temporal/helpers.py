@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 from temporalio.testing import WorkflowEnvironment
 from temporalio.worker import Worker
 
+from personal.entrypoints.temporal.activities import EventActivities
 from personal.entrypoints.temporal.worker import build_worker
 from personal.entrypoints.temporal.workflows import DeliverEvent
 from personal.infra.db import Database
@@ -36,21 +37,29 @@ def record_event(session: Session, user: User) -> UUID:
 
 @asynccontextmanager
 async def temporal(
-    database: Database, activities: Sequence[Callable[..., Any]] | None = None
+    database: Database,
+    *,
+    load: Callable[..., Any] | None = None,
+    delivery: Sequence[Callable[..., Any]] | None = None,
 ) -> AsyncIterator[WorkflowEnvironment]:
     """A time-skipping test server with the worker running on ``TASK_QUEUE``.
 
-    The real workflow and activities unless ``activities`` replaces them.
+    The real workflow and activities, except that ``load`` replaces
+    ``load_event`` and ``delivery`` the delivery steps (``announce_event``).
     """
+    real = EventActivities(database)
     async with await WorkflowEnvironment.start_time_skipping() as env:
-        if activities is None:
+        if load is None and delivery is None:
             worker = build_worker(env.client, database, task_queue=TASK_QUEUE)
         else:
             worker = Worker(
                 env.client,
                 task_queue=TASK_QUEUE,
                 workflows=[DeliverEvent],
-                activities=list(activities),
+                activities=[
+                    load or real.load_event,
+                    *(delivery if delivery is not None else [real.announce_event]),
+                ],
             )
         async with worker:
             yield env

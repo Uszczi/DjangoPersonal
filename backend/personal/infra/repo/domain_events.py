@@ -1,4 +1,3 @@
-from collections.abc import Sequence
 from datetime import datetime
 from typing import Any
 from uuid import UUID
@@ -14,9 +13,8 @@ class EventLogRepository:
     """The append-only log of Domain events: the transactional outbox.
 
     Use cases :meth:`append` to it in their own unit of work, so an event is
-    committed exactly when the change it describes is. The relay reads it the
-    other way round: it claims the events nobody has handed on yet, hands them
-    to Temporal and marks them dispatched, all in one transaction of its own.
+    committed exactly when the change it describes is. The delivery worker
+    reads an event back by id (:meth:`find`) once that unit of work commits.
     """
 
     def __init__(self, session: Session) -> None:
@@ -56,31 +54,3 @@ class EventLogRepository:
             .order_by(DomainEventModel.occurred_at, DomainEventModel.id)
         )
         return list(self.session.scalars(query))
-
-    def claim_undispatched(self, *, limit: int) -> list[DomainEventModel]:
-        """The oldest events not yet handed on, across all users, at most ``limit``.
-
-        The rows stay locked until the transaction ends and rows another relay
-        holds are skipped (``FOR UPDATE SKIP LOCKED``), so two relays never
-        claim the same event.
-        The ``dispatched_at IS NULL`` condition matches the partial index
-        ``ix_domain_events_undispatched``, which is why the planner can use it.
-        """
-        query = (
-            select(DomainEventModel)
-            .where(DomainEventModel.dispatched_at.is_(None))
-            .order_by(DomainEventModel.occurred_at, DomainEventModel.id)
-            .limit(limit)
-            .with_for_update(skip_locked=True)
-        )
-        return list(self.session.scalars(query))
-
-    def mark_dispatched(self, events: Sequence[DomainEventModel], *, at: datetime) -> None:
-        """Record that ``events`` were handed on; the only update an event ever gets.
-
-        An event already marked keeps its first ``dispatched_at``.
-        """
-        for event in events:
-            if event.dispatched_at is None:
-                event.dispatched_at = at
-        self.session.flush()

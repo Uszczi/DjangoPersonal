@@ -3,10 +3,13 @@
 from http import HTTPStatus
 from typing import Any
 
+from fastapi import FastAPI
 from sqlalchemy.orm import Session
 
+from personal.core.events.ports import EventsUnavailable
 from personal.infra.models import User
 from personal.infra.repo import EventLogRepository
+from tests.helpers import RecordingPublisher
 
 
 def test_user_can_create_and_browse_tasks_in_a_project(post_json: Any, api_client: Any) -> None:
@@ -298,3 +301,15 @@ def test_a_status_change_records_one_event_and_an_edit_none(
         ("task.status_changed", task_id)
     ]
     assert events[0].payload["to_status"] == "Zrobione"
+
+
+def test_a_status_change_is_refused_with_503_while_events_cannot_be_delivered(
+    app: FastAPI, post_json: Any, patch_json: Any, api_user: User, session: Session
+) -> None:
+    task_id = post_json("/api/v1/tasks/", {"title": "Ship"}).json()["id"]
+    app.state.event_publisher = RecordingPublisher(EventsUnavailable())
+
+    response = patch_json(f"/api/v1/tasks/{task_id}/", {"status": "Zrobione"})
+
+    assert response.status_code == HTTPStatus.SERVICE_UNAVAILABLE
+    assert EventLogRepository(session).list_for_user(user=api_user) == []

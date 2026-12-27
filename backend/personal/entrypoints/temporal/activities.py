@@ -14,10 +14,8 @@ from typing import Any
 from uuid import UUID
 
 from temporalio import activity
-from temporalio.exceptions import ApplicationError
 
 from personal import wiring
-from personal.core.events.contracts import EventEnvelope
 from personal.core.events.handlers import GetEventEnvelope
 from personal.core.shared.errors import NotFound
 from personal.infra.db import Database
@@ -31,28 +29,38 @@ class EventActivities:
     def __init__(self, database: Database) -> None:
         self.database = database
 
-    def _envelope(self, event_id: UUID) -> EventEnvelope:
+    def _envelope(self, event_id: UUID) -> dict[str, Any] | None:
         with self.database.transaction() as session:
-            return GetEventEnvelope(wiring.event_log_repository(session)).execute(event_id)
+            try:
+                envelope = GetEventEnvelope(wiring.event_log_repository(session)).execute(event_id)
+            except NotFound:
+                return None
+            return envelope.model_dump(mode="json")
+
+    @activity.defn(name="load_event")
+    async def load_event(self, event_id: str) -> dict[str, Any] | None:
+        """The event's envelope, or ``None`` while its unit of work has not committed.
+
+        The use case starts the workflow before its commit (ADR 0004), so a
+        missing row is an answer, not an error: the workflow asks again for a
+        while and then concludes the change was rolled back. A database error
+        still raises and is retried.
+        """
+        return await asyncio.to_thread(self._envelope, UUID(event_id))
 
     @activity.defn(name="announce_event")
-    async def announce_event(self, event_id: str) -> dict[str, Any]:
-        """Load the event's envelope and log that it reached the worker.
+    async def announce_event(self, envelope: dict[str, Any]) -> dict[str, Any]:
+        """Log that the event reached the worker and return the body a receiver will get.
 
         A stand-in for the real delivery (planning and sending to Webhooks,
-        issues 02 and 03); it already returns the body a receiver will get.
+        issues 02 and 03).
         """
-        try:
-            envelope = await asyncio.to_thread(self._envelope, UUID(event_id))
-        except NotFound as error:
-            # Retrying cannot make a missing event appear.
-            raise ApplicationError(str(error), non_retryable=True) from error
         info = activity.info()
         logger.info(
             "event_received id=%s type=%s attempt=%s workflow_id=%s",
-            envelope.id,
-            envelope.type,
+            envelope["id"],
+            envelope["type"],
             info.attempt,
             info.workflow_id,
         )
-        return envelope.model_dump(mode="json")
+        return envelope

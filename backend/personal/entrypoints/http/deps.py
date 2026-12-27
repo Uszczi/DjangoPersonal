@@ -22,6 +22,7 @@ from personal.core.accounts.ports import (
     RateLimiter,
     TokenService,
 )
+from personal.core.events.ports import EventPublisher
 from personal.core.notes_qa.ports import AnswerGenerator, Embedder
 from personal.infra.db import Database
 from personal.infra.models import User
@@ -165,6 +166,15 @@ def get_answer_generator(request: Request) -> AnswerGenerator:
 
 
 AnswerGeneratorDep = Annotated[AnswerGenerator, Depends(get_answer_generator)]
+
+
+def get_event_publisher(request: Request) -> EventPublisher:
+    """The app's one publisher (built at startup: it holds the Temporal connection)."""
+    publisher: EventPublisher = request.app.state.event_publisher
+    return publisher
+
+
+EventPublisherDep = Annotated[EventPublisher, Depends(get_event_publisher)]
 
 
 def client_address(request: Request) -> str:

@@ -20,6 +20,7 @@ from personal.core.work.contracts import (
     TimerStartRequest,
 )
 
+from .. import runtime
 from ..serialization import (
     parse_date,
     project,
@@ -169,6 +170,7 @@ def update_task(
             tasks=wiring.task_repository(session),
             tags=wiring.tag_repository(session),
             events=wiring.event_log_repository(session),
+            publisher=runtime.event_publisher,
             user=user,
         )
         return task(handler.execute(task_id, payload))

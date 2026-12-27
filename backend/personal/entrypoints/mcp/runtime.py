@@ -11,6 +11,7 @@ from uuid import UUID
 
 from personal import wiring
 from personal.core.accounts.ports import PasswordHasher, RateLimiter, TokenService
+from personal.core.events.ports import EventPublisher
 from personal.core.notes_qa.ports import AnswerGenerator, Embedder
 from personal.infra import tracing
 from personal.infra.db import Database
@@ -36,6 +37,8 @@ oauth_tokens: TokenStore = token_store(settings)
 #: The models behind ``ask_notes``; their HTTP clients pool connections across calls.
 embedder: Embedder = wiring.embedder(settings)
 answer_generator: AnswerGenerator = wiring.answer_generator(settings)
+#: Starts each recorded Domain event's delivery; holds the Temporal connection.
+event_publisher: EventPublisher = wiring.event_publisher(settings)
 
 
 def _optional_uuid(name: str) -> UUID | None:

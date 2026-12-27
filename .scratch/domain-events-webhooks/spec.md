@@ -90,7 +90,7 @@ Avoid "subscription" and "hook" for Webhook, and "notification" for Delivery.
 - Headers: `webhook-id` (event id), `webhook-timestamp` (Unix seconds at send time) and `webhook-signature` in the form `v1,<base64 HMAC-SHA256(secret, "{id}.{timestamp}.{body}")>`.
 - Any 2xx means delivered. `410` means the Webhook is switched off (`is_active = false`) and the Delivery is marked failed without further retries. Any other status, a timeout (10 s) or a connection error is retryable.
 
-**Relay (transactional outbox).**
+**Relay (transactional outbox).** *Superseded by ADR 0004: there is no relay. The use case starts the workflow before its commit, and the workflow waits for the event's row.*
 - A long-running asyncio process (`python -m personal.entrypoints.relay`, `just relay`).
 - It polls every second for undispatched events in small batches. It uses `FOR UPDATE SKIP LOCKED`, so several relays don't collide.
 - For each event it starts the delivery workflow with workflow id `event-<event id>` and a reuse policy that rejects a duplicate id, then sets `dispatched_at`.

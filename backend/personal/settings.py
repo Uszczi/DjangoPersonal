@@ -76,10 +76,10 @@ class Settings(BaseSettings):
         default=None, validation_alias="OTEL_EXPORTER_OTLP_ENDPOINT"
     )
 
-    #: Temporal frontend (``host:port``) for the event relay and the delivery
-    #: worker. Unset means off: Domain events are still recorded and simply
-    #: wait in the event log, so local development and the tests need no
-    #: Temporal server.
+    #: Temporal frontend (``host:port``) for the API and MCP server (which
+    #: start each event's delivery) and the delivery worker. Unset means off:
+    #: Domain events are still recorded but never delivered, so local
+    #: development and the tests need no Temporal server.
     temporal_address: str | None = Field(default=None, validation_alias="TEMPORAL_ADDRESS")
     temporal_namespace: str = Field(default="default", validation_alias="TEMPORAL_NAMESPACE")
     temporal_task_queue: str = Field(default="webhooks", validation_alias="TEMPORAL_TASK_QUEUE")

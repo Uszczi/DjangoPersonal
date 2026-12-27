@@ -15,3 +15,5 @@ delivery log lines with event id, webhook id, status and `trace_id`; Temporal's 
 ## Acceptance
 
 Stopping the relay on the local stack makes the lag panel climb and the alert fire.
+
+**2026-12-27**: The relay is gone (ADR 0004). `UpdateTask` starts `DeliverEvent` itself through the `EventPublisher` port before its commit, and the workflow's `load_event` waits for the commit or ends quietly after a rollback. Drop the relay service, its `/metrics` and the relay lag metric and alert from this issue; the spec's relay section is superseded too.

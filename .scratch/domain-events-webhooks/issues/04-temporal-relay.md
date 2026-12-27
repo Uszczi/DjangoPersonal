@@ -38,3 +38,5 @@ The workflow runs a single stand-in activity, `announce_event`, which loads the 
 - replace it with `plan_deliveries` and `send_delivery`;
 - mark a Delivery `failed` when its retries run out;
 - the spec's end-to-end Webhook scenarios.
+
+**2026-12-27**: The relay is gone (ADR 0004). `UpdateTask` starts `DeliverEvent` itself through the `EventPublisher` port before its commit, and the workflow's `load_event` waits for the commit or ends quietly after a rollback. Drop the relay service, its `/metrics` and the relay lag metric and alert from this issue; the spec's relay section is superseded too.

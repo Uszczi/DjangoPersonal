@@ -21,6 +21,7 @@ from personal.core.accounts.ports import (
     RateLimiter,
     TokenService,
 )
+from personal.core.events.ports import EventPublisher
 from personal.core.notes_qa.ports import AnswerGenerator, Embedder
 from personal.infra.llm import OpenAICompatibleGenerator, UnconfiguredGenerator
 from personal.infra.models import User
@@ -50,6 +51,7 @@ from personal.infra.repo import (
     WhiteboardRepository,
 )
 from personal.infra.security import JwtTokenService, ScryptPasswordHasher, SimplePasswordPolicy
+from personal.infra.temporal import TemporalEventPublisher, UndeliveredEventPublisher
 from personal.settings import Settings
 
 
@@ -186,11 +188,24 @@ class TemporalNotConfigured(RuntimeError):
 
 
 async def temporal_client(settings: Settings) -> TemporalClient:
-    """A connection to Temporal for the relay and the worker, one per process."""
+    """A connection to Temporal, one per process (or per API app)."""
     if settings.temporal_address is None:
-        raise TemporalNotConfigured("Set TEMPORAL_ADDRESS to run the relay or the worker.")
+        raise TemporalNotConfigured("Set TEMPORAL_ADDRESS to run the worker.")
     return await TemporalClient.connect(
         settings.temporal_address, namespace=settings.temporal_namespace
+    )
+
+
+def event_publisher(settings: Settings) -> EventPublisher:
+    """Starts each recorded Domain event's delivery on Temporal (ADR 0004).
+
+    Built once per process, like :func:`embedder`: it holds the connection.
+    Without ``TEMPORAL_ADDRESS`` events are only recorded.
+    """
+    if settings.temporal_address is None:
+        return UndeliveredEventPublisher()
+    return TemporalEventPublisher(
+        lambda: temporal_client(settings), task_queue=settings.temporal_task_queue
     )
 
 

@@ -85,6 +85,7 @@ def create_app(
     app.state.rate_limiter = wiring.rate_limiter(settings)
     app.state.embedder = wiring.embedder(settings)
     app.state.answer_generator = wiring.answer_generator(settings)
+    app.state.event_publisher = wiring.event_publisher(settings)
 
     _without_validation_responses(app)
     register_fastapi_error_handlers(app)
