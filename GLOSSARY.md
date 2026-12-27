@@ -5,10 +5,10 @@ DjangoPersonal organizes a person's work into projects and the tasks that belong
 ## Language
 
 **Project**:
-A named space that groups tasks.
+A named space that groups tasks. Deleting a Project deletes its Tasks with everything recorded on them: Time entries, Comments and their Attachments.
 
 **Task**:
-An action item with a title, optional description, and a status drawn from its project's ordered list of statuses. Every task belongs to exactly one project.
+An action item with a title, optional description, and a status drawn from its project's ordered list of statuses. Every task belongs to exactly one project. Deleting a Task deletes everything recorded on it: its Time entries, Comments and their Attachments.
 
 **Tag**:
 A coloured label a user puts on Tasks to group them across Projects (e.g. "Pilne", "Zakupy"). A Task may carry any number of Tags; the Task list can be narrowed to one. Tag names are unique per user, ignoring case. Deleting a Tag takes it off every Task; the Tasks stay.
@@ -25,13 +25,13 @@ _Avoid_: Image (it may be any file), Upload
 A named state a Task can be in, defined per Project as an ordered list. The list order is the order statuses and their tasks are displayed in. One status in the list is the Project's terminal status — its "done" status.
 
 **Inbox**:
-The permanent, non-renamable default project. Tasks created without an explicitly selected project, and tasks from a deleted project, are assigned to the Inbox.
+The permanent, non-renamable default project. Tasks created without an explicitly selected project are assigned to the Inbox.
 
 **Time entry**:
 A record of time spent on a Task. Has a start timestamp and an end timestamp; the time between them is the entry's duration. Created by stopping a timer or by manual logging.
 
 **Running timer**:
-The single Time entry that has a start but no end. At most one running timer exists at a time; starting a timer on another task ends the previous entry.
+The single Time entry that has a start but no end. At most one running timer exists at a time; starting a timer on another task ends the previous entry. While it runs, its Task and that Task's Project cannot be deleted.
 
 **Timer limit**:
 An optional length chosen when starting a timer (stored as the entry's planned end). When it passes, the timer stops by itself and the Time entry ends exactly at the planned end, even if nobody is watching.
@@ -98,3 +98,15 @@ _Avoid_: Seans, Lektura (one word per kind), Wpis (that is a Counter entry)
 
 **Pozycja status**:
 Where a Pozycja stands for its user: to watch/read (Do obejrzenia / Do przeczytania), in progress (W trakcie), finished (Ukończone), or abandoned (Porzucone). Never set directly: it follows from the Pozycja's latest Podejście (none yet means to watch/read), like a Wallet balance follows from its Transactions.
+
+**Domain event** (Zdarzenie):
+An unchangeable record that something happened to a user's data, kept as it was at that moment: when it happened, and a snapshot of what changed (a Task's title stays as it was then, even if renamed later). Today the only one is a Task's status change: a user moving a **Task** to another **Project status** or **Project**. Statuses changed as a side effect of editing or deleting a **Project**, and a **Task** created straight into a status, are not status changes.
+_Avoid_: Event log entry, Notification, Activity
+
+**Webhook**:
+An address on the internet a user registers so that their **Domain events** are sent to it as they happen. It receives only the **Domain events** that happen after it is created and while it is switched on; nothing that happened before or while it was off is sent to it later.
+_Avoid_: Subscription, Hook, Callback, Integration
+
+**Delivery** (Doręczenie):
+One **Domain event** sent to one **Webhook**, retried until the receiver accepts it. It ends delivered, failed (the receiver kept refusing for a day, or said it is gone for good) or cancelled (its **Webhook** was switched off first). **Deliveries** of the same Task may arrive in any order.
+_Avoid_: Notification, Message, Dispatch
