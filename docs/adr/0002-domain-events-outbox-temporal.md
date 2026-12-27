@@ -1,6 +1,6 @@
 # 0002: Domain events through a transactional outbox, delivered by Temporal
 
-Status: accepted, 2026-12-27.
+Status: accepted, 2026-12-27. The relay is superseded by ADR 0004: the use case starts the workflow itself.
 
 ## Context
 

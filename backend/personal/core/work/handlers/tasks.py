@@ -3,6 +3,7 @@ from uuid import UUID
 
 from personal.core.events import log as event_log
 from personal.core.events.contracts import ProjectRef, TaskRef, TaskStatusChanged
+from personal.core.events.ports import EventPublisher
 from personal.core.shared.errors import DomainError, NotFound
 from personal.core.shared.patch import apply_provided
 from personal.core.work import clock
@@ -131,8 +132,8 @@ class UpdateTask:
     """Apply a partial update to a task.
 
     A move to another status or Project records ``task.status_changed`` in the
-    event log, in the same unit of work as the change: either both commit or
-    neither does.
+    event log, in the same unit of work as the change (either both commit or
+    neither does), and starts its delivery through ``publisher``.
     """
 
     def __init__(
@@ -141,12 +142,14 @@ class UpdateTask:
         tasks: TaskRepository,
         tags: TagRepository,
         events: EventLogRepository,
+        publisher: EventPublisher,
         user: User,
     ):
         self.projects = projects
         self.tasks = tasks
         self.tags = tags
         self.events = events
+        self.publisher = publisher
         self.user = user
 
     def execute(self, task_id: UUID, data: PatchedTaskUpdateRequest) -> TaskModel:
@@ -190,7 +193,7 @@ class UpdateTask:
                 to_status=task.status,
                 completed=task.is_done,
             )
-            event_log.record(self.events, event, user=self.user, at=clock.now())
+            event_log.record(self.events, self.publisher, event, user=self.user, at=clock.now())
         return task
 
 

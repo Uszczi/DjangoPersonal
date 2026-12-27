@@ -21,6 +21,7 @@ from personal.infra.repo import (
     TaskRepository,
     UserRepository,
 )
+from tests.helpers import RecordingPublisher
 
 
 @pytest.fixture
@@ -50,6 +51,7 @@ def _update_task(session: Session, user: User, task: Task, **fields: object) -> 
         TaskRepository(session),
         TagRepository(session),
         EventLogRepository(session),
+        RecordingPublisher(),
         user,
     )
     return handler.execute(task.id, PatchedTaskUpdateRequest.model_validate(fields))

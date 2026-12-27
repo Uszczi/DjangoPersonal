@@ -8,7 +8,7 @@ Production has always run on Postgres (with pgvector), while local development a
 
 - **Code paths per database.** Partial indexes and JSON columns needed a `sqlite_where` or a JSON variant next to the Postgres form. Upserts chose `sqlite.insert` or `postgresql.insert`, and the note-chunk search ranked in numpy instead of pgvector. Tests covered the SQLite path, while production ran the other one, which only a few opt-in tests reached.
 - **Concurrency workarounds.** SQLite allows one writer, so every transaction started with `BEGIN IMMEDIATE` (WAL, a busy timeout), and tests had to end their transactions before a request could write.
-- **What the outbox needs.** The event relay (ADR 0002) relies on row locks and `FOR UPDATE SKIP LOCKED`, which SQLite does not have.
+- **What the outbox needed.** The event relay (ADR 0002, since replaced by ADR 0004) relied on row locks and `FOR UPDATE SKIP LOCKED`, which SQLite does not have.
 - **Different behaviour.** Booleans, time zones, collations and UUIDs behave differently on SQLite, so a test passing on SQLite said less about production.
 
 ## Decision

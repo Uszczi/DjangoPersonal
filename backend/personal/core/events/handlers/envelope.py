@@ -9,7 +9,7 @@ class GetEventEnvelope:
     """A recorded Domain event in the shape a receiver gets.
 
     Not scoped to a user: only the delivery worker calls it, for an event id the
-    relay took from the log. Never expose it through a user-facing transport.
+    use case recorded and handed to its workflow. Never expose it through a user-facing transport.
     """
 
     def __init__(self, events: EventLogRepository):

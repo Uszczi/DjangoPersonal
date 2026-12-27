@@ -17,7 +17,7 @@ def build_worker(client: Client, database: Database, *, task_queue: str) -> Work
         client,
         task_queue=task_queue,
         workflows=[DeliverEvent],
-        activities=[activities.announce_event],
+        activities=[activities.load_event, activities.announce_event],
     )
 
 

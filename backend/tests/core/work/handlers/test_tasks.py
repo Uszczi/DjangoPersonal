@@ -7,6 +7,7 @@ from uuid import UUID
 import pytest
 from sqlalchemy.orm import Session
 
+from personal.core.events.ports import EventsUnavailable
 from personal.core.work import clock
 from personal.core.work.contracts import PatchedTaskUpdateRequest, TaskCreateRequest
 from personal.core.work.handlers import CreateTask, ListTasks, UpdateTask
@@ -19,7 +20,7 @@ from personal.infra.repo import (
     TaskRepository,
     UserRepository,
 )
-from tests.helpers import count_rows
+from tests.helpers import RecordingPublisher, count_rows
 
 
 @pytest.fixture
@@ -40,13 +41,20 @@ def _create(session: Session, user: User, project: Project, title: str, status: 
     return handler.execute(request).id
 
 
-def _update(session: Session, user: User, task_id: UUID, **fields: object) -> None:
+def _update(
+    session: Session,
+    user: User,
+    task_id: UUID,
+    publisher: RecordingPublisher | None = None,
+    **fields: object,
+) -> None:
     request = PatchedTaskUpdateRequest.model_validate(fields)
     handler = UpdateTask(
         ProjectRepository(session),
         TaskRepository(session),
         TagRepository(session),
         EventLogRepository(session),
+        publisher or RecordingPublisher(),
         user,
     )
     handler.execute(task_id, request)
@@ -113,16 +121,18 @@ def test_a_status_change_records_one_task_status_changed(
     monkeypatch.setattr(clock, "now", lambda: NOW)
     task_id = _create(session, user, project, "Ship", "Todo")
 
-    _update(session, user, task_id, title="  ship it ", status="Zrobione")
+    publisher = RecordingPublisher()
+
+    _update(session, user, task_id, publisher, title="  ship it ", status="Zrobione")
 
     [event] = _events(session, user)
+    assert publisher.published == [event.id]
     assert (event.type, event.aggregate_type, event.aggregate_id) == (
         "task.status_changed",
         "task",
         task_id,
     )
     assert event.occurred_at == NOW
-    assert event.dispatched_at is None
     assert event.payload == {
         "task": {"id": str(task_id), "title": "Ship it"},
         "project": {"id": str(project.id), "name": "Planning"},
@@ -164,10 +174,29 @@ def test_an_edit_that_keeps_status_and_project_records_nothing(
     session: Session, user: User, project: Project, fields: dict[str, Any]
 ) -> None:
     task_id = _create(session, user, project, "Stay", "Todo")
+    publisher = RecordingPublisher()
 
-    _update(session, user, task_id, **fields)
+    _update(session, user, task_id, publisher, **fields)
 
     assert _events(session, user) == []
+    assert publisher.published == []
+
+
+def test_a_change_whose_event_cannot_be_published_is_refused(database: Database) -> None:
+    with database.transaction() as session:
+        user = UserRepository(session).create(username="offline", password_hash="hash")
+        project = ProjectRepository(session).save(Project(user_id=user.id, name="Planning"))
+        task_id = _create(session, user, project, "Ship", "Todo")
+
+    with pytest.raises(EventsUnavailable), database.transaction() as session:
+        owner = UserRepository(session).get_by_username("offline")
+        assert owner is not None
+        _update(session, owner, task_id, RecordingPublisher(EventsUnavailable()), status="Zrobione")
+
+    with database.transaction() as session:
+        assert count_rows(session, DomainEvent) == 0
+        task = TaskRepository(session).find(task_id, user=user)
+        assert task is not None and task.status == "Todo"
 
 
 def test_a_rolled_back_change_leaves_no_event(database: Database) -> None:
