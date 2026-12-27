@@ -20,6 +20,23 @@ jobs:
     defaults:
       run:
         working-directory: backend
+    services:
+      # The image production runs; each pytest worker makes its own database in it.
+      postgres:
+        image: pgvector/pgvector:pg17-trixie
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+        - 5434:5432
+        options: >-
+          --tmpfs /var/lib/postgresql/data
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 30
+    env:
+      TEST_POSTGRES_URL: postgresql+psycopg://postgres:postgres@127.0.0.1:5434/postgres
     steps:
     - name: Checkout code
       uses: actions/checkout@v4

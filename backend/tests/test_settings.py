@@ -2,7 +2,7 @@
 
 import pytest
 
-from personal.settings import BASE_DIR, INSECURE_DEV_SECRET_KEY, Settings
+from personal.settings import INSECURE_DEV_SECRET_KEY, Settings
 
 
 def test_settings_read_the_environment(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -44,7 +44,10 @@ def test_settings_defaults(monkeypatch: pytest.MonkeyPatch) -> None:
         "DEBUG",
         "ALLOWED_HOSTS",
         "POSTGRES_HOST",
-        "SQLITE_PATH",
+        "POSTGRES_PORT",
+        "POSTGRES_DB",
+        "POSTGRES_USER",
+        "POSTGRES_PASSWORD",
         "OLLAMA_URL",
         "EMBEDDING_MODEL",
         "LLM_MODEL",
@@ -57,8 +60,10 @@ def test_settings_defaults(monkeypatch: pytest.MonkeyPatch) -> None:
     assert settings.secret_key == INSECURE_DEV_SECRET_KEY
     assert settings.debug is False
     assert settings.allowed_hosts == ["localhost", "127.0.0.1"]
-    assert settings.database_url.drivername == "sqlite+pysqlite"
-    assert settings.database_url.database == str(BASE_DIR / "db.sqlite3")
+    # The development server ``just db`` starts.
+    assert settings.database_url.render_as_string(hide_password=False) == (
+        "postgresql+psycopg://app_user:supersecret@127.0.0.1:5433/djangopersonal_db"
+    )
     assert settings.ollama_url == "http://localhost:11434"
     assert settings.embedding_model == "embeddinggemma-2:270m"
     assert settings.llm_model is None

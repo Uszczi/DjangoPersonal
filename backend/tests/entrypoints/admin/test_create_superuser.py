@@ -10,14 +10,15 @@ from personal.entrypoints.admin import create_superuser
 from personal.infra.db import Database
 from personal.infra.models import Category, User
 from personal.settings import Settings
+from tests import postgres
 from tests.conftest import DEFAULT_PASSWORD
 
 
 @pytest.fixture
 def cli_env(monkeypatch: pytest.MonkeyPatch, settings: Settings, database: Database) -> None:
     """Point the CLI's ``Settings()`` at the test database and answer its prompts."""
-    monkeypatch.setenv("SQLITE_PATH", str(settings.sqlite_path))
-    monkeypatch.delenv("POSTGRES_HOST", raising=False)
+    for name, value in postgres.environment_for(settings).items():
+        monkeypatch.setenv(name, value)
     monkeypatch.setattr("getpass.getpass", lambda prompt: DEFAULT_PASSWORD)
 
 

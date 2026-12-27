@@ -36,7 +36,6 @@ class Attempt(Base):
             "uq_bibliography_attempts_one_in_progress",
             "item_id",
             unique=True,
-            sqlite_where=text("outcome = 'in_progress'"),
             postgresql_where=text("outcome = 'in_progress'"),
         ),
     )

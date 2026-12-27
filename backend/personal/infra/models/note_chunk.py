@@ -1,7 +1,7 @@
 from uuid import UUID
 
 from pgvector.sqlalchemy import VECTOR
-from sqlalchemy import JSON, ForeignKey, String, Text, UniqueConstraint
+from sqlalchemy import ForeignKey, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .base import Base, new_id
@@ -17,8 +17,8 @@ class NoteChunk(Base):
     ``embedding_model`` which vectors are stale after a model change, since vectors from
     different models are not comparable.
 
-    The embedding is a pgvector ``vector`` on Postgres, so the database ranks chunks itself,
-    and JSON on SQLite. It has no fixed dimension: a model change only needs re-indexing, not
+    The embedding is a pgvector ``vector``, so the database ranks chunks itself. It has no
+    fixed dimension: a model change only needs re-indexing, not
     a migration. The price is no approximate index (HNSW needs one dimension), so Postgres
     compares every chunk of the user - exact, and fast enough for personal notes.
     """
@@ -38,7 +38,7 @@ class NoteChunk(Base):
     text: Mapped[str] = mapped_column(Text)
     content_hash: Mapped[str] = mapped_column(String(64))
     embedding_model: Mapped[str] = mapped_column(String(100))
-    embedding: Mapped[list[float]] = mapped_column(JSON().with_variant(VECTOR(), "postgresql"))
+    embedding: Mapped[list[float]] = mapped_column(VECTOR())
 
     user: Mapped[User] = relationship()
     whiteboard: Mapped[Whiteboard] = relationship()

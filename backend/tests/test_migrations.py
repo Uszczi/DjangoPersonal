@@ -1,13 +1,14 @@
 """The Alembic history builds exactly the schema the models describe."""
 
 from pathlib import Path
+from uuid import UUID
 
 import pytest
 from alembic import command
 from alembic.autogenerate import compare_metadata
 from alembic.config import Config
 from alembic.migration import MigrationContext
-from sqlalchemy import Engine, create_engine, inspect, text
+from sqlalchemy import URL, Engine, create_engine, inspect, text
 
 from personal.infra.models import Base
 
@@ -15,10 +16,12 @@ BACKEND_DIR = Path(__file__).resolve().parent.parent
 
 
 @pytest.fixture
-def alembic_config(tmp_path: Path) -> Config:
+def alembic_config(empty_database_url: URL) -> Config:
     config = Config(str(BACKEND_DIR / "alembic.ini"))
     config.set_main_option("script_location", str(BACKEND_DIR / "alembic"))
-    config.set_main_option("sqlalchemy.url", f"sqlite+pysqlite:///{tmp_path / 'migrated.sqlite3'}")
+    url = empty_database_url.render_as_string(hide_password=False)
+    # ConfigParser interpolation reads ``%`` as a reference.
+    config.set_main_option("sqlalchemy.url", url.replace("%", "%%"))
     return config
 
 
@@ -75,7 +78,7 @@ def test_existing_duplicate_whiteboard_names_are_numbered(alembic_config: Config
             connection.execute(
                 text(
                     "INSERT INTO users (id, username, password, is_active, is_staff, date_joined)"
-                    " VALUES (:id, :name, 'x', 1, 0, '2026-01-01')"
+                    " VALUES (:id, :name, 'x', true, false, '2026-01-01')"
                 ),
                 {"id": user, "name": f"user{user}"},
             )
@@ -129,7 +132,7 @@ def test_folder_names_lose_spaces_and_slashes(alembic_config: Config) -> None:
         connection.execute(
             text(
                 "INSERT INTO users (id, username, password, is_active, is_staff, date_joined)"
-                " VALUES (1, 'user1', 'x', 1, 0, '2026-01-01')"
+                " VALUES (1, 'user1', 'x', true, false, '2026-01-01')"
             )
         )
         for id_, parent, name in [
@@ -158,10 +161,10 @@ def test_existing_categories_become_expense_ones(alembic_config: Config) -> None
         connection.execute(
             text(
                 "INSERT INTO users (id, username, password, is_active, is_staff, date_joined)"
-                " VALUES (1, 'user1', 'x', 1, 0, '2026-01-01')"
+                " VALUES (1, 'user1', 'x', true, false, '2026-01-01')"
             )
         )
-        for id_, name, is_system in [(1, "Jedzenie", 0), (2, "System", 1)]:
+        for id_, name, is_system in [(1, "Jedzenie", False), (2, "System", True)]:
             connection.execute(
                 text(
                     "INSERT INTO categories (id, user_id, name, normalized_name, is_system, icon)"
@@ -184,11 +187,11 @@ def test_integer_keys_become_uuids_that_keep_rows_linked_and_ordered(
     engine = create_engine(alembic_config.get_main_option("sqlalchemy.url") or "")
     statements = [
         "INSERT INTO users (id, username, password, is_active, is_staff, date_joined)"
-        " VALUES (7, 'ala', 'x', 1, 0, '2026-01-01'), (3, 'ola', 'x', 1, 0, '2026-01-01')",
+        " VALUES (7, 'ala', 'x', true, false, '2026-01-01'), (3, 'ola', 'x', true, false, '2026-01-01')",
         "INSERT INTO user_settings (user_id, theme) VALUES (7, 'dark')",
         "INSERT INTO projects (id, user_id, name, normalized_name, description, is_inbox,"
         " position, project_statuses, terminal_status)"
-        " VALUES (1, 7, 'Inbox', 'inbox', '', 1, 0, '[\"todo\", \"done\"]', 'done')",
+        " VALUES (1, 7, 'Inbox', 'inbox', '', true, 0, '[\"todo\", \"done\"]', 'done')",
         "INSERT INTO tasks (id, project_id, title, description, status, position)"
         " VALUES (5, 1, 'Pierwsze', '', 'todo', 0), (9, 1, 'Drugie', '', 'todo', 0)",
         "INSERT INTO time_entries (id, user_id, task_id, title, start)"
@@ -213,7 +216,7 @@ def test_integer_keys_become_uuids_that_keep_rows_linked_and_ordered(
     command.upgrade(alembic_config, "head")
 
     with engine.connect() as connection:
-        users: dict[str, str] = dict(
+        users: dict[str, UUID] = dict(
             connection.execute(text("SELECT username, id FROM users")).all()
         )
         theme_owner = connection.execute(text("SELECT user_id FROM user_settings")).scalar()
@@ -233,7 +236,7 @@ def test_integer_keys_become_uuids_that_keep_rows_linked_and_ordered(
         ).scalar()
         chunks = connection.execute(text("SELECT count(*) FROM note_chunks")).scalar()
 
-    assert all(len(user_id) == 32 for user_id in users.values())
+    assert all(user_id.version == 7 for user_id in users.values())
     assert users["ola"] < users["ala"], "ids follow the old order"
     assert theme_owner == users["ala"]
     assert [title for _, title in tasks] == ["Pierwsze", "Drugie"]

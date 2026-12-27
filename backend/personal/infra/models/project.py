@@ -2,7 +2,6 @@ from typing import Any
 from uuid import UUID
 
 from sqlalchemy import (
-    JSON,
     CheckConstraint,
     ForeignKey,
     Index,
@@ -46,7 +45,6 @@ class Project(Base):
             "one_inbox_project_per_user",
             "user_id",
             unique=True,
-            sqlite_where=text("is_inbox"),
             postgresql_where=text("is_inbox"),
         ),
         CheckConstraint(
@@ -65,9 +63,7 @@ class Project(Base):
     description: Mapped[str] = mapped_column(Text, default="")
     is_inbox: Mapped[bool] = mapped_column(default=False)
     position: Mapped[int] = mapped_column(default=0)
-    project_statuses: Mapped[list[str]] = mapped_column(
-        JSON().with_variant(JSONB(), "postgresql"), default=default_project_statuses
-    )
+    project_statuses: Mapped[list[str]] = mapped_column(JSONB(), default=default_project_statuses)
     terminal_status: Mapped[str] = mapped_column(
         String(MAX_STATUS_LENGTH), default=DEFAULT_TERMINAL_STATUS
     )

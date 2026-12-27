@@ -1,15 +1,16 @@
 """Health and metrics endpoints."""
 
 from http import HTTPStatus
-from pathlib import Path
 
 import pytest
 from prometheus_client import REGISTRY
+from sqlalchemy import URL
 
 from personal.entrypoints.http.app import create_app, report_build
 from personal.infra import schema
 from personal.infra.db import Database
 from personal.settings import Settings
+from tests import postgres
 from tests.entrypoints.http.probe import PROBE_PREFIX
 from tests.harness import ApiClient, FastAPITransport
 
@@ -42,13 +43,10 @@ def test_readiness_confirms_the_database(probe_client: ApiClient) -> None:
     assert response.json() == {"status": "ok", "database": "ok"}
 
 
-def test_readiness_reports_an_unreachable_database(tmp_path: Path) -> None:
-    unreachable = tmp_path / "missing-dir" / "probe_app.sqlite3"
-    probe_client = ApiClient(
-        FastAPITransport(
-            create_app(Settings(sqlite_path=unreachable, allowed_hosts=["testserver"]))
-        )
-    )
+def test_readiness_reports_an_unreachable_database(settings: Settings) -> None:
+    # Nothing listens on port 1.
+    unreachable = settings.model_copy(update={"postgres_port": 1})
+    probe_client = ApiClient(FastAPITransport(create_app(unreachable)))
 
     response = probe_client.get("/health/ready")
 
@@ -80,9 +78,9 @@ def test_requests_are_counted_by_route_template(probe_client: ApiClient) -> None
 
 
 def test_the_build_and_a_schema_mismatch_are_reported(
-    tmp_path: Path, caplog: pytest.LogCaptureFixture
+    empty_database_url: URL, caplog: pytest.LogCaptureFixture
 ) -> None:
-    settings = Settings(sqlite_path=tmp_path / "unmigrated.sqlite3", app_version="abc1234")
+    settings = postgres.settings_for(empty_database_url, app_version="abc1234")
 
     report_build(settings, Database(settings))
 

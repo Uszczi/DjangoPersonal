@@ -22,7 +22,6 @@ def run_migrations_offline() -> None:
         url=database_url(),
         target_metadata=Base.metadata,
         literal_binds=True,
-        render_as_batch=True,
     )
     with context.begin_transaction():
         context.run_migrations()
@@ -34,8 +33,6 @@ def run_migrations_online() -> None:
         context.configure(
             connection=connection,
             target_metadata=Base.metadata,
-            # SQLite cannot ALTER most things; batch mode rebuilds the table.
-            render_as_batch=True,
             compare_type=True,
         )
         with context.begin_transaction():

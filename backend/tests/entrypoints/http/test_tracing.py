@@ -1,7 +1,6 @@
 """Tracing the API: a request is one trace, with a child span per SQL query."""
 
 from collections.abc import Callable, Iterator
-from pathlib import Path
 
 import pytest
 from fastapi import FastAPI
@@ -15,6 +14,7 @@ from personal.infra import factories
 from personal.infra.db import Database
 from personal.infra.models import User
 from personal.settings import Settings
+from tests import postgres
 from tests.entrypoints.helpers import recorded_trace
 from tests.harness import ApiClient, FastAPITransport
 
@@ -58,10 +58,11 @@ def test_health_probes_are_not_traced(
 
 
 def test_the_served_app_runs_untraced_without_an_otlp_endpoint(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    monkeypatch: pytest.MonkeyPatch, settings: Settings
 ) -> None:
     monkeypatch.delenv("OTEL_EXPORTER_OTLP_ENDPOINT", raising=False)
-    monkeypatch.setenv("SQLITE_PATH", str(tmp_path / "served.sqlite3"))
+    for name, value in postgres.environment_for(settings).items():
+        monkeypatch.setenv(name, value)
     monkeypatch.setattr("personal.entrypoints.http.app.configure_logging", lambda: None)
 
     app = create_served_app()

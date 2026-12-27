@@ -3,8 +3,9 @@
 #
 # It runs beside the usual `just backend` / `just frontend` / `just mobile`
 # without touching them: its own ports (API :8010, Vite :5180, Metro :8091)
-# and its own SQLite database in .proto/, seeded with the demo data on first
-# start. The servers reload on code changes. Logs: .proto/<name>.log.
+# and its own database, djangopersonal_proto on the development Postgres
+# (scripts/pg.sh dev), seeded with the demo data on first start. The servers
+# reload on code changes. Logs: .proto/<name>.log.
 #
 # `mobile` adds Metro for the Expo app, pointed at the isolated API, and
 # forwards both ports into the running Android emulators (adb reverse), so
@@ -19,9 +20,10 @@ api_port=${PROTO_API_PORT:-8010}
 web_port=${PROTO_WEB_PORT:-5180}
 metro_port=${PROTO_METRO_PORT:-8091}
 adb=$(command -v adb || echo "${ANDROID_HOME:-$HOME/Android/Sdk}/platform-tools/adb")
-export SQLITE_PATH="$dir/db.sqlite3"
-# The shell may point at a Postgres; the prototype always uses its own SQLite.
-unset POSTGRES_HOST REDIS_URL OTEL_EXPORTER_OTLP_ENDPOINT
+# The shell may point at another Postgres; the prototype always uses its own
+# database on the development server.
+unset POSTGRES_HOST POSTGRES_PORT POSTGRES_USER POSTGRES_PASSWORD REDIS_URL OTEL_EXPORTER_OTLP_ENDPOINT
+export POSTGRES_DB=djangopersonal_proto
 
 running() { [ -f "$dir/$1.pid" ] && kill -0 "$(cat "$dir/$1.pid")" 2>/dev/null; }
 
@@ -63,6 +65,12 @@ wait_for() { # name, url[, expected body]
 
 up() {
     mkdir -p "$dir"
+    "$root/scripts/pg.sh" dev
+    if [ -z "$(docker exec djangopersonal-dev-db psql -U app_user -d postgres -tAc \
+        "SELECT 1 FROM pg_database WHERE datname = '$POSTGRES_DB'")" ]; then
+        docker exec djangopersonal-dev-db createdb -U app_user "$POSTGRES_DB"
+        rm -f "$dir/seeded"
+    fi
     cd "$root/backend"
     uv run --quiet alembic upgrade head
     if [ ! -f "$dir/seeded" ]; then
@@ -121,7 +129,12 @@ case "${1:-}" in
     mobile) mobile ;;
     down) stop metro; stop frontend; stop backend ;;
     status) status ;;
-    reset) stop metro; stop frontend; stop backend; rm -rf "$dir"; echo "removed $dir" ;;
+    reset)
+        stop metro; stop frontend; stop backend
+        if docker ps -q --filter name=^djangopersonal-dev-db$ | grep -q .; then
+            docker exec djangopersonal-dev-db dropdb -U app_user --if-exists --force "$POSTGRES_DB"
+        fi
+        rm -rf "$dir"; echo "removed $dir and the $POSTGRES_DB database" ;;
     logs) tail -n 50 -f "$dir"/*.log ;;
     *) echo "usage: $0 up|mobile|down|status|reset|logs" >&2; exit 1 ;;
 esac

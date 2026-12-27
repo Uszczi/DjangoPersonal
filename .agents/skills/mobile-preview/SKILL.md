@@ -5,7 +5,7 @@ description: Run DjangoPersonal's mobile app (Expo) on an Android emulator again
 
 # Mobile preview
 
-The Expo app runs in Expo Go on an Android emulator, against the same isolated backend as `app-preview`: API on :8010 with its own seeded SQLite in `.proto/`, plus Metro on :8091. It never touches the user's own `just backend` / `just mobile` or their phone. Metro reloads on code changes, so edit the code and look again; there is no need to restart.
+The Expo app runs in Expo Go on an Android emulator, against the same isolated backend as `app-preview`: API on :8010 with its own seeded database (`djangopersonal_proto` on the development Postgres), plus Metro on :8091. It never touches the user's own `just backend` / `just mobile` or their phone. Metro reloads on code changes, so edit the code and look again; there is no need to restart.
 
 ## 1. Boot the emulator
 
@@ -63,6 +63,6 @@ The session survives later `open` calls.
 - Metro reloads edits to existing files but does not notice a **new** file: a new module fails as `Unable to resolve module` and the app keeps the old bundle. Restart Metro: `kill -- -$(cat .proto/metro.pid); rm .proto/metro.pid; just proto-mobile`, then reopen the app with `open … --relaunch`.
 
 - To change the API code, edit it: the proto backend reloads. After a model change, run `just proto-mobile` again, which migrates first.
-- Data you create stays in `.proto/db.sqlite3`. `just proto-reset` gives a fresh seed.
+- Data you create stays in the `djangopersonal_proto` database. `just proto-reset` gives a fresh seed.
 - `EXPO_PUBLIC_API_URL` is baked into the bundle (`http://127.0.0.1:8010`). Inside the emulator, 127.0.0.1 reaches this machine only through `adb reverse`. If requests fail after an emulator restart, run `just proto-mobile` again.
 - For the web app, use `app-preview`.

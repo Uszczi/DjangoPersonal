@@ -1,66 +1,11 @@
-"""NoteChunkRepository: storing a Notatka's chunks and finding the closest ones.
+"""NoteChunkRepository: storing a Notatka's chunks and finding the closest ones (pgvector)."""
 
-``search`` has a path per database, so every test runs on SQLite and, when
-``TEST_POSTGRES_HOST`` points at a Postgres with pgvector (``pgvector/pgvector:pg17``),
-on Postgres too. The Postgres database is emptied after each test.
-"""
-
-import os
-from collections.abc import Iterator
-
-import pytest
-from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-from personal.infra import factories
-from personal.infra.db import Database
-from personal.infra.models import Base, NoteChunk, User, Whiteboard
+from personal.infra.models import NoteChunk, User, Whiteboard
 from personal.infra.repo import NoteChunkRepository, UserRepository, WhiteboardRepository
-from personal.settings import Settings
 
 MODEL = "test-model"
-POSTGRES_LOCK_KEY = 4242
-
-
-def _postgres_settings() -> Settings:
-    host = os.environ.get("TEST_POSTGRES_HOST")
-    if not host:
-        pytest.skip("TEST_POSTGRES_HOST is not set")
-    return Settings(
-        postgres_host=host,
-        postgres_port=int(os.environ.get("TEST_POSTGRES_PORT", "5432")),
-        postgres_db=os.environ.get("TEST_POSTGRES_DB", "test_db"),
-        postgres_user=os.environ.get("TEST_POSTGRES_USER", "app_user"),
-        postgres_password=os.environ.get("TEST_POSTGRES_PASSWORD", "test"),
-    )
-
-
-@pytest.fixture(params=["sqlite", "postgresql"])
-def session(request: pytest.FixtureRequest) -> Iterator[Session]:
-    if request.param == "sqlite":
-        database: Database = request.getfixturevalue("database")
-        with database.session_factory() as session:
-            factories.bind_session(session)
-            yield session
-            factories.bind_session(None)
-        return
-
-    database = Database(_postgres_settings())
-    # The xdist workers share this database, so its tests take turns.
-    with database.engine.connect() as lock:
-        lock.execute(text("SELECT pg_advisory_lock(:key)"), {"key": POSTGRES_LOCK_KEY})
-        with database.engine.begin() as connection:
-            connection.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
-        Base.metadata.create_all(database.engine)
-        try:
-            with database.session_factory() as session:
-                factories.bind_session(session)
-                yield session
-                factories.bind_session(None)
-        finally:
-            Base.metadata.drop_all(database.engine)
-            lock.execute(text("SELECT pg_advisory_unlock(:key)"), {"key": POSTGRES_LOCK_KEY})
-    database.dispose()
 
 
 def _note(session: Session, user: User, name: str = "Samochód") -> Whiteboard:

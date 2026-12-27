@@ -92,7 +92,7 @@ Avoid "subscription" and "hook" for Webhook, and "notification" for Delivery.
 
 **Relay (transactional outbox).**
 - A long-running asyncio process (`python -m personal.entrypoints.relay`, `just relay`).
-- It polls every second for undispatched events in small batches. On Postgres it uses `FOR UPDATE SKIP LOCKED`, so several relays don't collide; on SQLite it runs single.
+- It polls every second for undispatched events in small batches. It uses `FOR UPDATE SKIP LOCKED`, so several relays don't collide.
 - For each event it starts the delivery workflow with workflow id `event-<event id>` and a reuse policy that rejects a duplicate id, then sets `dispatched_at`.
 - If the relay crashes between start and mark, the retry's start is rejected as already started and the relay just marks the event. That makes delivery at-least-once, with a single workflow per event.
 - Without `TEMPORAL_ADDRESS` the relay refuses to start, and events simply accumulate.

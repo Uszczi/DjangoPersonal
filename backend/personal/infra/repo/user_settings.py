@@ -1,5 +1,5 @@
 from sqlalchemy import select
-from sqlalchemy.dialects import postgresql, sqlite
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from personal.infra.models import User
@@ -28,11 +28,6 @@ class UserSettingsRepository:
         found = self.session.get(UserSettingsModel, user.id)
         if found is not None:
             return found
-        insert = (
-            postgresql.insert
-            if self.session.get_bind().dialect.name == "postgresql"
-            else sqlite.insert
-        )
         self.session.execute(
             insert(UserSettingsModel)
             .values(user_id=user.id, theme=DEFAULT_THEME)

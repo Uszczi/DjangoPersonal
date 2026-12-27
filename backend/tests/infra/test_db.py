@@ -1,4 +1,4 @@
-"""The SQLite unit of work under concurrent writers (local development)."""
+"""The unit of work under concurrent writers."""
 
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
@@ -12,7 +12,7 @@ from personal.wiring import user_repository
 
 
 def test_concurrent_writes_wait_for_each_other(database: Database) -> None:
-    """Each request writes in its own thread; none may fail with "database is locked"."""
+    """Each request writes in its own thread; every write lands."""
     with database.transaction() as session:
         user = user_repository(session).create(username="u", password_hash="x")
         counter = Counter(user=user, name="Kawa")

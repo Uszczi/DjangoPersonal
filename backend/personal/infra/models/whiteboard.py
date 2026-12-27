@@ -2,7 +2,7 @@ from datetime import datetime
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import JSON, ForeignKey, Index, String, event, text
+from sqlalchemy import ForeignKey, Index, String, event, text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -30,7 +30,6 @@ class Whiteboard(Base):
             "user_id",
             "name",
             unique=True,
-            sqlite_where=text("folder_id IS NULL"),
             postgresql_where=text("folder_id IS NULL"),
         ),
         Index(
@@ -38,7 +37,6 @@ class Whiteboard(Base):
             "folder_id",
             "name",
             unique=True,
-            sqlite_where=text("folder_id IS NOT NULL"),
             postgresql_where=text("folder_id IS NOT NULL"),
         ),
     )
@@ -54,9 +52,7 @@ class Whiteboard(Base):
     )
     kind: Mapped[str] = mapped_column(String(20), default=KIND_WHITEBOARD)
     name: Mapped[str] = mapped_column(String(200), default=UNTITLED_WHITEBOARD_NAME)
-    content: Mapped[dict[str, Any]] = mapped_column(
-        JSON().with_variant(JSONB(), "postgresql"), default=default_board_content
-    )
+    content: Mapped[dict[str, Any]] = mapped_column(JSONB(), default=default_board_content)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utc_now)
     updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utc_now, onupdate=utc_now)
 

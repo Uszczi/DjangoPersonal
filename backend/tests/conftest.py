@@ -1,13 +1,13 @@
 """Shared fixtures for the test suite.
 
-Every test gets a throwaway SQLite database with the full schema:
-``session`` for repository-level tests, and an app (``transport``) on the same
-database for API tests. Users come from :func:`make_user`, other rows from the
+Every test runs on Postgres (``tests/postgres.py``): each pytest worker has a
+database with the full schema, emptied after every test. ``session`` serves
+repository-level tests, and an app (``transport``) on the same database the
+API tests. Users come from :func:`make_user`, other rows from the
 factories in ``personal.infra.factories`` (bound to the test's session).
 """
 
 from collections.abc import Callable, Iterator
-from pathlib import Path
 from typing import Any
 
 import pytest
@@ -15,6 +15,7 @@ from fastapi import FastAPI
 from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import SimpleSpanProcessor
 from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
+from sqlalchemy import URL, create_engine
 from sqlalchemy.orm import Session
 
 from personal import wiring
@@ -22,9 +23,10 @@ from personal.core.accounts.ports import PasswordHasher, TokenService
 from personal.entrypoints.http.app import create_app
 from personal.infra import factories
 from personal.infra.db import Database
-from personal.infra.models import Base, User
+from personal.infra.models import User
 from personal.settings import Settings
 
+from . import postgres
 from .harness import ApiClient, FastAPITransport, Response, Transport
 
 DEFAULT_PASSWORD = "StrongPass123!"
@@ -39,22 +41,45 @@ def pytest_addoption(parser: pytest.Parser) -> None:
     )
 
 
-@pytest.fixture
-def settings(tmp_path: Path) -> Settings:
-    return Settings(sqlite_path=tmp_path / "test.sqlite3", allowed_hosts=["testserver"])
+def pytest_sessionstart(session: pytest.Session) -> None:
+    # Once, in the controller; xdist workers find the server running.
+    if not hasattr(session.config, "workerinput"):
+        postgres.ensure_server()
+
+
+@pytest.fixture(scope="session")
+def database_url(worker_id: str) -> Iterator[URL]:
+    """This worker's database, with the models' schema."""
+    name = f"test_{worker_id}"
+    url = postgres.create_database(name, with_schema=True)
+    yield url
+    postgres.drop_database(name)
 
 
 @pytest.fixture
-def database(settings: Settings) -> Iterator[Database]:
-    """The test database, with the schema the models describe.
+def empty_database_url(worker_id: str) -> Iterator[URL]:
+    """A database of this worker's with no tables at all (no migrations run)."""
+    name = f"empty_{worker_id}"
+    yield postgres.create_database(name, with_schema=False)
+    postgres.drop_database(name)
 
-    ``create_all`` rather than the migrations, for speed; ``test_migrations``
-    checks that the two agree.
-    """
+
+@pytest.fixture
+def settings(database_url: URL) -> Settings:
+    return postgres.settings_for(database_url, allowed_hosts=["testserver"])
+
+
+@pytest.fixture
+def database(settings: Settings, database_url: URL) -> Iterator[Database]:
+    """The test database; every row the test wrote is gone afterwards."""
     database = Database(settings)
-    Base.metadata.create_all(database.engine)
     yield database
     database.dispose()
+    engine = create_engine(database_url)
+    try:
+        postgres.empty_tables(engine)
+    finally:
+        engine.dispose()
 
 
 @pytest.fixture
