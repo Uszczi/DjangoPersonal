@@ -1,14 +1,25 @@
-"""CreateTask and UpdateTask: where a Task lands in its status list."""
+"""CreateTask and UpdateTask: where a Task lands in its status list, and its events."""
 
+from datetime import UTC, datetime
+from typing import Any
 from uuid import UUID
 
 import pytest
 from sqlalchemy.orm import Session
 
+from personal.core.work import clock
 from personal.core.work.contracts import PatchedTaskUpdateRequest, TaskCreateRequest
 from personal.core.work.handlers import CreateTask, ListTasks, UpdateTask
-from personal.infra.models import Project, User
-from personal.infra.repo import ProjectRepository, TagRepository, TaskRepository, UserRepository
+from personal.infra.db import Database
+from personal.infra.models import DomainEvent, Project, User
+from personal.infra.repo import (
+    EventLogRepository,
+    ProjectRepository,
+    TagRepository,
+    TaskRepository,
+    UserRepository,
+)
+from tests.helpers import count_rows
 
 
 @pytest.fixture
@@ -32,7 +43,11 @@ def _create(session: Session, user: User, project: Project, title: str, status: 
 def _update(session: Session, user: User, task_id: UUID, **fields: object) -> None:
     request = PatchedTaskUpdateRequest.model_validate(fields)
     handler = UpdateTask(
-        ProjectRepository(session), TaskRepository(session), TagRepository(session), user
+        ProjectRepository(session),
+        TaskRepository(session),
+        TagRepository(session),
+        EventLogRepository(session),
+        user,
     )
     handler.execute(task_id, request)
 
@@ -83,3 +98,92 @@ def test_a_reopened_task_joins_the_end_of_its_list(
     _update(session, user, reopened, status="Todo")
 
     assert _titles(session, user, project, "Todo") == ["Open", "Reopened"]
+
+
+NOW = datetime(2026, 12, 27, 12, 0, tzinfo=UTC)
+
+
+def _events(session: Session, user: User) -> list[DomainEvent]:
+    return EventLogRepository(session).list_for_user(user=user)
+
+
+def test_a_status_change_records_one_task_status_changed(
+    session: Session, user: User, project: Project, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(clock, "now", lambda: NOW)
+    task_id = _create(session, user, project, "Ship", "Todo")
+
+    _update(session, user, task_id, title="  ship it ", status="Zrobione")
+
+    [event] = _events(session, user)
+    assert (event.type, event.aggregate_type, event.aggregate_id) == (
+        "task.status_changed",
+        "task",
+        task_id,
+    )
+    assert event.occurred_at == NOW
+    assert event.dispatched_at is None
+    assert event.payload == {
+        "task": {"id": str(task_id), "title": "Ship it"},
+        "project": {"id": str(project.id), "name": "Planning"},
+        "from_status": "Todo",
+        "to_status": "Zrobione",
+        "completed": True,
+    }
+
+
+def test_a_move_out_of_the_terminal_status_is_not_completed(
+    session: Session, user: User, project: Project
+) -> None:
+    task_id = _create(session, user, project, "Reopen", "Zrobione")
+
+    _update(session, user, task_id, status="Todo")
+
+    [event] = _events(session, user)
+    assert (event.payload["from_status"], event.payload["completed"]) == ("Zrobione", False)
+
+
+def test_a_move_to_another_project_records_an_event(
+    session: Session, user: User, project: Project
+) -> None:
+    other = ProjectRepository(session).save(Project(user_id=user.id, name="Later"))
+    task_id = _create(session, user, project, "Move", "Todo")
+
+    _update(session, user, task_id, project=other.id)
+
+    [event] = _events(session, user)
+    assert event.payload["project"] == {"id": str(other.id), "name": "Later"}
+    assert (event.payload["from_status"], event.payload["to_status"]) == ("Todo", "Todo")
+
+
+@pytest.mark.parametrize(
+    "fields",
+    [{"title": "Renamed"}, {"status": "Todo"}, {"position": 0}, {"description": "More"}],
+)
+def test_an_edit_that_keeps_status_and_project_records_nothing(
+    session: Session, user: User, project: Project, fields: dict[str, Any]
+) -> None:
+    task_id = _create(session, user, project, "Stay", "Todo")
+
+    _update(session, user, task_id, **fields)
+
+    assert _events(session, user) == []
+
+
+def test_a_rolled_back_change_leaves_no_event(database: Database) -> None:
+    with database.transaction() as session:
+        user = UserRepository(session).create(username="rollback", password_hash="hash")
+        project = ProjectRepository(session).save(Project(user_id=user.id, name="Planning"))
+        task_id = _create(session, user, project, "Ship", "Todo")
+
+    with pytest.raises(RuntimeError), database.transaction() as session:
+        owner = UserRepository(session).get_by_username("rollback")
+        assert owner is not None
+        _update(session, owner, task_id, status="Zrobione")
+        assert count_rows(session, DomainEvent) == 1
+        raise RuntimeError("the request failed after the change")
+
+    with database.transaction() as session:
+        assert count_rows(session, DomainEvent) == 0
+        task = TaskRepository(session).find(task_id, user=user)
+        assert task is not None and task.status == "Todo"

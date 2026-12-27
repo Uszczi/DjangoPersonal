@@ -14,7 +14,13 @@ from personal.core.work.contracts import (
 )
 from personal.core.work.handlers import CreateTag, CreateTask, DeleteTag, UpdateTag, UpdateTask
 from personal.infra.models import Tag, Task, User
-from personal.infra.repo import ProjectRepository, TagRepository, TaskRepository, UserRepository
+from personal.infra.repo import (
+    EventLogRepository,
+    ProjectRepository,
+    TagRepository,
+    TaskRepository,
+    UserRepository,
+)
 
 
 @pytest.fixture
@@ -40,7 +46,11 @@ def _create_task(session: Session, user: User, tags: list[UUID]) -> Task:
 
 def _update_task(session: Session, user: User, task: Task, **fields: object) -> Task:
     handler = UpdateTask(
-        ProjectRepository(session), TaskRepository(session), TagRepository(session), user
+        ProjectRepository(session),
+        TaskRepository(session),
+        TagRepository(session),
+        EventLogRepository(session),
+        user,
     )
     return handler.execute(task.id, PatchedTaskUpdateRequest.model_validate(fields))
 

@@ -6,6 +6,7 @@ from personal.core.work import handlers
 from personal.core.work.contracts import PatchedTaskUpdateRequest, TaskCreateRequest, TaskResponse
 from personal.entrypoints.http.deps import (
     CurrentUser,
+    EventLogRepositoryDep,
     ProjectRepositoryDep,
     TagRepositoryDep,
     TaskRepositoryDep,
@@ -49,8 +50,11 @@ def update_task(
     projects: ProjectRepositoryDep,
     tasks: TaskRepositoryDep,
     tags: TagRepositoryDep,
+    events: EventLogRepositoryDep,
 ) -> TaskResponse:
-    handler = handlers.UpdateTask(projects=projects, tasks=tasks, tags=tags, user=user)
+    handler = handlers.UpdateTask(
+        projects=projects, tasks=tasks, tags=tags, events=events, user=user
+    )
     return TaskResponse.model_validate(handler.execute(id, payload))
 
 

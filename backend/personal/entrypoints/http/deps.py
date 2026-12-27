@@ -32,6 +32,7 @@ from personal.infra.repo import (
     CommentAttachmentRepository,
     CounterEntryRepository,
     CounterRepository,
+    EventLogRepository,
     FolderRepository,
     MobileSettingsRepository,
     NoteChunkRepository,
@@ -96,6 +97,7 @@ UserRepositoryDep = Annotated[UserRepository, _per_session(wiring.user_repositor
 ProjectRepositoryDep = Annotated[ProjectRepository, _per_session(wiring.project_repository)]
 TaskRepositoryDep = Annotated[TaskRepository, _per_session(wiring.task_repository)]
 TagRepositoryDep = Annotated[TagRepository, _per_session(wiring.tag_repository)]
+EventLogRepositoryDep = Annotated[EventLogRepository, _per_session(wiring.event_log_repository)]
 TaskCommentRepositoryDep = Annotated[
     TaskCommentRepository, _per_session(wiring.task_comment_repository)
 ]

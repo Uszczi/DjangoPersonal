@@ -1,6 +1,9 @@
 """The work tools: projects, tasks, time entries and the timer."""
 
+from sqlalchemy.orm import Session
+
 from personal.infra.models import User
+from personal.infra.repo import EventLogRepository
 from tests.entrypoints.mcp.helpers import call
 
 
@@ -60,3 +63,15 @@ def test_tag_tools(mcp_user: User) -> None:
     assert call("update_tag", tag_id=tag["id"], color="#3d6fb6")["name"] == "Pilne"
     assert call("update_task", task_id=task["id"], tag_ids=[])["tags"] == []
     assert call("delete_tag", tag_id=tag["id"]) == "deleted"
+
+
+def test_update_task_records_the_status_change(mcp_user: User, session: Session) -> None:
+    task = call("create_task", title="Deploy")
+
+    call("update_task", task_id=task["id"], status="Zrobione")
+
+    [event] = EventLogRepository(session).list_for_user(user=mcp_user)
+    session.rollback()
+    assert event.type == "task.status_changed"
+    assert event.payload["task"]["id"] == task["id"]
+    assert (event.payload["to_status"], event.payload["completed"]) == ("Zrobione", True)

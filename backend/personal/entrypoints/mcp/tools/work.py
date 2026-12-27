@@ -168,6 +168,7 @@ def update_task(
             projects=wiring.project_repository(session),
             tasks=wiring.task_repository(session),
             tags=wiring.tag_repository(session),
+            events=wiring.event_log_repository(session),
             user=user,
         )
         return task(handler.execute(task_id, payload))

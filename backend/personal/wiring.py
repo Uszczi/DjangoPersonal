@@ -32,6 +32,7 @@ from personal.infra.repo import (
     CommentAttachmentRepository,
     CounterEntryRepository,
     CounterRepository,
+    EventLogRepository,
     FolderRepository,
     IdempotencyKeyRepository,
     MobileSettingsRepository,
@@ -73,6 +74,10 @@ def task_repository(session: Session) -> TaskRepository:
 
 def tag_repository(session: Session) -> TagRepository:
     return TagRepository(session)
+
+
+def event_log_repository(session: Session) -> EventLogRepository:
+    return EventLogRepository(session)
 
 
 def task_comment_repository(session: Session) -> TaskCommentRepository:

@@ -1,13 +1,17 @@
 from functools import partial
 from uuid import UUID
 
+from personal.core.events import log as event_log
+from personal.core.events.contracts import ProjectRef, TaskRef, TaskStatusChanged
 from personal.core.shared.errors import DomainError, NotFound
 from personal.core.shared.patch import apply_provided
+from personal.core.work import clock
 from personal.core.work.contracts import PatchedTaskUpdateRequest, TaskCreateRequest
 from personal.infra.models import Project as ProjectModel
 from personal.infra.models import Task as TaskModel
 from personal.infra.models import User
 from personal.infra.repo import (
+    EventLogRepository,
     ProjectRepository,
     TagRepository,
     TaskHasTimeEntries,
@@ -124,16 +128,25 @@ class CreateTask:
 
 
 class UpdateTask:
+    """Apply a partial update to a task.
+
+    A move to another status or Project records ``task.status_changed`` in the
+    event log, in the same unit of work as the change: either both commit or
+    neither does.
+    """
+
     def __init__(
         self,
         projects: ProjectRepository,
         tasks: TaskRepository,
         tags: TagRepository,
+        events: EventLogRepository,
         user: User,
     ):
         self.projects = projects
         self.tasks = tasks
         self.tags = tags
+        self.events = events
         self.user = user
 
     def execute(self, task_id: UUID, data: PatchedTaskUpdateRequest) -> TaskModel:
@@ -166,7 +179,19 @@ class UpdateTask:
         elif provided_position is not None or project_changed or status_changed:
             self.tasks.reorder(task, index=provided_position)
 
-        return self.tasks.save(task)
+        task = self.tasks.save(task)
+        if status_changed or project_changed:
+            # After the save: the mapper events normalize the title on flush,
+            # and the event carries the title as stored.
+            event = TaskStatusChanged(
+                task=TaskRef(id=task.id, title=task.title),
+                project=ProjectRef(id=task.project.id, name=task.project.name),
+                from_status=old_status,
+                to_status=task.status,
+                completed=task.is_done,
+            )
+            event_log.record(self.events, event, user=self.user, at=clock.now())
+        return task
 
 
 class DeleteTask:

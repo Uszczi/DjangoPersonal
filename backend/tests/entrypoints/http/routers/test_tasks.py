@@ -3,6 +3,11 @@
 from http import HTTPStatus
 from typing import Any
 
+from sqlalchemy.orm import Session
+
+from personal.infra.models import User
+from personal.infra.repo import EventLogRepository
+
 
 def test_user_can_create_and_browse_tasks_in_a_project(post_json: Any, api_client: Any) -> None:
     project_response = post_json("/api/v1/projects/", {"name": "Planning"})
@@ -274,3 +279,22 @@ def test_a_task_lists_its_tags_by_id(post_json: Any, patch_json: Any) -> None:
     assert created.json()["tags"] == [tag["id"]]
     cleared = patch_json(f"/api/v1/tasks/{created.json()['id']}/", {"tags": []})
     assert cleared.json()["tags"] == []
+
+
+def test_a_status_change_records_one_event_and_an_edit_none(
+    post_json: Any, patch_json: Any, api_user: User, session: Session
+) -> None:
+    project_id = post_json("/api/v1/projects/", {"name": "Release"}).json()["id"]
+    task_id = post_json("/api/v1/tasks/", {"title": "Tag", "project": project_id}).json()["id"]
+
+    assert patch_json(f"/api/v1/tasks/{task_id}/", {"title": "Tag v1"}).status_code == HTTPStatus.OK
+    assert (
+        patch_json(f"/api/v1/tasks/{task_id}/", {"status": "Zrobione"}).status_code == HTTPStatus.OK
+    )
+
+    events = EventLogRepository(session).list_for_user(user=api_user)
+    session.rollback()
+    assert [(event.type, str(event.aggregate_id)) for event in events] == [
+        ("task.status_changed", task_id)
+    ]
+    assert events[0].payload["to_status"] == "Zrobione"
