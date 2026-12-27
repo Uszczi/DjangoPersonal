@@ -4,6 +4,7 @@ from .bibliography_attempts import AttemptRepository
 from .bibliography_items import BibliographyItemRepository
 from .categories import CategoryRepository
 from .counters import CounterEntryRepository, CounterRepository
+from .domain_events import EventLogRepository
 from .errors import (
     AttemptAlreadyInProgress,
     DuplicateCategoryName,
@@ -53,6 +54,7 @@ __all__ = [
     "DuplicateUsername",
     "DuplicateWalletName",
     "DuplicateWhiteboardName",
+    "EventLogRepository",
     "FolderRepository",
     "IdempotencyKeyRepository",
     "InboxProtected",

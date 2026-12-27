@@ -11,6 +11,7 @@ from .bibliography_attempt import Attempt
 from .bibliography_item import BibliographyItem
 from .category import Category
 from .counter import Counter, CounterEntry
+from .domain_event import DomainEvent
 from .folder import Folder
 from .idempotency_key import IdempotencyKey
 from .mobile_settings import MobileSettings
@@ -34,6 +35,7 @@ __all__ = [
     "CommentAttachment",
     "Counter",
     "CounterEntry",
+    "DomainEvent",
     "Folder",
     "IdempotencyKey",
     "MobileSettings",
