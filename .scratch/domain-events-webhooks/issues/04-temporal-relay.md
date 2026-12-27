@@ -1,6 +1,6 @@
 # 04 — Temporal workflow, worker and relay
 
-Status: ready-for-agent
+Status: in-review
 Blocked by: 03
 
 Spec: `../spec.md` (Relay, Temporal workflow and worker, Settings, Testing seam 2)
@@ -24,3 +24,17 @@ The end-to-end scenarios from the spec's Testing seam 2, on
 Durable execution: deterministic workflow code vs activities, retries that survive a restart,
 workflow id as the deduplication key, and what happens when the relay crashes between start and
 mark.
+
+## Comments
+
+**2026-12-27**: Started before 02 and 03, to learn Temporal first. This part is done:
+- the `TEMPORAL_*` settings;
+- the worker (`just worker`) and the relay (`just relay`), each refusing to start without an address;
+- `just temporal` (the `temporalio/temporal` image, since the CLI isn't installed);
+- workflow `DeliverEvent` with the retry policy;
+- tests on the time-skipping server: retries, a day of failures, a non-retryable failure, crash between start and mark.
+
+The workflow runs a single stand-in activity, `announce_event`, which loads the envelope and logs it. Once 02 and 03 are done, the following remain:
+- replace it with `plan_deliveries` and `send_delivery`;
+- mark a Delivery `failed` when its retries run out;
+- the spec's end-to-end Webhook scenarios.

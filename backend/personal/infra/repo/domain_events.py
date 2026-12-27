@@ -44,6 +44,10 @@ class EventLogRepository:
         self.session.flush()
         return event
 
+    def find(self, event_id: UUID) -> DomainEventModel | None:
+        """An event by id, whoever it belongs to: the delivery worker acts for the system."""
+        return self.session.get(DomainEventModel, event_id)
+
     def list_for_user(self, *, user: User) -> list[DomainEventModel]:
         """The user's events, oldest first."""
         query = (
