@@ -296,7 +296,7 @@ local-createsuperuser username:
 
 # Seed the local stack's database with demo data (refuses if it is not empty).
 # The image has no dev dependencies, so the throwaway container installs factory-boy first.
-local-seed: migrate
+local-seed: local-migrate
     {{compose-local}} run --rm app sh -c "uv pip install --quiet factory-boy==3.3.3 && python -m personal.entrypoints.seed_dev"
 
 # Wipe the local stack including volumes (destroys the database).
