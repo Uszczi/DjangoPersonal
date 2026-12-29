@@ -99,7 +99,7 @@ just local-createsuperuser NAME  # staff account on the local stack (admin panel
 just local-reset      # wipe local stack INCLUDING volumes (destroys the DB)
 ```
 
-The local stack (`docker-compose.local.yml`) adds a containerized nginx on port 80 and must **never** be used on the VPS — production TLS is terminated by the host nginx configured by `deployment/update_nginx.sh`.
+The local stack (`docker-compose.local.yml`) adds a containerized nginx on port 80 and must **never** be used on the VPS — production TLS is terminated by the host nginx configured by `deployment/update_nginx.sh`. Its `frontend` is the Vite dev server over the bind-mounted repo (not the built nginx image), so a saved frontend change hot-reloads at once; it uses the host's `node_modules`, so run `just install` first.
 
 ## Backend architecture (`backend/`)
 

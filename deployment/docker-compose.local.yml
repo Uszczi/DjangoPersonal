@@ -16,6 +16,23 @@ services:
     environment:
       ALLOWED_HOSTS: "*"
 
+  # The Vite dev server instead of the built bundle, so a saved change shows
+  # at once (hot reload through nginx). The repo is mounted read-write: Vite
+  # writes frontend/src/routeTree.gen.ts and its cache in node_modules/.vite.
+  # It uses the host's node_modules (run `just install` first); the image is
+  # glibc Debian like the host, so the native binaries (rolldown, Tailwind's
+  # oxide) match. It runs as the host user so the files it writes stay yours.
+  frontend:
+    build: !reset null
+    image: node:22-slim
+    user: "${UID:-1000}:${GID:-1000}"
+    working_dir: /app/frontend
+    command: ["npx", "vite", "--host", "0.0.0.0", "--port", "3000", "--strictPort"]
+    environment:
+      VITE_PROXY_TARGET: http://app:8000
+    volumes:
+      - ..:/app
+
   nginx:
     image: nginx:1.27-alpine
     container_name: deployment-nginx
