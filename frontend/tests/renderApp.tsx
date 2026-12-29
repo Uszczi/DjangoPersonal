@@ -20,6 +20,7 @@ import { useNewTaskStatusStore } from "@personal/shared/stores/newTaskStatus";
 import { useTaskListSettingsStore } from "@personal/shared/stores/taskListSettings";
 import { useThemeStore } from "@personal/shared/stores/theme";
 import { useWalletSelectionStore } from "@personal/shared/stores/walletSelection";
+import { useEditorSettingsStore } from "@/stores/editorSettings";
 import { useLayoutStore } from "@/stores/layout";
 import { useModalStore } from "@/stores/modal";
 import { useProjectSelectionStore } from "@/stores/projectSelection";
@@ -32,6 +33,7 @@ export function resetStores(options?: { preserveStorage?: boolean }) {
   if (!options?.preserveStorage) window.localStorage.clear();
   useAuthStore.setState(useAuthStore.getInitialState());
   useLayoutStore.setState(useLayoutStore.getInitialState());
+  useEditorSettingsStore.setState(useEditorSettingsStore.getInitialState());
   useModalStore.setState(useModalStore.getInitialState());
   useProjectSelectionStore.setState(useProjectSelectionStore.getInitialState());
   useWalletSelectionStore.setState(useWalletSelectionStore.getInitialState());

@@ -3,6 +3,8 @@ import { ChevronDown, ChevronUp, Search, X } from "lucide-react";
 
 import { IconButton, TextInput } from "@/design-system";
 import { findMatches, type TextMatch } from "@personal/shared/textSearch";
+import { useVimTextarea } from "@/vim/useVimTextarea";
+import type { VimMode } from "@/vim/vim";
 
 import type { ChangeEvent, KeyboardEvent } from "react";
 
@@ -61,6 +63,15 @@ type MarkdownSourceEditorProps = {
   searchQuery?: string;
   /** The text being searched for, "" while the search is closed. */
   onSearchChange?: (query: string) => void;
+  /** Edit with Vim keys (normal, insert and visual modes). */
+  vim?: boolean;
+};
+
+const VIM_MODE_LABELS: Record<VimMode, string> = {
+  normal: "NORMAL",
+  insert: "INSERT",
+  visual: "VISUAL",
+  "visual-line": "VISUAL LINE",
 };
 
 // Layers under the textarea must wrap exactly like it does, so they share
@@ -73,7 +84,8 @@ const layerClasses =
  * share one textarea, so switching between them changes only the colors:
  * with `highlight`, the textarea turns transparent over a `<pre>` that
  * mirrors its content. Search (Ctrl+F) matches like the Notatnik search and marks its matches in another mirrored
- * layer beneath, so it works the same in both modes.
+ * layer beneath, so it works the same in both modes. With `vim`, the field
+ * takes Vim keys (`useVimTextarea`); `/`, `n` and `N` drive the same search.
  */
 export function MarkdownSourceEditor({
   value,
@@ -82,6 +94,7 @@ export function MarkdownSourceEditor({
   highlight = true,
   searchQuery,
   onSearchChange,
+  vim = false,
 }: MarkdownSourceEditorProps) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const preRef = useRef<HTMLPreElement>(null);
@@ -91,6 +104,11 @@ export function MarkdownSourceEditor({
   const [searchOpen, setSearchOpen] = useState(Boolean(searchQuery));
   const [query, setQuery] = useState(searchQuery ?? "");
   const [current, setCurrent] = useState(0);
+  // Bumped whenever the current match should be selected: a new query or a step.
+  // Edits that only shift the matches leave the cursor where it is.
+  const [jump, setJump] = useState(0);
+  // `*` and `#` open the search but keep typing in the field.
+  const keepFocusRef = useRef(false);
 
   // A search handed in later (another Notatnik result for this Notatka) replaces the current one.
   const [seenQuery, setSeenQuery] = useState(searchQuery);
@@ -99,6 +117,7 @@ export function MarkdownSourceEditor({
     if (searchQuery) {
       setQuery(searchQuery);
       setCurrent(0);
+      setJump((n) => n + 1);
       setSearchOpen(true);
     }
   }
@@ -113,6 +132,25 @@ export function MarkdownSourceEditor({
     [searchOpen, value, query],
   );
   const active = matches.length ? Math.min(current, matches.length - 1) : -1;
+  const matchesRef = useRef(matches);
+  matchesRef.current = matches;
+
+  const vimField = useVimTextarea({
+    enabled: vim,
+    textareaRef,
+    value,
+    onChange,
+    onSearch: (text) => {
+      if (text !== undefined) {
+        keepFocusRef.current = true;
+        setQuery(text);
+        setCurrent(0);
+        setJump((n) => n + 1);
+      }
+      openSearch();
+    },
+    onSearchStep: (delta) => step(delta),
+  });
   // A visible scrollbar narrows the textarea; the layers reserve the same gutter.
   const gutter = highlight ? "" : "[scrollbar-gutter:stable]";
 
@@ -127,9 +165,11 @@ export function MarkdownSourceEditor({
     const textarea = textareaRef.current;
     const mark =
       marksRef.current?.querySelector<HTMLElement>("mark[data-current]");
-    if (!textarea || !mark || active < 0) return;
-    const { start, end } = matches[active];
-    textarea.setSelectionRange(start, end);
+    const match = matchesRef.current[active];
+    if (!textarea || !mark || !match) return;
+    const { start, end } = match;
+    if (vim) vimField.moveTo(start);
+    else textarea.setSelectionRange(start, end);
     const visible = textarea.scrollTop;
     if (
       mark.offsetTop < visible ||
@@ -138,11 +178,15 @@ export function MarkdownSourceEditor({
       textarea.scrollTop = mark.offsetTop - textarea.clientHeight / 3;
     }
     syncScroll();
-  }, [active, matches]);
+    // Only a new query or a step moves the cursor, not every edit.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [active, jump]);
 
   // The search box mounts when search opens; focus it then.
   useEffect(() => {
-    if (searchOpen) focusSearch();
+    if (!searchOpen) return;
+    if (keepFocusRef.current) keepFocusRef.current = false;
+    else focusSearch();
   }, [searchOpen]);
 
   function handleChange(event: ChangeEvent<HTMLTextAreaElement>) {
@@ -155,8 +199,9 @@ export function MarkdownSourceEditor({
   }
 
   function openSearch() {
-    if (searchOpen) focusSearch();
-    else setSearchOpen(true);
+    if (!searchOpen) setSearchOpen(true);
+    else if (keepFocusRef.current) keepFocusRef.current = false;
+    else focusSearch();
   }
 
   function closeSearch() {
@@ -166,7 +211,9 @@ export function MarkdownSourceEditor({
 
   function step(delta: number) {
     if (!matches.length) return;
-    setCurrent((active + delta + matches.length) % matches.length);
+    const n = matches.length;
+    setCurrent((((active + delta) % n) + n) % n);
+    setJump((j) => j + 1);
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
@@ -177,7 +224,11 @@ export function MarkdownSourceEditor({
   }
 
   function handleSearchKeyDown(event: KeyboardEvent<HTMLInputElement>) {
-    if (event.key === "Enter") {
+    if (event.key === "Enter" && vim) {
+      // Like Vim's `/text<Enter>`: back to the field, where n and N step.
+      event.preventDefault();
+      textareaRef.current?.focus();
+    } else if (event.key === "Enter") {
       event.preventDefault();
       step(event.shiftKey ? -1 : 1);
     } else if (event.key === "Escape") {
@@ -200,6 +251,7 @@ export function MarkdownSourceEditor({
             onChange={(e) => {
               setQuery(e.target.value);
               setCurrent(0);
+              setJump((n) => n + 1);
             }}
             onKeyDown={handleSearchKeyDown}
           />
@@ -264,7 +316,17 @@ export function MarkdownSourceEditor({
           spellCheck={false}
           onChange={handleChange}
           onScroll={syncScroll}
+          {...vimField.handlers}
         />
+        {vim && (
+          <div
+            data-testid="vim-status"
+            className="pointer-events-none absolute bottom-1 left-2 flex gap-3 rounded bg-paper/80 px-1.5 font-mono text-xs text-muted"
+          >
+            <span>-- {VIM_MODE_LABELS[vimField.mode]} --</span>
+            {vimField.pending && <span>{vimField.pending}</span>}
+          </div>
+        )}
         {!searchOpen && (
           <IconButton
             aria-label="Szukaj w notatce"

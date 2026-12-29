@@ -5,15 +5,29 @@
     "scheme": "djangopersonal",
     "version": "0.1.0",
     "orientation": "portrait",
+    "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
     "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#0f191b"
+      },
       "package": "com.roalec.djangopersonal",
       "permissions": ["USE_EXACT_ALARM", "SCHEDULE_EXACT_ALARM"]
     },
     "plugins": [
       "expo-router",
       "expo-secure-store",
-      "expo-notifications",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/notification-icon.png",
+          "color": "#d45b3e"
+        }
+      ],
       "@react-native-community/datetimepicker",
       [
         "expo-image-picker",
