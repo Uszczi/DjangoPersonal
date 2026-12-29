@@ -2,6 +2,7 @@ import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
+import { useEditorSettingsStore } from "@/stores/editorSettings";
 import { renderApp } from "../renderApp";
 import { uid } from "../ids";
 
@@ -244,6 +245,79 @@ describe("Whiteboard", () => {
         "true",
       );
       expect(screen.getByDisplayValue("# Plan")).toBe(field);
+    });
+
+    test("the Vim switch edits the field with Vim keys", async () => {
+      const user = userEvent.setup();
+      renderApp(`/whiteboard/${uid(5)}`);
+
+      const field = (await screen.findByDisplayValue(
+        "# Plan",
+      )) as HTMLTextAreaElement;
+      await user.click(screen.getByRole("switch", { name: "Vim" }));
+      expect(useEditorSettingsStore.getState().vimMode).toBe(true);
+
+      field.focus();
+      await user.keyboard("0x");
+      expect(field).toHaveValue(" Plan");
+      expect(screen.getByTestId("vim-status")).toHaveTextContent("NORMAL");
+
+      await user.keyboard("A!");
+      expect(screen.getByTestId("vim-status")).toHaveTextContent("INSERT");
+      await user.keyboard("{Escape}");
+      expect(field).toHaveValue(" Plan!");
+
+      // One undo step per command, and the whole insert counts as one.
+      await user.keyboard("u");
+      expect(field).toHaveValue(" Plan");
+      await user.keyboard("u");
+      expect(field).toHaveValue("# Plan");
+      await user.keyboard("{Control>}r{/Control}");
+      expect(field).toHaveValue(" Plan");
+    });
+
+    test("in Vim mode / searches and n steps through the matches", async () => {
+      fetchMock.mockImplementation((input: RequestInfo | URL) => {
+        const url = requestUrl(input);
+        if (url.includes(`/api/v1/whiteboards/${uid(5)}/`))
+          return Promise.resolve(
+            jsonResponse({
+              ...inFolder,
+              content: { markdown: "plan A\nPlan B\nreszta" },
+            }),
+          );
+        if (url.startsWith("/api/v1/whiteboards/"))
+          return Promise.resolve(jsonResponse([inFolder, loose]));
+        if (url.startsWith("/api/v1/folders/"))
+          return Promise.resolve(jsonResponse([folder]));
+        if (url.startsWith("/api/v1/timer/"))
+          return Promise.resolve(
+            jsonResponse({ entry: null, server_now: "2026-10-15T12:00:00Z" }),
+          );
+        return Promise.resolve(jsonResponse([]));
+      });
+      const user = userEvent.setup();
+      renderApp(`/whiteboard/${uid(5)}`);
+      useEditorSettingsStore.setState({ vimMode: true });
+
+      const field = (await screen.findByDisplayValue(
+        /plan A/,
+      )) as HTMLTextAreaElement;
+      field.focus();
+      await user.keyboard("/");
+      const search = await screen.findByRole("searchbox", {
+        name: "Szukaj w notatce",
+      });
+      await waitFor(() => expect(search).toHaveFocus());
+      await user.type(search, "plan");
+      await user.keyboard("{Enter}");
+      expect(field).toHaveFocus();
+
+      await user.keyboard("n");
+      expect(screen.getByText("2 z 2")).toBeInTheDocument();
+      expect(field.selectionStart).toBe(7);
+      await user.keyboard("x");
+      expect(field).toHaveValue("plan A\nlan B\nreszta");
     });
 
     test("searches the open Notatka and steps through the matches", async () => {
