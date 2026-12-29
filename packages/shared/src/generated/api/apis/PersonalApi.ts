@@ -210,6 +210,31 @@ import {
     ProjectResponseToJSON,
 } from '../models/ProjectResponse';
 import {
+    type QrLoginCode,
+    QrLoginCodeFromJSON,
+    QrLoginCodeToJSON,
+} from '../models/QrLoginCode';
+import {
+    type QrLoginDetails,
+    QrLoginDetailsFromJSON,
+    QrLoginDetailsToJSON,
+} from '../models/QrLoginDetails';
+import {
+    type QrLoginPoll,
+    QrLoginPollFromJSON,
+    QrLoginPollToJSON,
+} from '../models/QrLoginPoll';
+import {
+    type QrLoginStarted,
+    QrLoginStartedFromJSON,
+    QrLoginStartedToJSON,
+} from '../models/QrLoginStarted';
+import {
+    type QrLoginStatus,
+    QrLoginStatusFromJSON,
+    QrLoginStatusToJSON,
+} from '../models/QrLoginStatus';
+import {
     type RefreshRequest,
     RefreshRequestFromJSON,
     RefreshRequestToJSON,
@@ -345,6 +370,27 @@ export interface AuthLoginRequest {
      *
      */
     loginRequest: LoginRequest;
+}
+
+export interface AuthQrApproveRequest {
+    /**
+     *
+     */
+    qrLoginCode: QrLoginCode;
+}
+
+export interface AuthQrDescribeRequest {
+    /**
+     *
+     */
+    qrLoginCode: QrLoginCode;
+}
+
+export interface AuthQrPollRequest {
+    /**
+     *
+     */
+    qrLoginPoll: QrLoginPoll;
 }
 
 export interface AuthRefreshRequest {
@@ -1151,6 +1197,199 @@ export class PersonalApi extends runtime.BaseAPI {
      */
     async authMe(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<UserResponse> {
         const response = await this.authMeRaw(initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for authQrApprove without sending the request
+     */
+    async authQrApproveRequestOpts(requestParameters: AuthQrApproveRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['qrLoginCode'] == null) {
+            throw new runtime.RequiredError(
+                'qrLoginCode',
+                'Required parameter "qrLoginCode" was null or undefined when calling authQrApprove().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("JWTAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/api/v1/auth/qr/approve/`;
+
+        return {
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: QrLoginCodeToJSON(requestParameters['qrLoginCode']),
+        };
+    }
+
+    /**
+     * Approve
+     */
+    async authQrApproveRaw(requestParameters: AuthQrApproveRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        const requestOptions = await this.authQrApproveRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     * Approve
+     */
+    async authQrApprove(requestParameters: AuthQrApproveRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.authQrApproveRaw(requestParameters, initOverrides);
+    }
+
+    /**
+     * Creates request options for authQrCreate without sending the request
+     */
+    async authQrCreateRequestOpts(): Promise<runtime.RequestOpts> {
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+
+        let urlPath = `/api/v1/auth/qr/`;
+
+        return {
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+        };
+    }
+
+    /**
+     * Start
+     */
+    async authQrCreateRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<QrLoginStarted>> {
+        const requestOptions = await this.authQrCreateRequestOpts();
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => QrLoginStartedFromJSON(jsonValue));
+    }
+
+    /**
+     * Start
+     */
+    async authQrCreate(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<QrLoginStarted> {
+        const response = await this.authQrCreateRaw(initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for authQrDescribe without sending the request
+     */
+    async authQrDescribeRequestOpts(requestParameters: AuthQrDescribeRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['qrLoginCode'] == null) {
+            throw new runtime.RequiredError(
+                'qrLoginCode',
+                'Required parameter "qrLoginCode" was null or undefined when calling authQrDescribe().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("JWTAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/api/v1/auth/qr/describe/`;
+
+        return {
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: QrLoginCodeToJSON(requestParameters['qrLoginCode']),
+        };
+    }
+
+    /**
+     * Describe
+     */
+    async authQrDescribeRaw(requestParameters: AuthQrDescribeRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<QrLoginDetails>> {
+        const requestOptions = await this.authQrDescribeRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => QrLoginDetailsFromJSON(jsonValue));
+    }
+
+    /**
+     * Describe
+     */
+    async authQrDescribe(requestParameters: AuthQrDescribeRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<QrLoginDetails> {
+        const response = await this.authQrDescribeRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for authQrPoll without sending the request
+     */
+    async authQrPollRequestOpts(requestParameters: AuthQrPollRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['qrLoginPoll'] == null) {
+            throw new runtime.RequiredError(
+                'qrLoginPoll',
+                'Required parameter "qrLoginPoll" was null or undefined when calling authQrPoll().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+
+        let urlPath = `/api/v1/auth/qr/poll/`;
+
+        return {
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: QrLoginPollToJSON(requestParameters['qrLoginPoll']),
+        };
+    }
+
+    /**
+     * Poll
+     */
+    async authQrPollRaw(requestParameters: AuthQrPollRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<QrLoginStatus>> {
+        const requestOptions = await this.authQrPollRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => QrLoginStatusFromJSON(jsonValue));
+    }
+
+    /**
+     * Poll
+     */
+    async authQrPoll(requestParameters: AuthQrPollRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<QrLoginStatus> {
+        const response = await this.authQrPollRaw(requestParameters, initOverrides);
         return await response.value();
     }
 

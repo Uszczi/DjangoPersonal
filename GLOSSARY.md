@@ -4,6 +4,10 @@ DjangoPersonal organizes a person's work into projects and the tasks that belong
 
 ## Language
 
+**QR login** (Logowanie kodem QR):
+Signing a browser in without a password: its login page shows a QR code, the user scans it with the mobile app where they are already signed in, checks which browser asks and confirms. A code can be approved once, within two minutes; the browser then receives its own tokens, once, by a secret only it holds.
+_Avoid_: Pairing, Device link
+
 **Project**:
 A named space that groups tasks. Deleting a Project deletes its Tasks with everything recorded on them: Time entries, Comments and their Attachments.
 

@@ -1,3 +1,4 @@
+import { router } from "expo-router";
 import { useState } from "react";
 import { Platform, Switch, Text, View } from "react-native";
 import { ScrollViewContainer } from "react-native-reorderable-list";
@@ -65,6 +66,19 @@ export default function AccountScreen() {
         <View className={card.section}>
           <Text className={common.eyebrow}>KONTO</Text>
           <Text className={common.pageTitle}>{user?.username}</Text>
+        </View>
+        <View className={card.section}>
+          <Text className={card.kicker}>PRZEGLĄDARKA</Text>
+          <View className="flex-row">
+            <Button
+              label="Zaloguj przeglądarkę kodem QR"
+              variant="secondary"
+              onPress={() => router.push("/qr-login")}
+            />
+          </View>
+          <Text className={form.hint}>
+            Zeskanuj kod ze strony logowania, aby zalogować się bez hasła.
+          </Text>
         </View>
         <View className={card.section}>
           <Text className={card.kicker}>MOTYW</Text>

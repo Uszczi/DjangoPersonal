@@ -43,6 +43,11 @@ models/PatchedWalletRequest.ts
 models/PatchedWhiteboardRequest.ts
 models/ProjectRequest.ts
 models/ProjectResponse.ts
+models/QrLoginCode.ts
+models/QrLoginDetails.ts
+models/QrLoginPoll.ts
+models/QrLoginStarted.ts
+models/QrLoginStatus.ts
 models/RefreshRequest.ts
 models/RefreshResponse.ts
 models/RegisterRequest.ts

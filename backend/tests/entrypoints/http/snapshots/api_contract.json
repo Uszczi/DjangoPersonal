@@ -25,6 +25,38 @@
   },
   {
     "method": "POST",
+    "path": "/api/v1/auth/qr/",
+    "operation_id": "auth_qr_create",
+    "status_codes": [
+      "201"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/auth/qr/approve/",
+    "operation_id": "auth_qr_approve",
+    "status_codes": [
+      "204"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/auth/qr/describe/",
+    "operation_id": "auth_qr_describe",
+    "status_codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/auth/qr/poll/",
+    "operation_id": "auth_qr_poll",
+    "status_codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
     "path": "/api/v1/auth/refresh/",
     "operation_id": "auth_refresh",
     "status_codes": [

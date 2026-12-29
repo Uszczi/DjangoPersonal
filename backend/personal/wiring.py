@@ -40,6 +40,7 @@ from personal.infra.repo import (
     MobileSettingsRepository,
     NoteChunkRepository,
     ProjectRepository,
+    QrLoginRepository,
     TagRepository,
     TaskCommentRepository,
     TaskRepository,
@@ -65,6 +66,10 @@ def user_settings_repository(session: Session) -> UserSettingsRepository:
 
 def mobile_settings_repository(session: Session) -> MobileSettingsRepository:
     return MobileSettingsRepository(session)
+
+
+def qr_login_repository(session: Session) -> QrLoginRepository:
+    return QrLoginRepository(session)
 
 
 def project_repository(session: Session) -> ProjectRepository:

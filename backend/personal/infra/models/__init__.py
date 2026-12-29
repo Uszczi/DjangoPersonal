@@ -17,6 +17,7 @@ from .idempotency_key import IdempotencyKey
 from .mobile_settings import MobileSettings
 from .note_chunk import NoteChunk
 from .project import Project
+from .qr_login import QrLogin
 from .tag import Tag
 from .task import Task
 from .task_comment import INLINE_IMAGE_TYPES, CommentAttachment, TaskComment
@@ -41,6 +42,7 @@ __all__ = [
     "MobileSettings",
     "NoteChunk",
     "Project",
+    "QrLogin",
     "INLINE_IMAGE_TYPES",
     "Tag",
     "Task",

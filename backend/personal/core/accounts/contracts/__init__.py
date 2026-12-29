@@ -7,11 +7,17 @@ from .auth import (
     RegisterRequest,
     UserResponse,
 )
+from .qr_login import QrLoginCode, QrLoginDetails, QrLoginPoll, QrLoginStarted, QrLoginStatus
 
 __all__ = [
     "AuthResponse",
     "LoginRequest",
     "LoginResponse",
+    "QrLoginCode",
+    "QrLoginDetails",
+    "QrLoginPoll",
+    "QrLoginStarted",
+    "QrLoginStatus",
     "RefreshRequest",
     "RefreshResponse",
     "RegisterRequest",
