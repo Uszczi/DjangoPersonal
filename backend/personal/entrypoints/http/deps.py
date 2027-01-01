@@ -38,6 +38,7 @@ from personal.infra.repo import (
     MobileSettingsRepository,
     NoteChunkRepository,
     ProjectRepository,
+    QrLoginRepository,
     TagRepository,
     TaskCommentRepository,
     TaskRepository,
@@ -96,6 +97,7 @@ def _per_session[T](provider: Callable[[Session], T]) -> Any:
 
 UserRepositoryDep = Annotated[UserRepository, _per_session(wiring.user_repository)]
 ProjectRepositoryDep = Annotated[ProjectRepository, _per_session(wiring.project_repository)]
+QrLoginRepositoryDep = Annotated[QrLoginRepository, _per_session(wiring.qr_login_repository)]
 TaskRepositoryDep = Annotated[TaskRepository, _per_session(wiring.task_repository)]
 TagRepositoryDep = Annotated[TagRepository, _per_session(wiring.tag_repository)]
 EventLogRepositoryDep = Annotated[EventLogRepository, _per_session(wiring.event_log_repository)]
@@ -187,6 +189,14 @@ def client_address(request: Request) -> str:
 
 
 ClientAddress = Annotated[str, Depends(client_address)]
+
+
+def user_agent(request: Request) -> str:
+    """The client's ``User-Agent`` header (empty when it sent none)."""
+    return request.headers.get("user-agent", "")
+
+
+UserAgent = Annotated[str, Depends(user_agent)]
 
 #: Documented in the OpenAPI schema as the ``JWTAuth`` bearer scheme, the name
 #: the generated TypeScript client asks its token provider for.

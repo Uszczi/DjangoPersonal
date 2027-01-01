@@ -13,6 +13,7 @@ export function AuthCard({
   submittingLabel,
   onSubmit,
   footer,
+  alternative,
   children,
 }: {
   title: string;
@@ -24,6 +25,8 @@ export function AuthCard({
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
   /** The line under the form linking to the other account page. */
   footer: { text: string; to: "/login" | "/register"; label: string };
+  /** Another way in, drawn under the form (the QR login). */
+  alternative?: ReactNode;
   /** The form's fields (`AuthField`s). */
   children: ReactNode;
 }) {
@@ -50,6 +53,10 @@ export function AuthCard({
             </Button>
           </div>
         </form>
+
+        {alternative && (
+          <div className="mt-5 border-t border-line pt-5">{alternative}</div>
+        )}
 
         <p className="mt-5 text-[13px] text-muted">
           {footer.text}{" "}

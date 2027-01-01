@@ -17,6 +17,8 @@ type AuthState = {
     password: string,
     passwordConfirm: string,
   ) => Promise<void>;
+  /** Sign in with a token pair obtained elsewhere (a QR login). */
+  signInWithTokens: (access: string, refresh: string) => Promise<void>;
   logout: () => void;
   applyTokens: {
     (access: string, refresh?: string | null): void;
@@ -35,14 +37,9 @@ export const useAuthStore = create<AuthState>()(
         const response: LoginResponse = await api.authLogin({
           loginRequest: { username, password },
         });
-        // Apply tokens first so the auth middleware can attach them to /auth/me.
-        useAuthStore.getState().applyTokens(response.access, response.refresh);
-        const user = await api.authMe();
-        set({
-          user,
-          access: response.access,
-          refresh: response.refresh,
-        });
+        await useAuthStore
+          .getState()
+          .signInWithTokens(response.access, response.refresh);
       },
 
       register: async (username, password, passwordConfirm) => {
@@ -53,14 +50,16 @@ export const useAuthStore = create<AuthState>()(
             passwordConfirm,
           },
         });
+        await useAuthStore
+          .getState()
+          .signInWithTokens(response.access, response.refresh);
+      },
+
+      signInWithTokens: async (access, refresh) => {
         // Apply tokens first so the auth middleware can attach them to /auth/me.
-        useAuthStore.getState().applyTokens(response.access, response.refresh);
+        useAuthStore.getState().applyTokens(access, refresh);
         const user = await api.authMe();
-        set({
-          user,
-          access: response.access,
-          refresh: response.refresh,
-        });
+        set({ user, access, refresh });
       },
 
       logout: () => {

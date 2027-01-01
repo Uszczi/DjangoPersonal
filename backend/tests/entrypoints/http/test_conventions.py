@@ -27,7 +27,13 @@ from tests.helpers import UNKNOWN_ID
 CONTRACT: list[dict[str, Any]] = json.loads(SNAPSHOT.read_text())
 
 #: The operations that are how a client gets a token in the first place.
-PUBLIC_OPERATIONS = {"auth_login", "auth_register", "auth_refresh"}
+PUBLIC_OPERATIONS = {
+    "auth_login",
+    "auth_register",
+    "auth_refresh",
+    "auth_qr_create",
+    "auth_qr_poll",
+}
 
 
 def _created(response: Response) -> dict[str, Any]:

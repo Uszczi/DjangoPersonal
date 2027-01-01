@@ -27,6 +27,7 @@ from .idempotency_keys import IdempotencyKeyRepository
 from .mobile_settings import MobileSettingsRepository
 from .note_chunks import NoteChunkRepository, ScoredChunk
 from .projects import ProjectRepository
+from .qr_logins import QrLoginRepository
 from .tags import TagRepository
 from .task_comments import CommentAttachmentRepository, TaskCommentRepository
 from .tasks import TaskRepository
@@ -63,6 +64,7 @@ __all__ = [
     "NoteChunkRepository",
     "ProjectHasTimeEntries",
     "ProjectRepository",
+    "QrLoginRepository",
     "RepositoryError",
     "ScoredChunk",
     "TagRepository",

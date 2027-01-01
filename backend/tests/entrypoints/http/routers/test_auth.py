@@ -190,3 +190,29 @@ def test_failures_for_one_username_do_not_block_another(
         _login(anon_client, "target", "wrong")
 
     assert _login(anon_client, "bystander", PASSWORD).status_code == HTTPStatus.OK
+
+
+def test_a_browser_is_signed_in_by_the_app_scanning_its_qr_code(
+    anon_client: ApiClient, api_client: ApiClient
+) -> None:
+    started = anon_client.post("/api/v1/auth/qr/", {}, headers={"User-Agent": "Firefox"})
+    assert started.status_code == HTTPStatus.CREATED
+    code, poll_secret = started.json()["code"], started.json()["poll_secret"]
+    poll = {"poll_secret": poll_secret}
+    assert anon_client.post("/api/v1/auth/qr/poll/", poll).json()["status"] == "pending"
+
+    details = api_client.post("/api/v1/auth/qr/describe/", {"code": code})
+    assert details.json()["user_agent"] == "Firefox"
+    approved = api_client.post("/api/v1/auth/qr/approve/", {"code": code})
+    assert approved.status_code == HTTPStatus.NO_CONTENT
+
+    collected = anon_client.post("/api/v1/auth/qr/poll/", poll).json()
+    assert collected["status"] == "approved"
+    me = anon_client.authenticated(collected["access"]).get("/api/v1/auth/me/")
+    assert me.json() == api_client.get("/api/v1/auth/me/").json()
+
+
+def test_approving_an_unknown_qr_code_is_not_found(api_client: ApiClient) -> None:
+    response = api_client.post("/api/v1/auth/qr/approve/", {"code": "nope"})
+
+    assert response.status_code == HTTPStatus.NOT_FOUND

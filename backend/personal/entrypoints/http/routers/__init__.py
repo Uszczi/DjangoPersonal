@@ -17,6 +17,7 @@ from . import (
     mobile_settings,
     notes,
     projects,
+    qr_login,
     settings,
     tags,
     task_comments,
@@ -32,6 +33,7 @@ from . import (
 router = APIRouter()
 for module in (
     auth,
+    qr_login,
     settings,
     mobile_settings,
     projects,

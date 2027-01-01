@@ -48,6 +48,7 @@ const modalScreens = [
   ["attempt-progress", "Postęp"],
   ["notatnik-name", "Nazwa"],
   ["move-to-folder", "Przenieś do folderu"],
+  ["qr-login", "Logowanie przeglądarki"],
 ] as const;
 
 export default function RootLayout() {
